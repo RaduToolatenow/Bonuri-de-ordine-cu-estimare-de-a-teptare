@@ -16,7 +16,7 @@ GitHub issue once the repo exists; put its number in the Issue column.
 | R-07 | Absent: a ticket called twice without answer loses its turn, can be reactivated within a configurable window | TODO | | | | |
 | R-08 | Phone notifications: "3 ahead of you", "your turn" (Web Push or SMS mock) | TODO | | | | |
 | R-09 | Reports: mean wait and service time per service / counter / hour, peaks, abandonment | TODO | | | | |
-| R-10 | Roles: client, counter operator, supervisor, admin; checked on the server | TODO | | | | |
+| R-10 | Roles: client, counter operator, supervisor, admin; checked on the server | PARTIAL: roles and the guard exist; only `/api/users` uses them so far | api/src/auth/session.guard.ts:25, api/src/users/users.controller.ts:14 | users-api.spec.ts › answers 403 to every role except ADMIN | not deployed yet | |
 | T-01 | Display and ticket pages update by SSE / WebSocket | TODO | | | | |
 | T-02 | Two counters calling at the same time never get the same ticket (test on real Postgres) | TODO | | | | |
 | T-03 | Estimate from measured durations (moving averages per service, counter, hour of day), tested on FIELD.md data | TODO | | | | |
@@ -31,6 +31,7 @@ GitHub issue once the repo exists; put its number in the Issue column.
 | DoD-03 | Two counters cannot call the same ticket (test); restart does not lose the queue (test) | TODO | | | | |
 | DoD-04 | Estimates compared with field times; the error documented | TODO | | | | |
 | DoD-05 | The counter person used the console; feedback in INTERVIEW.md | TODO | | | | |
-| G-01 | Live on a hosting service with HTTPS, `/api/health`, test accounts per role (gate) | TODO | | | | |
+| G-01 | Live on a hosting service with HTTPS, `/api/health`, test accounts per role (gate) | PARTIAL: health, seed and smoke script exist; not deployed yet | api/src/health/health.controller.ts:10, scripts/smoke.sh | health.spec.ts › answers 200 and says the database is reachable | not deployed yet | |
 | G-02 | Real human input: INTERVIEW.md and FIELD.md with person, role, date, consent (gate) | TODO | | | | |
-| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | TODO | | | | |
+| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | PARTIAL: 17 tests pass locally; CI runs once the branch is pushed | .github/workflows/ci.yml | api/test/*.spec.ts (17) | CI run on the PR | |
+| R-11 | A client with an optional account leaves a review (D-005; not in the sheet, asked by the user) | TODO | | | | |

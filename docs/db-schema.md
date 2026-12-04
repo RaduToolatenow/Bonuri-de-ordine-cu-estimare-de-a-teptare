@@ -1,0 +1,41 @@
+# Database schema
+
+Source of truth: `api/prisma/schema.prisma` and `api/prisma/migrations/`. PostgreSQL 17 (D-002).
+
+```mermaid
+erDiagram
+  users ||--o{ tickets : "client (optional, D-005)"
+  users ||--o{ ticket_events : "actor"
+  services ||--o{ counter_services : ""
+  counters ||--o{ counter_services : ""
+  counters ||--o{ counter_breaks : ""
+  services ||--o{ tickets : ""
+  services ||--o{ appointments : ""
+  appointments |o--o| tickets : ""
+  priority_categories |o--o{ tickets : ""
+  counters |o--o{ tickets : "called at"
+  tickets ||--o{ ticket_events : "history (D-009)"
+```
+
+| Table | Purpose |
+|---|---|
+| `users` | accounts: CLIENT, OPERATOR, SUPERVISOR, ADMIN (D-005); argon2id password hash |
+| `login_failures` | failed logins per email and IP, for the attempt limit (D-006) |
+| `session` | express-session sessions (connect-pg-simple) |
+| `services` | what a client comes for: letter (A, B…), name, initial duration in seconds |
+| `counters` | the desks (ghișee) |
+| `counter_services` | which services each counter serves |
+| `counter_breaks` | scheduled breaks per counter (used by the estimate, W-03) |
+| `priority_categories` | configurable priority groups (R-06) |
+| `appointments` | a service and a time window; linked to the ticket when the client arrives |
+| `tickets` | number per service and day, public token for the phone page, status, priority, urgency, counter, times |
+| `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03) |
+| `settings` | thresholds the admin changes (key → JSON); empty until the interview (Q-003, Q-004, Q-005) |
+
+## Rules held by the database
+- `tickets (service_id, service_day, number)` unique: no two tickets share a number on a day.
+- `tickets_one_active_per_counter`: at most one CALLED or SERVING ticket per counter (T-02).
+- `ticket_events` rejects UPDATE and DELETE (trigger `ticket_events_no_update_or_delete`); its
+  foreign keys restrict deletes, so history is never rewritten.
+- CHECKs: positive service duration, one uppercase service letter, breaks and appointment
+  windows end after they start, positive ticket numbers, non-negative call count.

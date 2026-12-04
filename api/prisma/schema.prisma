@@ -1,0 +1,220 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// D-005: a ticket never needs an account; CLIENT accounts exist only to leave reviews.
+enum Role {
+  CLIENT
+  OPERATOR
+  SUPERVISOR
+  ADMIN
+}
+
+enum TicketStatus {
+  WAITING
+  CALLED
+  SERVING
+  DONE
+  ABSENT
+  CANCELLED
+}
+
+// D-009: every change to a ticket is one of these events.
+enum TicketEventKind {
+  CREATED
+  CALLED
+  RECALLED
+  ABSENT
+  REACTIVATED
+  TRANSFERRED
+  STARTED
+  FINISHED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tickets Ticket[]
+  events  TicketEvent[]
+
+  @@map("users")
+}
+
+// D-006: failed logins counted per email and IP.
+model LoginFailure {
+  id        BigInt   @id @default(autoincrement())
+  email     String
+  ip        String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([email, ip, createdAt])
+  @@index([ip, createdAt])
+  @@map("login_failures")
+}
+
+// Sessions of express-session, read and written by connect-pg-simple.
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+}
+
+model Service {
+  id                 String  @id @default(uuid()) @db.Uuid
+  // The letter in front of the ticket number: A047.
+  letter             String  @unique @db.VarChar(1)
+  name               String
+  // Used for the estimate until measured durations exist (T-03).
+  initialDurationSec Int     @map("initial_duration_sec")
+  active             Boolean @default(true)
+
+  counters     CounterService[]
+  tickets      Ticket[]
+  appointments Appointment[]
+  events       TicketEvent[]
+
+  @@map("services")
+}
+
+model Counter {
+  id     String  @id @default(uuid()) @db.Uuid
+  name   String  @unique
+  active Boolean @default(true)
+
+  services CounterService[]
+  breaks   CounterBreak[]
+  tickets  Ticket[]
+  events   TicketEvent[]
+
+  @@map("counters")
+}
+
+model CounterService {
+  counterId String @map("counter_id") @db.Uuid
+  serviceId String @map("service_id") @db.Uuid
+
+  counter Counter @relation(fields: [counterId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([counterId, serviceId])
+  @@index([serviceId])
+  @@map("counter_services")
+}
+
+model CounterBreak {
+  id        String   @id @default(uuid()) @db.Uuid
+  counterId String   @map("counter_id") @db.Uuid
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+
+  counter Counter @relation(fields: [counterId], references: [id], onDelete: Cascade)
+
+  @@index([counterId, startsAt])
+  @@map("counter_breaks")
+}
+
+model PriorityCategory {
+  id     String  @id @default(uuid()) @db.Uuid
+  name   String  @unique
+  active Boolean @default(true)
+
+  tickets Ticket[]
+
+  @@map("priority_categories")
+}
+
+model Appointment {
+  id          String   @id @default(uuid()) @db.Uuid
+  serviceId   String   @map("service_id") @db.Uuid
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  windowEnd   DateTime @map("window_end") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  service Service @relation(fields: [serviceId], references: [id])
+  ticket  Ticket?
+
+  @@index([serviceId, windowStart])
+  @@map("appointments")
+}
+
+model Ticket {
+  id                 String       @id @default(uuid()) @db.Uuid
+  serviceId          String       @map("service_id") @db.Uuid
+  // Tickets are numbered per service and per day, in Europe/Bucharest.
+  serviceDay         DateTime     @map("service_day") @db.Date
+  number             Int
+  // The phone page link; the number alone (A047) is easy to guess.
+  publicToken        String       @unique @default(uuid()) @map("public_token") @db.Uuid
+  status             TicketStatus @default(WAITING)
+  priorityCategoryId String?      @map("priority_category_id") @db.Uuid
+  urgent             Boolean      @default(false)
+  appointmentId      String?      @unique @map("appointment_id") @db.Uuid
+  counterId          String?      @map("counter_id") @db.Uuid
+  clientUserId       String?      @map("client_user_id") @db.Uuid
+  callCount          Int          @default(0) @map("call_count")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  calledAt           DateTime?    @map("called_at") @db.Timestamptz(3)
+  startedAt          DateTime?    @map("started_at") @db.Timestamptz(3)
+  finishedAt         DateTime?    @map("finished_at") @db.Timestamptz(3)
+
+  service          Service           @relation(fields: [serviceId], references: [id])
+  priorityCategory PriorityCategory? @relation(fields: [priorityCategoryId], references: [id])
+  appointment      Appointment?      @relation(fields: [appointmentId], references: [id])
+  counter          Counter?          @relation(fields: [counterId], references: [id])
+  clientUser       User?             @relation(fields: [clientUserId], references: [id])
+  events           TicketEvent[]
+
+  @@unique([serviceId, serviceDay, number])
+  @@index([status, serviceId, createdAt])
+  @@index([priorityCategoryId])
+  @@index([counterId])
+  @@index([clientUserId])
+  @@map("tickets")
+}
+
+// D-009: append-only; a trigger in the migration rejects UPDATE and DELETE.
+model TicketEvent {
+  id          BigInt          @id @default(autoincrement())
+  ticketId    String          @map("ticket_id") @db.Uuid
+  kind        TicketEventKind
+  counterId   String?         @map("counter_id") @db.Uuid
+  serviceId   String?         @map("service_id") @db.Uuid
+  actorUserId String?         @map("actor_user_id") @db.Uuid
+  at          DateTime        @default(now()) @db.Timestamptz(3)
+
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  counter   Counter? @relation(fields: [counterId], references: [id], onDelete: Restrict)
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  actorUser User?    @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, at])
+  @@index([counterId, at])
+  @@index([serviceId, at])
+  @@index([actorUserId])
+  @@map("ticket_events")
+}
+
+// Thresholds the admin changes (interleaving, tolerance, absent rule). No rows until the
+// interview gives the values (Q-003, Q-004, Q-005).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("settings")
+}

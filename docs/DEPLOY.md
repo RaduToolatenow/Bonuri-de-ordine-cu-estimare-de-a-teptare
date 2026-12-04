@@ -1,0 +1,50 @@
+# Deploy · Render + Supabase (D-003)
+
+One Render web service runs the API, the React build and (later) the jobs. The database is
+Supabase Postgres. Every push to `main` deploys. These steps are done once, by the owner of
+the accounts; no secret is ever written in the repo.
+
+## 1. Supabase (database)
+1. Create a project at supabase.com (region: Frankfurt, close to Render's Frankfurt region).
+2. Project → Connect → **Session pooler** (port 5432). Copy the URI; it is `DATABASE_URL`.
+   The session pooler works with Prisma migrations; the transaction pooler (6543) does not.
+
+## 2. Render (web service)
+1. New → Web Service → connect `RaduToolatenow/Bonuri-de-ordine-cu-estimare-de-a-teptare`,
+   branch `main`, region Frankfurt, plan Free.
+2. Settings:
+   - Build command: `npm ci --include=dev && npm run build && npm run db:migrate`
+   - Start command: `npm start`
+   - Health check path: `/api/health`
+3. Environment variables (dashboard only):
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | the Supabase session pooler URI |
+   | `SESSION_SECRET` | a long random value (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
+   | `NODE_ENV` | `production` |
+   | `NODE_VERSION` | `24` |
+
+   The app refuses to start if `DATABASE_URL` or `SESSION_SECRET` is missing.
+4. Deploy. Open `https://<service>.onrender.com/api/health`: `{"status":"ok","database":"ok"}`.
+
+## 3. Test accounts (from your PC, never from the build)
+```bash
+DATABASE_URL='<supabase session pooler uri>' \
+SEED_ADMIN_PASSWORD='…' SEED_SUPERVISOR_PASSWORD='…' SEED_OPERATOR_PASSWORD='…' SEED_CLIENT_PASSWORD='…' \
+npm run db:seed
+```
+Accounts: `admin@bonuri.test`, `supervizor@bonuri.test`, `operator@bonuri.test`,
+`client@bonuri.test`. Keep the passwords outside the repo; SUBMISSION.md lists them for the
+evaluator at delivery.
+
+## 4. Keep-alive
+Render's free service sleeps after 15 minutes without traffic. On cron-job.org (your account)
+add a job that opens `https://<service>.onrender.com/api/health` every 10 minutes.
+
+## 5. Check after every deploy
+```bash
+SEED_ADMIN_PASSWORD='…' SEED_SUPERVISOR_PASSWORD='…' SEED_OPERATOR_PASSWORD='…' SEED_CLIENT_PASSWORD='…' \
+bash scripts/smoke.sh https://<service>.onrender.com
+```
+Every line must print PASS. Run it again the morning of the defense.
