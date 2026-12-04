@@ -11,6 +11,11 @@
 - D-002 · PostgreSQL 17 with Prisma 7
 - D-003 · Deploy on Render and Supabase
 - D-004 · Live updates by Server-Sent Events
+- D-005 · Client accounts are optional
+- D-006 · Login attempt limit
+- D-007 · Security headers on every response
+- D-008 · ESLint and npm audit in CI
+- D-009 · The ticket history is append-only
 
 ---
 
@@ -51,5 +56,55 @@
 - **Why:** The sheet requires SSE or WebSocket. Updates flow one way, from server to screens; actions go by HTTP POST. One Render instance, so an in-process event bus is enough.
 - **Rejected:** WebSocket (two-way not needed); polling every second (forbidden by the sheet's spirit and wasteful).
 - **Evidence:** user's answer in the setup session, 2026-12-04; the stream routes come with the skeleton.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-04
+
+## D-005 · Client accounts are optional
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** Taking a ticket never needs an account. A client may have a CLIENT account, used to leave reviews. Staff roles are OPERATOR, SUPERVISOR and ADMIN. The server sets the role; a request body never does.
+- **Why:** The sheet gives each ticket a public code and a phone page. The user wants clients to be able to leave reviews, which needs an identity.
+- **Rejected:** Mandatory client accounts (a kiosk ticket must take seconds); no client accounts at all (no reviews).
+- **Evidence:** Q-007, answered in the skeleton plan, 2026-12-04; api/prisma/schema.prisma comes with the skeleton.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-04
+
+## D-006 · Login attempt limit
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** 5 failed logins per email and IP, or 50 per IP, within 15 minutes block login with 429 until the window has passed since the latest failure. An unknown email gets the same 401 message and takes as long as a wrong password. Failures are stored in the database.
+- **Why:** Lab 2's security checklist asks for a rate limit on login; it was the most common gap in the first projects.
+- **Rejected:** An in-memory limit (lost on restart); no limit.
+- **Evidence:** skeleton plan, 2026-12-04; api/src/auth/auth.service.ts comes with the skeleton.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-04
+
+## D-007 · Security headers on every response
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** Every response carries a Content-Security-Policy that loads only from this origin and forbids framing, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy no-referrer, and HSTS in production. The X-Powered-By header is removed.
+- **Why:** Lab 2's security checklist; the app is served from one origin (D-001), so a same-origin policy costs nothing.
+- **Rejected:** The helmet package (one more dependency for a handful of headers).
+- **Evidence:** skeleton plan, 2026-12-04; api/src/configure-app.ts comes with the skeleton.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-04
+
+## D-008 · ESLint and npm audit in CI
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** `npm run lint` runs typescript-eslint's recommended rules plus no-explicit-any and no-console. CI fails on a lint error and on a high or critical finding in production dependencies (`npm audit --omit=dev --audit-level=high`). An accepted finding is explained in a decision.
+- **Why:** The clean code rules in AGENTS.md need a check that runs, not a promise; Lab 2 asks for npm audit in CI.
+- **Rejected:** Prettier (formatting is not a requirement); auditing dev dependencies (build tools never run in production).
+- **Evidence:** skeleton plan, 2026-12-04; eslint.config.js and .github/workflows/ci.yml come with the skeleton.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-04
+
+## D-009 · The ticket history is append-only
+- **Status:** approved
+- **Date:** 2026-12-04
+- **Rule:** Every change to a ticket adds a row to `ticket_events`; a database trigger rejects UPDATE and DELETE on that table. Measured service and wait times are computed from these rows.
+- **Why:** The estimate must come from measured durations (T-03), and the history explains each ticket's path to the counter person and the committee.
+- **Rejected:** Only timestamps on the ticket row (a recall or transfer overwrites them).
+- **Evidence:** skeleton plan, 2026-12-04; the first migration comes with the skeleton.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-04

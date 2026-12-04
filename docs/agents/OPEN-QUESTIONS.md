@@ -15,7 +15,7 @@
 - Q-004 · How late can a ticket with an appointment arrive and keep its priority?
 - Q-005 · What is the absent rule?
 - Q-006 · How is the client notified on the phone?
-- Q-007 · Do clients need an account?
+- Q-007 · Do clients need an account? · _answered_
 - Q-008 · What error does the wait estimate have against the field times?
 
 ---
@@ -53,10 +53,11 @@
 - **Who answers:** the student (Web Push or an SMS mock, both allowed by the sheet)
 
 ## Q-007 · Do clients need an account?
-- **Status:** open
+- **Status:** answered 2026-12-04
 - **Blocks:** the ticket flow and the roles list.
 - **Who answers:** the student
-- **Proposed answer:** no; the sheet gives each ticket a public code and a phone page from a QR or link. Accounts only for operators, supervisors and admins.
+- **User answers (2026-12-04):** a client may have an account, to leave reviews; a ticket never needs one.
+- **Recorded as:** D-005
 
 ## Q-008 · What error does the wait estimate have against the field times?
 - **Status:** open
