@@ -9,9 +9,15 @@
 <!-- graffino-agentic:end -->
 
 ## Index
+- C-001 · HTTP API under /api · provided
 
 ---
 
 ## Provided
 
-The HTTP API under `/api` is recorded here as a provided contract when the skeleton exists.
+### C-001 · HTTP API under /api
+- **Status:** approved
+- **Interface:** HTTP routes under `/api`, JSON, session cookie `sid`; documented in [API.md](../API.md).
+- **Consumers:** the React app in `web/` (same origin, D-001) and `scripts/smoke.sh`.
+- **Evidence:** api/src/auth/auth.controller.ts, api/src/users/users.controller.ts, api/src/health/health.controller.ts; tests in api/test/.
+- **Source:** code · confidence high

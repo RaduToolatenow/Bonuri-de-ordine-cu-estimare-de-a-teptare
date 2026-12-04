@@ -90,21 +90,22 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   priority after a tolerance, and a wait estimate shown as an honest interval, validated
   against timed field observations.
 - **Client:** not chosen yet (Q-001). Personal variables stay blank until the interview.
-- **Built so far:** the ledger only. The skeleton comes next, through `/plan`.
+- **Built so far:** health check, login with an attempt limit (D-006), four roles checked on
+  the server (D-005), security headers (D-007), the full queue schema with its database rules
+  (D-009), CI with lint and audit (D-008). No queue logic and no screens yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
 and pg-boss (D-002); Render + Supabase (D-003); live updates by SSE (D-004).
 
-These commands exist once the skeleton is built:
 ```bash
-docker compose up -d --wait   # PostgreSQL; needs .env, copied from .env.example
+docker compose up -d --wait   # PostgreSQL on localhost:5433; needs .env, copied from .env.example
 npm ci                        # install
 npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # needs PostgreSQL running
+npm test                      # 17 tests; needs PostgreSQL running
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode
@@ -115,18 +116,18 @@ npx playwright@1.56.1 screenshot -b chromium --color-scheme=dark --viewport-size
 ```
 
 ## 3. Layout
-Paths marked * are created by the skeleton.
-- `api/`*: NestJS API, Prisma schema, migrations and tests. Queue rules (call order,
+Paths marked * do not exist yet.
+- `api/`: NestJS API, Prisma schema, migrations and tests. Queue rules (call order,
   interleaving, estimate, absent) live as pure functions in `api/src/queue/domain/`*.
-- `web/`*: React interface: kiosk, display, ticket page, counter console, admin.
-- `scripts/smoke.sh`*: smoke test against a live URL.
-- `docker-compose.yml`*: local PostgreSQL.
+- `web/`: React interface: kiosk, display, ticket page, counter console, admin.
+- `scripts/smoke.sh`: smoke test against a live URL.
+- `docker-compose.yml`: local PostgreSQL.
 - `docs/brief.md`: the project sheet. `docs/REQUIREMENTS.md`: the traceability matrix.
-  `docs/API.md`*, `docs/db-schema.md`*, `docs/DEPLOY.md`*: routes, schema, deploy steps.
+  `docs/API.md`, `docs/db-schema.md`, `docs/DEPLOY.md`: routes, schema, deploy steps.
 - `docs/agents/`: the decisions, patterns, contracts and questions ledger.
 - `docs/design/`*: UI rules, screen registry, mocks and screenshots (design step).
 - `.claude/`: the `/plan` and `/build` skills and their agents.
-- `.github/workflows/ci.yml`*, `.github/pull_request_template.md`*: CI and the PR checklist.
+- `.github/workflows/ci.yml`, `.github/pull_request_template.md`: CI and the PR checklist.
 - Root, written by the user: `INTERVIEW.md`, `FIELD.md`, `AI_LOG.md`, `SUBMISSION.md`,
   `RESPONSE.md`.
 
