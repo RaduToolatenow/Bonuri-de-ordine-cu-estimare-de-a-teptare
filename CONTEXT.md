@@ -1,0 +1,50 @@
+# CONTEXT — Bonuri-de-ordine-cu-estimare-de-a-teptare vocabulary
+
+<!-- graffino-agentic:begin v1 -->
+> The approved terms for this project. Use each term exactly as defined, in the part
+> of speech given. Never swap in a synonym; never use a word on an _Avoid_ line.
+<!-- graffino-agentic:end -->
+
+Terms come from `docs/brief.md`. Replace and extend them with the words the person at the
+counter uses in the interview (Q-001). Code uses the English term; the interface uses the
+Romanian one.
+
+**Ticket** (noun) — a numbered place in the queue for one service, with a public code (RO: bon de ordine, bon).
+_Avoid_: token, number
+
+**Counter** (noun) — a desk where an operator serves tickets for a set of services (RO: ghișeu).
+_Avoid_: desk, window, station
+
+**Service** (noun) — what a client comes for, with its own queue and duration (RO: serviciu).
+_Avoid_: request type, category
+
+**Kiosk** (noun) — the tablet at the entrance where a client takes a ticket (RO: chioșc).
+_Avoid_: terminal
+
+**Display** (noun) — the screen in the waiting room that shows called and next tickets (RO: afișaj).
+_Avoid_: board, monitor
+
+**Appointment** (noun) — a ticket booked for a time window; it goes first if it arrives inside the window (RO: programare).
+_Avoid_: reservation, booking
+
+**Priority category** (noun) — a configured group served before normal tickets, such as elderly people (RO: categorie prioritară).
+_Avoid_: VIP
+
+**Urgency** (noun) — a ticket marked urgent by staff (RO: urgență).
+
+**Interleaving** (noun) — the rule that mixes priority and normal tickets so normal ones never wait forever (RO: intercalare).
+_Avoid_: merging, sorting
+
+**Call** (verb) — to bring the next ticket to a counter (RO: a chema). **Recall** (verb) — to call the same ticket again (RO: a re-chema).
+
+**Absent** (adjective) — a ticket called twice without its client showing up; it loses its turn and can be reactivated within a window (RO: absent).
+_Avoid_: no-show, skipped
+
+**Transfer** (verb) — to send a ticket to another service or counter (RO: a transfera).
+
+**Service time** (noun) — the real time from call to finish at the counter, measured (RO: durată de servire).
+
+**Wait time** (noun) — the time from taking the ticket to being called (RO: timp de așteptare).
+
+**Estimate** (noun) — the predicted wait, shown as an interval such as 8–15 min (RO: estimare, interval estimat).
+_Avoid_: ETA

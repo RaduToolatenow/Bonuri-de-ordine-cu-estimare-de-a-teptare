@@ -1,0 +1,64 @@
+# Open questions — Bonuri-de-ordine-cu-estimare-de-a-teptare
+
+<!-- graffino-agentic:begin v1 -->
+> Unknowns. Work that depends on an open question is out of scope until it is
+> answered. Only the user answers; an agent never answers by guessing. An agent may
+> write a `Proposed answer` the evidence supports; the question stays
+> `investigating` until the user confirms it.
+> Answered entries stay, with the answer and date, and usually become a D- or PATTERN-.
+<!-- graffino-agentic:end -->
+
+## Index
+- Q-001 · Which real institution is the client, and who is interviewed?
+- Q-002 · Which services does the institution offer, and how long does each take?
+- Q-003 · Which priority categories exist, and what is the interleaving rule?
+- Q-004 · How late can a ticket with an appointment arrive and keep its priority?
+- Q-005 · What is the absent rule?
+- Q-006 · How is the client notified on the phone?
+- Q-007 · Do clients need an account?
+- Q-008 · What error does the wait estimate have against the field times?
+
+---
+
+## Q-001 · Which real institution is the client, and who is interviewed?
+- **Status:** open
+- **Blocks:** INTERVIEW.md, FIELD.md, the seed data and every personal variable (the human-input gate).
+- **Who answers:** the student, after choosing the institution (a faculty secretariat, a clinic, a town hall counter, a service)
+- **Needed by:** the interview by 2026-12-10, the checkpoint on 2026-12-13
+
+## Q-002 · Which services does the institution offer, and how long does each take?
+- **Status:** open
+- **Blocks:** the services seed and the initial estimated durations, before measured durations exist.
+- **Who answers:** the person at the counter (interview) and the 2-hour field observation
+
+## Q-003 · Which priority categories exist, and what is the interleaving rule?
+- **Status:** open
+- **Blocks:** the call order (`nextTicket`) and its tests, the core of the twist.
+- **Who answers:** the person at the counter; the student then picks a rule that never starves normal tickets (for example one priority after every 2 normal tickets, or priority growing with waiting time)
+
+## Q-004 · How late can a ticket with an appointment arrive and keep its priority?
+- **Status:** open
+- **Blocks:** the appointment tolerance and the job that drops late appointments to the normal queue.
+- **Who answers:** the person at the counter
+
+## Q-005 · What is the absent rule?
+- **Status:** open
+- **Blocks:** the absent flow: the sheet suggests a ticket called twice without answer loses its turn but can be reactivated within an interval.
+- **Who answers:** the person at the counter
+- **Known (2026-12-04):** the sheet proposes 2 calls and a configurable reactivation window; the window length is unknown.
+
+## Q-006 · How is the client notified on the phone?
+- **Status:** open
+- **Blocks:** the "3 ahead of you" and "your turn" notifications.
+- **Who answers:** the student (Web Push or an SMS mock, both allowed by the sheet)
+
+## Q-007 · Do clients need an account?
+- **Status:** open
+- **Blocks:** the ticket flow and the roles list.
+- **Who answers:** the student
+- **Proposed answer:** no; the sheet gives each ticket a public code and a phone page from a QR or link. Accounts only for operators, supervisors and admins.
+
+## Q-008 · What error does the wait estimate have against the field times?
+- **Status:** open
+- **Blocks:** the Definition of Done row that compares estimates with measured times.
+- **Who answers:** the student, from FIELD.md once the observation is done
