@@ -14,4 +14,4 @@ designs:
     screenshots: [screens/DS-001-mock.light.png, screens/DS-001-mock.dark.png, screens/DS-001-mock.light.360.png, screens/DS-001-mock.dark.360.png]
     design_ref: mocks/DS-001-login.html
     states: [empty, loading, invalid email (400), wrong credentials (401), too many attempts (429), long text]
-    status: draft  # waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-05
