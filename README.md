@@ -5,7 +5,7 @@ clientul ia un bon pentru un serviciu de la un chioșc sau de pe telefon, ghișe
 bonurile, afișajul din sală și pagina bonului de pe telefon se actualizează live, iar fiecare
 bon arată un interval estimat de așteptare calculat din duratele măsurate.
 
-- **Live:** not deployed yet (see `docs/DEPLOY.md`).
+- **Live:** https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com (Render + Supabase, deploys on every merge to `main`; see `docs/DEPLOY.md`).
 - **Fișa proiectului:** [docs/brief.md](docs/brief.md) · **Cerințe și dovezi:** [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 
 ## Scope
