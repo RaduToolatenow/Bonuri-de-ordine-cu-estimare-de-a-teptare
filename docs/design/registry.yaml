@@ -10,16 +10,18 @@ designs:
   - id: DS-001
     kind: screen
     name: Autentificare (login)
-    source: null  # built in the next plan
-    screenshots: [screens/DS-001-mock.light.png, screens/DS-001-mock.dark.png, screens/DS-001-mock.light.360.png, screens/DS-001-mock.dark.360.png]
+    source: web/src/LoginPage.tsx
+    screenshots: [screens/DS-001.light.png, screens/DS-001.dark.png, screens/DS-001.light.360.png, screens/DS-001.dark.360.png]
+    mock_screenshots: [screens/DS-001-mock.light.png, screens/DS-001-mock.dark.png, screens/DS-001-mock.light.360.png, screens/DS-001-mock.dark.360.png]
     design_ref: mocks/DS-001-login.html
     states: [empty, loading, invalid email (400), wrong credentials (401), too many attempts (429), long text]
-    status: approved  # confirmed by the user, 2026-12-05
+    status: implemented  # confirmed by the user and built, 2026-12-05
   - id: DS-002
     kind: screen
     name: Ești autentificat (signed-in card)
-    source: null  # built with the login screen
-    screenshots: [screens/DS-002-mock.light.png, screens/DS-002-mock.dark.png, screens/DS-002-mock.light.360.png, screens/DS-002-mock.dark.360.png]
+    source: web/src/SignedInCard.tsx
+    screenshots: [screens/DS-002.light.png, screens/DS-002.dark.png, screens/DS-002.light.360.png, screens/DS-002.dark.360.png]
+    mock_screenshots: [screens/DS-002-mock.light.png, screens/DS-002-mock.dark.png, screens/DS-002-mock.light.360.png, screens/DS-002-mock.dark.360.png]
     design_ref: mocks/DS-002-signed-in.html
     states: [signed in, logging out, logout failed, long text and client role]
-    status: approved  # confirmed by the user, 2026-12-05
+    status: implemented  # confirmed by the user and built, 2026-12-05

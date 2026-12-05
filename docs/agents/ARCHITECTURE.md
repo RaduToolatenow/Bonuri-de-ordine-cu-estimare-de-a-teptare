@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Built so far: health check, login with an attempt limit, roles, security headers and the queue schema. The planned shape (D-001 to D-004): a React app (kiosk, display,
+Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, and the login and signed-in screens. The planned shape (D-001 to D-004): a React app (kiosk, display,
 ticket page, counter console, admin) talks to a NestJS API under `/api`, which stores
 everything in PostgreSQL and pushes live updates by SSE. One Render service runs the API,
 the React build and the pg-boss jobs; the database is Supabase.
@@ -27,5 +27,6 @@ Display / ticket page <─SSE──┘      │
 | Auth | `api/src/auth/` | login, logout, me, attempt limit (D-006), `SessionGuard` + `@Roles` | PrismaService |
 | Users | `api/src/users/` | public user shape, ADMIN list, seed accounts (D-005) | PrismaService |
 | Data | `api/src/prisma/`, `api/prisma/` | Prisma client, schema, migrations, seed | PostgreSQL |
-| Web | `web/src/` | placeholder page until the login screen (DS-001) is confirmed | API |
+| Web | `web/src/` | `App.tsx` asks `/api/auth/me` and shows the login form (`LoginPage.tsx`, DS-001) or the signed-in card (`SignedInCard.tsx`, DS-002); `api.ts` is the client of C-001; `tokens.css` and `styles.css` (D-010) | API |
+| Web tests | `web/test/`, `e2e/` | Vitest + Testing Library with only `fetch` replaced; Playwright against the built app (D-011) | |
 | Scripts | `scripts/smoke.sh` | smoke test against a local or live URL | API |

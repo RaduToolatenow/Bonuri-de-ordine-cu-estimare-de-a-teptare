@@ -48,3 +48,6 @@ _Avoid_: no-show, skipped
 
 **Estimate** (noun) — the predicted wait, shown as an interval such as 8–15 min (RO: estimare, interval estimat).
 _Avoid_: ETA
+
+**Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
+SUPERVISOR → Supervizor, ADMIN → Administrator.

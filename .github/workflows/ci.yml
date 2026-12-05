@@ -35,6 +35,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # D-011: end to end against the built app and the CI database. Throwaway passwords
+      # that exist only in this job; the API tests emptied the database before.
+      - name: End-to-end tests
+        env:
+          SESSION_SECRET: ci-only-session-secret
+          SEED_ADMIN_PASSWORD: ci-only-admin-password
+          SEED_SUPERVISOR_PASSWORD: ci-only-supervisor-password
+          SEED_OPERATOR_PASSWORD: ci-only-operator-password
+          SEED_CLIENT_PASSWORD: ci-only-client-password
+        run: |
+          npm run db:seed
+          npx playwright install --with-deps chromium
+          npm run e2e
       # D-008: high or critical findings in production dependencies fail the build.
       - run: npm audit --omit=dev --audit-level=high
       - name: Ledger lint

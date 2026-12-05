@@ -15,7 +15,8 @@ roles. Twist: interleaving that never starves normal tickets, late appointments 
 and the wait estimate is an honest interval validated against timed field observations.
 
 **Built so far:** health check, login with an attempt limit, roles checked on the server,
-security headers, the full queue schema, CI. Queue logic and screens come next.
+security headers, the full queue schema, the login screen and the signed-in card, CI with
+end-to-end tests. Queue logic and the queue screens come next.
 
 ## Personal variables
 | Variable | Value |
@@ -43,7 +44,8 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # needs the database running
+npm test                      # API (17) and web (10) tests; needs the database running
+npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```
 Development: `npm run dev:api` and `npm run dev:web` (http://localhost:5173, proxies `/api`).
