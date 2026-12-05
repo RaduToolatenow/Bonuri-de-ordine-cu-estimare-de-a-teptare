@@ -21,3 +21,4 @@
 - **Consumers:** the React app in `web/` (same origin, D-001) and `scripts/smoke.sh`.
 - **Evidence:** api/src/auth/auth.controller.ts, api/src/users/users.controller.ts, api/src/health/health.controller.ts; tests in api/test/.
 - **Source:** code · confidence high
+- **Confirmed:** 2026-12-05
