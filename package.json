@@ -13,14 +13,16 @@
     "dev:web": "npm run dev -w web",
     "db:migrate": "npm run db:migrate -w api",
     "db:seed": "npm run db:seed -w api",
-    "lint": "eslint api/src api/test api/prisma web/src",
+    "lint": "eslint api/src api/test api/prisma web/src web/test e2e playwright.config.ts",
     "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
-    "test": "npm test -w api",
+    "test": "npm test -w api && npm test -w web",
     "build": "npm run build -w web && npm run build -w api",
-    "start": "npm start -w api"
+    "start": "npm start -w api",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.56.1",
     "eslint": "^9.39.5",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.74.0"

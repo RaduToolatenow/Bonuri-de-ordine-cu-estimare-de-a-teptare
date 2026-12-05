@@ -22,4 +22,4 @@ designs:
     screenshots: [screens/DS-002-mock.light.png, screens/DS-002-mock.dark.png, screens/DS-002-mock.light.360.png, screens/DS-002-mock.dark.360.png]
     design_ref: mocks/DS-002-signed-in.html
     states: [signed in, logging out, logout failed, long text and client role]
-    status: draft  # waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-05
