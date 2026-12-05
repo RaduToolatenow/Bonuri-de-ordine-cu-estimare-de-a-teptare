@@ -92,7 +92,8 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
 - **Client:** not chosen yet (Q-001). Personal variables stay blank until the interview.
 - **Built so far:** health check, login with an attempt limit (D-006), four roles checked on
   the server (D-005), security headers (D-007), the full queue schema with its database rules
-  (D-009), CI with lint and audit (D-008). No queue logic and no screens yet.
+  (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-010),
+  and the login screen with the signed-in card (DS-001, DS-002). No queue logic yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -105,7 +106,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 17 tests; needs PostgreSQL running
+npm test                      # 17 API + 10 web tests; needs PostgreSQL running
+npm run e2e                   # 2 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

@@ -16,7 +16,7 @@ GitHub issue once the repo exists; put its number in the Issue column.
 | R-07 | Absent: a ticket called twice without answer loses its turn, can be reactivated within a configurable window | TODO | | | | |
 | R-08 | Phone notifications: "3 ahead of you", "your turn" (Web Push or SMS mock) | TODO | | | | |
 | R-09 | Reports: mean wait and service time per service / counter / hour, peaks, abandonment | TODO | | | | |
-| R-10 | Roles: client, counter operator, supervisor, admin; checked on the server | PARTIAL: roles and the guard exist; only `/api/users` uses them so far | api/src/auth/session.guard.ts:25, api/src/users/users.controller.ts:14 | users-api.spec.ts › answers 403 to every role except ADMIN | https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com | |
+| R-10 | Roles: client, counter operator, supervisor, admin; checked on the server | PARTIAL: roles, the guard and the login screens exist; only `/api/users` is limited by role so far | api/src/auth/session.guard.ts:25, web/src/roles.ts, web/src/App.tsx | users-api.spec.ts › answers 403 to every role except ADMIN; e2e/login.spec.ts › an operator logs in, sees the signed-in card, and logs out | https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com (log in, the card shows the role) | |
 | T-01 | Display and ticket pages update by SSE / WebSocket | TODO | | | | |
 | T-02 | Two counters calling at the same time never get the same ticket (test on real Postgres) | TODO | | | | |
 | T-03 | Estimate from measured durations (moving averages per service, counter, hour of day), tested on FIELD.md data | TODO | | | | |
@@ -33,5 +33,5 @@ GitHub issue once the repo exists; put its number in the Issue column.
 | DoD-05 | The counter person used the console; feedback in INTERVIEW.md | TODO | | | | |
 | G-01 | Live on a hosting service with HTTPS, `/api/health`, test accounts per role (gate) | OK | api/src/health/health.controller.ts:10, scripts/smoke.sh | health.spec.ts › answers 200 and says the database is reachable | https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com/api/health returns ok; `scripts/smoke.sh` on the live URL, all PASS (run by the user, 2026-12-05) | |
 | G-02 | Real human input: INTERVIEW.md and FIELD.md with person, role, date, consent (gate) | TODO | | | | |
-| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | OK | .github/workflows/ci.yml | api/test/*.spec.ts (17) | CI green on PR #1 and on main: https://github.com/RaduToolatenow/Bonuri-de-ordine-cu-estimare-de-a-teptare/actions/runs/47375479399 | |
+| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | OK | .github/workflows/ci.yml | api/test/*.spec.ts (17), web/test/*.test.tsx (10), e2e/login.spec.ts (2) | CI green on PR #1 and on main: https://github.com/RaduToolatenow/Bonuri-de-ordine-cu-estimare-de-a-teptare/actions/runs/47375479399 | |
 | R-11 | A client with an optional account leaves a review (D-005; not in the sheet, asked by the user) | TODO | | | | |

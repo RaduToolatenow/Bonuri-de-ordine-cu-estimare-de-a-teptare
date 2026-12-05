@@ -17,6 +17,7 @@
 - D-008 · ESLint and npm audit in CI
 - D-009 · The ticket history is append-only
 - D-010 · Calm public-service visual style
+- D-011 · Web tests: Vitest with Testing Library, and Playwright end to end
 
 ---
 
@@ -97,6 +98,7 @@
 - **Rejected:** Prettier (formatting is not a requirement); auditing dev dependencies (build tools never run in production).
 - **Evidence:** eslint.config.mjs, .github/workflows/ci.yml (lint and npm audit steps); package.json overrides effect to ^3.22.6 so the Prisma CLI's dependency has no high advisory.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
 
 ## D-009 · The ticket history is append-only
 - **Status:** approved
@@ -114,4 +116,14 @@
 - **Why:** The display must be readable across a waiting room, and the same look runs on a kiosk tablet, phones and the counter PC.
 - **Rejected:** P1's dark glow style (hard to read on a TV); the institution's colors (not chosen yet, Q-001); system fonts only (digits differ by device).
 - **Evidence:** web/src/tokens.css, docs/design/DESIGN.md (contrast table), docs/design/mocks/DS-001-login.html, docs/design/screens/DS-001-mock.*.png.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
+
+## D-011 · Web tests: Vitest with Testing Library, and Playwright end to end
+- **Status:** approved
+- **Date:** 2026-12-05
+- **Rule:** Web components are tested with Vitest, jsdom and Testing Library, replacing only `fetch`. Every user flow that crosses the API gets a Playwright test against the built app and a real PostgreSQL, run in CI on every push.
+- **Why:** The first screen; Lab 2 asks for end-to-end tests that run in CI, not only on a laptop.
+- **Rejected:** Jest for the web (Vitest shares Vite's config); only one of the two kinds.
+- **Evidence:** web/vite.config.ts (test), web/test/fake-server.ts, web/test/*.test.tsx, playwright.config.ts, e2e/login.spec.ts, .github/workflows/ci.yml (End-to-end tests step).
 - **Source:** user · confidence high

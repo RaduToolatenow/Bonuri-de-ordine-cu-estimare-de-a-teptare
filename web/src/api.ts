@@ -1,0 +1,52 @@
+// The web side of contract C-001 (docs/API.md): same origin, session cookie.
+
+export type Role = 'CLIENT' | 'OPERATOR' | 'SUPERVISOR' | 'ADMIN';
+
+export interface User {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+}
+
+/** A refused request: the HTTP status and the server's message for the user. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export const NETWORK_ERROR = 'Nu am putut ajunge la server. Încearcă din nou.';
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, NETWORK_ERROR);
+  }
+  const data: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined);
+  if (!response.ok) {
+    throw new ApiError(response.status, messageOf(data));
+  }
+  return data as T;
+}
+
+/** The server's message; a 400 from validation sends a list, of which the first is shown. */
+function messageOf(data: unknown): string {
+  const message = (data as { message?: unknown } | undefined)?.message;
+  if (Array.isArray(message) && typeof message[0] === 'string') return message[0];
+  return typeof message === 'string' ? message : NETWORK_ERROR;
+}
+
+export const login = (email: string, password: string) => request<User>('POST', '/api/auth/login', { email, password });
+export const logout = () => request<void>('POST', '/api/auth/logout');
+export const me = () => request<User>('GET', '/api/auth/me');

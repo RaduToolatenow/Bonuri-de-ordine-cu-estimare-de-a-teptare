@@ -1,0 +1,54 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { App } from '../src/App';
+import { fakeServer, NO_SESSION, OPERATOR } from './fake-server';
+
+describe('App: login form or signed-in card, from the session', () => {
+  it('shows the login form when there is no session', async () => {
+    fakeServer({ 'GET /api/auth/me': [NO_SESSION] });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
+  });
+
+  it('shows the signed-in card with the name and the role in Romanian (DS-002)', async () => {
+    fakeServer({ 'GET /api/auth/me': [{ status: 200, body: OPERATOR }] });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
+    expect(screen.getByText('Cont test operator')).toBeInTheDocument();
+    expect(screen.getByText('Operator ghișeu')).toBeInTheDocument();
+  });
+
+  it('logs in to the card, then logs out back to the form', async () => {
+    fakeServer({
+      'GET /api/auth/me': [NO_SESSION],
+      'POST /api/auth/login': [{ status: 200, body: OPERATOR }],
+      'POST /api/auth/logout': [{ status: 204 }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(await screen.findByLabelText('Email'), OPERATOR.email);
+    await user.type(screen.getByLabelText('Parolă'), 'o-parola-lunga');
+    await user.click(screen.getByRole('button', { name: 'Intră în cont' }));
+    await user.click(await screen.findByRole('button', { name: 'Ieși din cont' }));
+
+    expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
+  });
+
+  it('keeps the card and says so when logout fails', async () => {
+    fakeServer({
+      'GET /api/auth/me': [{ status: 200, body: OPERATOR }],
+      'POST /api/auth/logout': [{ status: 500, body: { statusCode: 500, message: 'Internal server error' } }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole('button', { name: 'Ieși din cont' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nu am putut închide sesiunea. Încearcă din nou.');
+    expect(screen.getByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
+  });
+});
