@@ -7,11 +7,15 @@ set -u
 BASE="${1:?usage: bash scripts/smoke.sh <base url>}"
 BASE="${BASE%/}"
 cd "$(dirname "$0")/.."
+# Values already set in the shell win; .env only fills in the ones that are missing.
 if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . ./.env
-  set +a
+  while IFS='=' read -r key value; do
+    case "$key" in ''|\#*) continue ;; esac
+    value="${value%[[:cntrl:]]}"  # drop a Windows line ending
+    if [ -z "${!key:-}" ]; then
+      export "$key=$value"
+    fi
+  done < .env
 fi
 
 failures=0
