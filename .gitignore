@@ -15,3 +15,7 @@ dist/
 coverage/
 api/src/generated/
 
+
+# Playwright output
+test-results/
+playwright-report/
