@@ -125,7 +125,8 @@ Paths marked * do not exist yet.
 - `docs/brief.md`: the project sheet. `docs/REQUIREMENTS.md`: the traceability matrix.
   `docs/API.md`, `docs/db-schema.md`, `docs/DEPLOY.md`: routes, schema, deploy steps.
 - `docs/agents/`: the decisions, patterns, contracts and questions ledger.
-- `docs/design/`*: UI rules, screen registry, mocks and screenshots (design step).
+- `docs/design/`: UI rules and tokens (`DESIGN.md`), screen registry, mocks and screenshots.
+  Token values live only in `web/src/tokens.css` (D-010).
 - `.claude/`: the `/plan` and `/build` skills and their agents.
 - `.github/workflows/ci.yml`, `.github/pull_request_template.md`: CI and the PR checklist.
 - Root, written by the user: `INTERVIEW.md`, `FIELD.md`, `AI_LOG.md`, `SUBMISSION.md`,
