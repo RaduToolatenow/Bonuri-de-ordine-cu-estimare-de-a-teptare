@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-001 · Autentificare · mock</title>
+    <!-- The real tokens and font, so the mock and the app cannot drift (D-010). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <style>
+      /* Mock only: the screen's own styles, written as the app will write them. */
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-family);
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+      }
+      .mock-label {
+        margin: 0 0 var(--space-2);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .mock-states {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--content-width)), 1fr));
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-3);
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: var(--content-width);
+        margin: 0 auto;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .brand {
+        margin: 0 0 var(--space-4);
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-small);
+      }
+      .login-card h1 {
+        margin: 0 0 var(--space-4);
+        font-size: var(--font-size-display);
+        line-height: var(--line-height-tight);
+        font-weight: var(--font-weight-bold);
+      }
+      .field { margin-bottom: var(--space-3); }
+      .field label {
+        display: block;
+        margin-bottom: var(--space-1);
+        font-weight: var(--font-weight-medium);
+      }
+      .field input {
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        font: inherit;
+      }
+      .field input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .field input[aria-invalid='true'] { border-color: var(--color-error); }
+      .field-error {
+        margin: var(--space-1) 0 0;
+        color: var(--color-error);
+        font-size: var(--font-size-small);
+      }
+      .form-error {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-error);
+        border-radius: var(--radius);
+        color: var(--color-error);
+        font-weight: var(--font-weight-medium);
+      }
+      .button {
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border: 0;
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+        transition: filter var(--duration);
+      }
+      .button:hover { filter: brightness(1.08); }
+      .button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .button:disabled { cursor: progress; filter: saturate(0.6); }
+    </style>
+  </head>
+  <body>
+    <main class="mock-states">
+      <!-- 1. Empty -->
+      <section>
+        <p class="mock-label">1 · Gol</p>
+        <form class="login-card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e1">Email</label>
+            <input id="e1" type="email" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="p1">Parolă</label>
+            <input id="p1" type="password" autocomplete="current-password" />
+          </div>
+          <p aria-live="polite"></p>
+          <button class="button" type="submit">Intră în cont</button>
+        </form>
+      </section>
+
+      <!-- 2. Loading -->
+      <section>
+        <p class="mock-label">2 · Se încarcă</p>
+        <form class="login-card" novalidate aria-busy="true">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e2">Email</label>
+            <input id="e2" type="email" value="operator@bonuri.test" />
+          </div>
+          <div class="field">
+            <label for="p2">Parolă</label>
+            <input id="p2" type="password" value="parola-lunga" />
+          </div>
+          <p aria-live="polite"></p>
+          <button class="button" type="submit" disabled>Se verifică…</button>
+        </form>
+      </section>
+
+      <!-- 3. Validation error (400) -->
+      <section>
+        <p class="mock-label">3 · Email invalid</p>
+        <form class="login-card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e3">Email</label>
+            <input id="e3" type="email" value="operator@" aria-invalid="true" aria-describedby="e3-error" />
+            <p class="field-error" id="e3-error">Scrie o adresă de email validă.</p>
+          </div>
+          <div class="field">
+            <label for="p3">Parolă</label>
+            <input id="p3" type="password" value="parola-lunga" />
+          </div>
+          <button class="button" type="submit">Intră în cont</button>
+        </form>
+      </section>
+
+      <!-- 4. Wrong credentials (401) -->
+      <section>
+        <p class="mock-label">4 · Date greșite (401)</p>
+        <form class="login-card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e4">Email</label>
+            <input id="e4" type="email" value="operator@bonuri.test" />
+          </div>
+          <div class="field">
+            <label for="p4">Parolă</label>
+            <input id="p4" type="password" value="" />
+          </div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Email sau parolă greșite.</p>
+          <button class="button" type="submit">Intră în cont</button>
+        </form>
+      </section>
+
+      <!-- 5. Blocked (429, D-006) -->
+      <section>
+        <p class="mock-label">5 · Prea multe încercări (429)</p>
+        <form class="login-card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e5">Email</label>
+            <input id="e5" type="email" value="operator@bonuri.test" />
+          </div>
+          <div class="field">
+            <label for="p5">Parolă</label>
+            <input id="p5" type="password" value="" />
+          </div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Prea multe încercări. Mai încearcă peste 12 min.</p>
+          <button class="button" type="submit">Intră în cont</button>
+        </form>
+      </section>
+
+      <!-- 6. Long text -->
+      <section>
+        <p class="mock-label">6 · Text lung</p>
+        <form class="login-card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Autentificare</h1>
+          <div class="field">
+            <label for="e6">Email</label>
+            <input id="e6" type="email" value="secretariat.facultatea.de.inginerie.hermann.oberth@exemplu-universitate.ro" />
+          </div>
+          <div class="field">
+            <label for="p6">Parolă</label>
+            <input id="p6" type="password" value="o-parola-foarte-lunga-cu-multe-caractere" />
+          </div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Prea multe încercări. Mai încearcă peste 12 min.</p>
+          <button class="button" type="submit">Intră în cont</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
