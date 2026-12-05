@@ -16,6 +16,7 @@
 - D-007 · Security headers on every response
 - D-008 · ESLint and npm audit in CI
 - D-009 · The ticket history is append-only
+- D-010 · Calm public-service visual style
 
 ---
 
@@ -27,6 +28,7 @@
 - **Rejected:** Express or Fastify directly; Laravel, Django, .NET or Go.
 - **Evidence:** api/package.json, web/package.json, api/src/main.ts (serves web/dist), web/vite.config.ts (proxy).
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
 
 ## D-002 · PostgreSQL 17 with Prisma 7
 - **Status:** approved
@@ -65,6 +67,7 @@
 - **Rejected:** Mandatory client accounts (a kiosk ticket must take seconds); no client accounts at all (no reviews).
 - **Evidence:** api/prisma/schema.prisma (enum Role, tickets.client_user_id optional), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
 
 ## D-006 · Login attempt limit
 - **Status:** approved
@@ -74,6 +77,7 @@
 - **Rejected:** An in-memory limit (lost on restart); no limit.
 - **Evidence:** api/src/auth/auth.service.ts:33 refuseIfBlocked; tests api/test/auth.spec.ts › blocks the sixth attempt after 5 failures with 429, and › answers a wrong password and an unknown email with the same 401 message.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
 
 ## D-007 · Security headers on every response
 - **Status:** approved
@@ -83,6 +87,7 @@
 - **Rejected:** The helmet package (one more dependency for a handful of headers).
 - **Evidence:** api/src/configure-app.ts:38; test api/test/security-headers.spec.ts › sends them on every response and hides the framework.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-05
 
 ## D-008 · ESLint and npm audit in CI
 - **Status:** approved
@@ -100,4 +105,13 @@
 - **Why:** The estimate must come from measured durations (T-03), and the history explains each ticket's path to the counter person and the committee.
 - **Rejected:** Only timestamps on the ticket row (a recall or transfer overwrites them).
 - **Evidence:** api/prisma/migrations/20261204161359_init/migration.sql (trigger ticket_events_no_update_or_delete); test api/test/schema.spec.ts › keeps the ticket history append-only (D-009).
+- **Source:** user · confidence high
+
+## D-010 · Calm public-service visual style
+- **Status:** approved
+- **Date:** 2026-12-05
+- **Rule:** Light theme by default; dark follows `prefers-color-scheme` with its own values. One teal accent. Inter Variable served by the app, with tabular numbers. Token values live only in `web/src/tokens.css`; components use classes and tokens, never inline styles (the CSP of D-007 blocks them). Text contrast ≥ 4.5:1, borders and focus ring ≥ 3:1, in both themes.
+- **Why:** The display must be readable across a waiting room, and the same look runs on a kiosk tablet, phones and the counter PC.
+- **Rejected:** P1's dark glow style (hard to read on a TV); the institution's colors (not chosen yet, Q-001); system fonts only (digits differ by device).
+- **Evidence:** web/src/tokens.css, docs/design/DESIGN.md (contrast table), docs/design/mocks/DS-001-login.html, docs/design/screens/DS-001-mock.*.png.
 - **Source:** user · confidence high
