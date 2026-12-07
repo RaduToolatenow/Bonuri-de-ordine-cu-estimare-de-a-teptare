@@ -25,6 +25,7 @@
 - **Blocks:** INTERVIEW.md, FIELD.md, the seed data and every personal variable (the human-input gate).
 - **Who answers:** the student, after choosing the institution (a faculty secretariat, a clinic, a town hall counter, a service)
 - **Needed by:** the interview by 2026-12-10, the checkpoint on 2026-12-13
+- **Known (2026-12-07):** the user chose the kind: a private clinic or a hospital front desk; the exact place and person are not known yet. Interview guide: docs/interview-guide.md.
 
 ## Q-002 · Which services does the institution offer, and how long does each take?
 - **Status:** open
