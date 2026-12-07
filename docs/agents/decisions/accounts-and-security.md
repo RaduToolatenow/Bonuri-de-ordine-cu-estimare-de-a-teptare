@@ -38,6 +38,5 @@
 - **Rule:** `POST /api/tickets` needs no login. At most 30 tickets per IP in 10 minutes, then 429 with a message. Requests are counted in `ticket_requests`, pruned after the window. Both numbers are settings the admin can change.
 - **Why:** The kiosk and the phone page create tickets without accounts (Q-007); a public endpoint without a limit could flood the queue. The kiosk and phones on the clinic's Wi-Fi share one IP, so the limit is set for a whole room.
 - **Rejected:** A staff login on the kiosk; no limit.
-- **Evidence:** queue core plan approved 2026-12-07; the route and migration come with the build.
+- **Evidence:** api/src/queue/ticket-limit.ts:33, api/prisma/migrations/20261207194127_ticket_requests/migration.sql; tests tickets-api.spec.ts › limits tickets per IP with 429 after the limit the admin set (D-012), admin-api.spec.ts › lets an ADMIN change the ticket limit per IP, within sane bounds (D-012).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-07

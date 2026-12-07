@@ -28,6 +28,5 @@
 - **Rule:** `nextTicket` picks the oldest WAITING ticket among the services the counter serves. Priority categories, urgency and appointments do not change the order until Q-003 and Q-004 are answered; only `nextTicket` and its tests change then.
 - **Why:** The call action needs an order today, and inventing a priority rule is forbidden (AGENTS.md hard rules).
 - **Rejected:** A guessed interleaving rule before the interview.
-- **Evidence:** queue core plan approved 2026-12-07; api/src/queue/domain/next-ticket.ts comes with the build.
+- **Evidence:** api/src/queue/domain/position.ts (arrival order for the people ahead); test position.spec.ts. next-ticket.ts comes with the console pull request.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-07

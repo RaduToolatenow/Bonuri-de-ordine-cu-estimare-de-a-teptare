@@ -29,3 +29,42 @@ ADMIN only. 200 a list of public users, by email. 401 without a session, 403 for
 
 Roles (D-005): `CLIENT`, `OPERATOR`, `SUPERVISOR`, `ADMIN`. The server sets the role; no
 route accepts it from a request body.
+
+## Queue: public routes (no account; Q-007, D-012)
+
+### GET /api/services
+The active services, for the kiosk and the phone page.
+- 200 `[{ "id": "uuid", "letter": "A", "name": "Recoltare analize" }]`, by letter.
+
+### POST /api/tickets
+Body `{ "serviceId": "uuid" }`.
+- 201 `{ "code": "A001", "publicToken": "uuid" }`. Numbers restart each day in Europe/Bucharest;
+  the `publicToken` is the phone page link (the code alone is easy to guess).
+- 400 unknown or inactive service. 409 when the service used all 999 numbers of the day.
+- 429 `Prea multe bonuri luate de aici. Mai încearcă peste 10 min.` after the IP limit (D-012).
+
+### GET /api/tickets/:token
+- 200 `{ "code": "A003", "serviceName": "Recoltare analize", "status": "WAITING", "ahead": 2, "counterName": null }`.
+  `ahead` is set only while WAITING; `counterName` only while CALLED or SERVING. No personal data.
+- 400 a token that is not a UUID. 404 unknown token.
+
+## Counters (staff)
+
+### GET /api/counters
+OPERATOR, SUPERVISOR, ADMIN. 200 `[{ "id": "uuid", "name": "Ghișeul 1", "active": true, "serviceIds": ["uuid"] }]`.
+
+## Admin configuration (ADMIN only; R-01)
+Every route: 401 without a session, 403 for any other role, 404 for an unknown id.
+
+| Route | Body | Answers |
+|---|---|---|
+| `GET /api/admin/services` | | 200 every service, active or not |
+| `POST /api/admin/services` | `{ "letter": "A", "name": "…", "initialDurationSec": 180 }` | 201 the service; 400 bad input; 409 letter already used |
+| `PATCH /api/admin/services/:id` | any of `name`, `initialDurationSec`, `active` | 200 the service |
+| `POST /api/admin/counters` | `{ "name": "Ghișeul 1" }` | 201 the counter; 409 name already used |
+| `PATCH /api/admin/counters/:id` | any of `name`, `active` | 200 the counter |
+| `PUT /api/admin/counters/:id/services` | `{ "serviceIds": ["uuid"] }` | 200; 400 an unknown service |
+| `POST /api/admin/counters/:id/breaks` | `{ "startsAt": "ISO", "endsAt": "ISO" }` | 201 the break; 400 when it ends before it starts |
+| `DELETE /api/admin/counters/:id/breaks/:breakId` | | 204; 404 |
+| `GET /api/admin/settings/ticket-rate-limit` | | 200 `{ "max": 30, "windowMinutes": 10 }` (D-012 default) |
+| `PUT /api/admin/settings/ticket-rate-limit` | `{ "max": 50, "windowMinutes": 15 }` | 200; 400 outside 1–1000 tickets or 1–1440 minutes |

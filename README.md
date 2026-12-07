@@ -16,7 +16,8 @@ and the wait estimate is an honest interval validated against timed field observ
 
 **Built so far:** health check, login with an attempt limit, roles checked on the server,
 security headers, the full queue schema, the login screen and the signed-in card, CI with
-end-to-end tests. Queue logic and the queue screens come next.
+end-to-end tests, the admin configuration API and taking a ticket (API). The console, live
+streams and the queue screens come next.
 
 ## Personal variables
 | Variable | Value |
@@ -44,7 +45,7 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # API (17) and web (10) tests; needs the database running
+npm test                      # API (41) and web (10) tests; needs the database running
 npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```

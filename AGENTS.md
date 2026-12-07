@@ -93,7 +93,8 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
 - **Built so far:** health check, login with an attempt limit (D-006), four roles checked on
   the server (D-005), security headers (D-007), the full queue schema with its database rules
   (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-010),
-  and the login screen with the signed-in card (DS-001, DS-002). No queue logic yet.
+  the login screen with the signed-in card (DS-001, DS-002), the admin configuration API and
+  taking a ticket with daily numbers and an IP limit (D-012). No console, streams or queue screens yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -106,7 +107,7 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 17 API + 10 web tests; needs PostgreSQL running
+npm test                      # 41 API + 10 web tests; needs PostgreSQL running
 npm run e2e                   # 2 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
@@ -120,7 +121,7 @@ npx playwright@1.56.1 screenshot -b chromium --color-scheme=dark --viewport-size
 ## 3. Layout
 Paths marked * do not exist yet.
 - `api/`: NestJS API, Prisma schema, migrations and tests. Queue rules (call order,
-  interleaving, estimate, absent) live as pure functions in `api/src/queue/domain/`*.
+  interleaving, estimate, absent) live as pure functions in `api/src/queue/domain/`.
 - `web/`: React interface: kiosk, display, ticket page, counter console, admin.
 - `scripts/smoke.sh`: smoke test against a live URL.
 - `docker-compose.yml`: local PostgreSQL.
