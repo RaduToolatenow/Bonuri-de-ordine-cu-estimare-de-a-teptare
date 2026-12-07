@@ -1,0 +1,94 @@
+import request from 'supertest';
+import { Role } from '../src/generated/prisma/enums';
+import { clearDatabase, createTestApp, signedIn, TestApp } from './helpers';
+
+describe('admin configuration: services, counters, breaks (R-01)', () => {
+  let ctx: TestApp;
+
+  beforeAll(async () => {
+    ctx = await createTestApp();
+  });
+
+  beforeEach(async () => {
+    await clearDatabase(ctx.prisma);
+  });
+
+  afterAll(async () => {
+    await ctx.close();
+  });
+
+  const admin = () => signedIn(ctx, 'admin@test.example', Role.ADMIN);
+
+  it('lets only an ADMIN change the configuration', async () => {
+    await request(ctx.app.getHttpServer()).post('/api/admin/services').send({}).expect(401);
+    for (const role of [Role.CLIENT, Role.OPERATOR, Role.SUPERVISOR]) {
+      const { agent } = await signedIn(ctx, `${role.toLowerCase()}@test.example`, role);
+      await agent.post('/api/admin/services').send({ letter: 'A', name: 'Recoltare', initialDurationSec: 180 }).expect(403);
+    }
+  });
+
+  it('creates and edits a service; the public list shows only active ones', async () => {
+    const { agent } = await admin();
+    const created = await agent
+      .post('/api/admin/services')
+      .send({ letter: 'A', name: 'Recoltare analize', initialDurationSec: 180 })
+      .expect(201);
+    await agent.post('/api/admin/services').send({ letter: 'B', name: 'Internări', initialDurationSec: 600 }).expect(201);
+
+    await agent.patch(`/api/admin/services/${created.body.id}`).send({ active: false }).expect(200);
+
+    const list = await request(ctx.app.getHttpServer()).get('/api/services').expect(200);
+    expect(list.body).toEqual([expect.objectContaining({ letter: 'B', name: 'Internări' })]);
+  });
+
+  it('refuses a duplicate letter with 409 and a bad service with 400', async () => {
+    const { agent } = await admin();
+    await agent.post('/api/admin/services').send({ letter: 'A', name: 'Recoltare', initialDurationSec: 180 }).expect(201);
+
+    await agent.post('/api/admin/services').send({ letter: 'A', name: 'Altceva', initialDurationSec: 60 }).expect(409);
+    await agent.post('/api/admin/services').send({ letter: 'ab', name: 'X', initialDurationSec: 60 }).expect(400);
+    await agent.post('/api/admin/services').send({ letter: 'C', name: 'X', initialDurationSec: 0 }).expect(400);
+  });
+
+  it('sets the services a counter serves, and staff can list counters with them', async () => {
+    const { agent } = await admin();
+    const a = await agent.post('/api/admin/services').send({ letter: 'A', name: 'Recoltare', initialDurationSec: 180 });
+    const b = await agent.post('/api/admin/services').send({ letter: 'B', name: 'Internări', initialDurationSec: 600 });
+    const counter = await agent.post('/api/admin/counters').send({ name: 'Ghișeul 1' }).expect(201);
+
+    await agent.put(`/api/admin/counters/${counter.body.id}/services`).send({ serviceIds: [a.body.id, b.body.id] }).expect(200);
+
+    const operator = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+    const counters = await operator.agent.get('/api/counters').expect(200);
+    expect(counters.body).toEqual([
+      expect.objectContaining({ name: 'Ghișeul 1', active: true, serviceIds: expect.arrayContaining([a.body.id, b.body.id]) }),
+    ]);
+  });
+
+  it('adds and removes a break, and refuses one that ends before it starts', async () => {
+    const { agent } = await admin();
+    const counter = await agent.post('/api/admin/counters').send({ name: 'Ghișeul 1' });
+
+    const added = await agent
+      .post(`/api/admin/counters/${counter.body.id}/breaks`)
+      .send({ startsAt: '2026-12-08T10:00:00Z', endsAt: '2026-12-08T10:30:00Z' })
+      .expect(201);
+    await agent
+      .post(`/api/admin/counters/${counter.body.id}/breaks`)
+      .send({ startsAt: '2026-12-08T11:00:00Z', endsAt: '2026-12-08T10:00:00Z' })
+      .expect(400);
+    await agent.delete(`/api/admin/counters/${counter.body.id}/breaks/${added.body.id}`).expect(204);
+
+    expect(await ctx.prisma.counterBreak.count()).toBe(0);
+  });
+
+  it('lets an ADMIN change the ticket limit per IP, within sane bounds (D-012)', async () => {
+    const { agent } = await admin();
+
+    await agent.put('/api/admin/settings/ticket-rate-limit').send({ max: 50, windowMinutes: 15 }).expect(200);
+    await agent.put('/api/admin/settings/ticket-rate-limit').send({ max: 0, windowMinutes: 15 }).expect(400);
+
+    const shown = await agent.get('/api/admin/settings/ticket-rate-limit').expect(200);
+    expect(shown.body).toEqual({ max: 50, windowMinutes: 15 });
+  });
+});
