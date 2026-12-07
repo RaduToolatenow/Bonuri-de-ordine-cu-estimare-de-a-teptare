@@ -1,0 +1,27 @@
+import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import { Request } from 'express';
+import { TakeTicketDto } from './tickets.dto';
+import { PublicTicket, TakenTicket, TicketsService } from './tickets.service';
+
+const TOKEN_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Linkul bonului nu este valid.') });
+
+/** Public routes: the kiosk and the phone page need no account (Q-007, D-012). */
+@Controller()
+export class TicketsController {
+  constructor(private readonly tickets: TicketsService) {}
+
+  @Get('services')
+  services() {
+    return this.tickets.activeServices();
+  }
+
+  @Post('tickets')
+  take(@Body() body: TakeTicketDto, @Req() request: Request): Promise<TakenTicket> {
+    return this.tickets.take(body.serviceId, request.ip ?? '');
+  }
+
+  @Get('tickets/:token')
+  show(@Param('token', TOKEN_PIPE) token: string): Promise<PublicTicket> {
+    return this.tickets.byToken(token);
+  }
+}

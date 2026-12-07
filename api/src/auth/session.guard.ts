@@ -18,7 +18,7 @@ export interface AuthenticatedRequest extends Request {
 
 const ROLES_KEY = 'roles';
 
-/** Limits a route to these roles. Use together with SessionGuard. */
+/** Limits a route, or every route of a controller, to these roles. Use together with SessionGuard. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
 @Injectable()
@@ -42,7 +42,8 @@ export class SessionGuard implements CanActivate {
     }
     request.user = user;
 
-    const allowedRoles = this.reflector.get<Role[] | undefined>(ROLES_KEY, context.getHandler());
+    // @Roles on the method wins; otherwise @Roles on the controller applies to all its routes.
+    const allowedRoles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, [context.getHandler(), context.getClass()]);
     if (allowedRoles && !allowedRoles.includes(user.role)) {
       throw new ForbiddenException('Nu ai acces la această pagină.');
     }
