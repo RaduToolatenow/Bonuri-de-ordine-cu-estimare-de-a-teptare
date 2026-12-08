@@ -145,8 +145,8 @@ A new color pair is checked the same way before it is used.
 | Token | Value | Use |
 |---|---|---|
 | `--font-family` | Inter Variable, then the system stack | everything |
-| `--font-size-display` | clamp(1.75rem, 4vw, 2.5rem), line height 1.15 | the one heading of a card screen (login) |
-| `--font-size-title` | 1.5rem | page heading |
+| `--font-size-display` | clamp(1.75rem, 4vw, 2.5rem), line height 1.15 | the one heading of a card screen (login); the ticket code on the console (DS-003) |
+| `--font-size-title` | 1.5rem | page heading; the counter name on the console (DS-003) |
 | `--font-size-body` | 1rem, line height 1.5 | body text, inputs, buttons |
 | `--font-size-small` | 0.875rem | field errors, brand, secondary text |
 | `--font-size-ticket` | clamp(3rem, 10vw, 8rem) | ticket numbers on the display (tabular numbers) |
@@ -170,6 +170,18 @@ A new color pair is checked the same way before it is used.
   a form error sits above the button with an icon and `role="alert"`.
 - **Primary button**: full width in a card; disabled while waiting, with the text of what
   is happening ("Se verifică…").
+- **Secondary button**: surface background, primary text, a `--color-border-strong`
+  border. For every action that is not the screen's main one.
+- **Danger button**: surface background, `--color-error` text and border. Only for an
+  action that costs a client their place (Absent); it always asks first.
+- **Notice**: information that is not an error ("Nu este niciun bon în așteptare."): an
+  "ℹ" icon and text in a `--color-border-strong` box, `role="status"`.
+- **Ticket box** (DS-003): the ticket at the counter in a bordered box: a small label, the
+  code in `--color-primary` at `--font-size-display`, the service, and the status in words.
+- **Action grid** (DS-003): the main action full width, the others two per row
+  (`--space-2` gap and side padding); a confirmation stacks its buttons in one column.
+- **Footer actions** (DS-003): below a separator, two equal buttons; a missing left button
+  leaves its space empty.
 
 ### Breakpoints
 | Name | Min | Max |
