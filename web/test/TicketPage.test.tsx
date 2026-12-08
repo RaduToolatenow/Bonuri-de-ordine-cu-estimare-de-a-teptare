@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { NETWORK_ERROR } from '../src/api';
@@ -38,9 +38,9 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
     renderTicket();
 
     expect(await screen.findByText('Mai este o persoană înaintea ta.')).toBeInTheDocument();
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Nu mai este nimeni înaintea ta. Urmezi.')).toBeInTheDocument();
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Mai sunt 21 de persoane înaintea ta.')).toBeInTheDocument();
   });
 
@@ -50,7 +50,7 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
 
     expect(await screen.findByText('Ești chemat la Ghișeul 1.')).toBeInTheDocument();
     expect(screen.getByText('Chemat')).toBeInTheDocument();
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Ești la Ghișeul 1.')).toBeInTheDocument();
     expect(screen.getByText('În servire')).toBeInTheDocument();
   });
@@ -61,9 +61,9 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
 
     expect(await screen.findByText('Ai fost servit. Bonul nu mai este în coadă.')).toBeInTheDocument();
     expect(screen.getByText('Servit')).toBeInTheDocument();
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Ai pierdut rândul: ai fost chemat și nu ai venit. Întreabă la ghișeu.')).toBeInTheDocument();
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Bonul a fost anulat.')).toBeInTheDocument();
     expect(screen.getByText('Anulat')).toBeInTheDocument();
   });
@@ -91,16 +91,16 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
     fakeServer({ [ROUTE]: [publicTicket('WAITING', { ahead: 2 }), publicTicket('WAITING', { ahead: 1 }), publicTicket('CALLED', { counterName: 'Ghișeul 3' })] });
     renderTicket();
     expect(await screen.findByText('Mai sunt 2 persoane înaintea ta.')).toBeInTheDocument();
-    expect(liveStream.urls()).toEqual(['/api/stream']);
+    await waitFor(() => expect(liveStream.urls()).toEqual(['/api/stream']));
 
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await screen.findByText('Mai este o persoană înaintea ta.')).toBeInTheDocument();
 
-    liveStream.send('error');
+    await liveStream.send('error');
     expect(screen.getByRole('status')).toHaveTextContent('Reconectare… Ce vezi poate fi vechi.');
     expect(screen.getByText('Mai este o persoană înaintea ta.')).toBeInTheDocument();
 
-    liveStream.send('open');
+    await liveStream.send('open');
     expect(await screen.findByText('Ești chemat la Ghișeul 3.')).toBeInTheDocument();
     expect(screen.queryByText('Reconectare… Ce vezi poate fi vechi.')).not.toBeInTheDocument();
   });
@@ -110,7 +110,7 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
     renderTicket();
     expect(await screen.findByText('Mai sunt 2 persoane înaintea ta.')).toBeInTheDocument();
 
-    liveStream.send('changed');
+    await liveStream.send('changed');
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('Mai sunt 2 persoane înaintea ta.')).toBeInTheDocument();

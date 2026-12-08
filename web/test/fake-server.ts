@@ -1,5 +1,5 @@
-import { act } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, waitFor } from '@testing-library/react';
+import { expect, vi } from 'vitest';
 
 /** One answer the fake server gives: a status and a JSON body (D-011: only fetch is replaced). */
 export interface FakeResponse {
@@ -65,9 +65,15 @@ class FakeEventSource {
   }
 }
 
-/** Sends one stream event to every open connection; answers the URLs they opened. */
+/**
+ * Sends one stream event to every open connection, once a screen has opened one: screens open it
+ * in an effect, which can run just after the screen shows its data. Answers the URLs they opened.
+ */
 export const liveStream = {
-  send: (type: StreamEvent) => act(() => FakeEventSource.opened.forEach((source) => source.fire(type))),
+  send: async (type: StreamEvent) => {
+    await waitFor(() => expect(liveStream.urls()).not.toHaveLength(0));
+    act(() => FakeEventSource.opened.forEach((source) => source.fire(type)));
+  },
   urls: () => FakeEventSource.opened.filter((source) => !source.closed).map((source) => source.url),
 };
 

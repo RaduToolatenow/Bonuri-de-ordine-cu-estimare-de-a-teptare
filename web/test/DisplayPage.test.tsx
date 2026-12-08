@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DisplayPage } from '../src/DisplayPage';
 import { fakeServer, FakeResponse, liveStream, NETWORK_DOWN } from './fake-server';
@@ -73,7 +73,7 @@ describe('DisplayPage (DS-006): the room display (R-03)', () => {
     render(<DisplayPage />);
 
     expect(await screen.findByRole('list', { name: 'Ghișee' })).not.toHaveClass('compact');
-    liveStream.send('changed');
+    await liveStream.send('changed');
     await screen.findByText('Ghișeul 5');
     expect(screen.getByRole('list', { name: 'Ghișee' })).toHaveClass('compact');
   });
@@ -88,14 +88,14 @@ describe('DisplayPage (DS-006): the room display (R-03)', () => {
     });
     render(<DisplayPage />);
     await screen.findByText('A047');
-    expect(liveStream.urls()).toEqual(['/api/stream']);
+    await waitFor(() => expect(liveStream.urls()).toEqual(['/api/stream']));
 
-    liveStream.send('changed');
+    await liveStream.send('changed');
     expect(await within(counterCard('Ghișeul 1')).findByText('A048')).toBeInTheDocument();
 
-    liveStream.send('error');
+    await liveStream.send('error');
     expect(screen.getByRole('status')).toHaveTextContent('Reconectare… Ce vedeți poate fi vechi.');
-    liveStream.send('open');
+    await liveStream.send('open');
     expect(await within(counterCard('Ghișeul 1')).findByText('A049')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
@@ -105,7 +105,7 @@ describe('DisplayPage (DS-006): the room display (R-03)', () => {
     render(<DisplayPage />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nu am putut ajunge la server. Se reîncearcă singur.');
-    liveStream.send('open');
+    await liveStream.send('open');
 
     expect(await screen.findByText('A047')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
