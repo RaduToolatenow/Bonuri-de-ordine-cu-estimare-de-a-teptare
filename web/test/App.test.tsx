@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/App';
-import { fakeServer, NO_SESSION, OPERATOR } from './fake-server';
+import { CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR } from './fake-server';
 
-describe('App: login form or signed-in card, from the session', () => {
+describe('App: login form, console or signed-in card, from the session', () => {
   it('shows the login form when there is no session', async () => {
     fakeServer({ 'GET /api/auth/me': [NO_SESSION] });
     render(<App />);
@@ -12,25 +12,37 @@ describe('App: login form or signed-in card, from the session', () => {
     expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
   });
 
-  it('shows the signed-in card with the name and the role in Romanian (DS-002)', async () => {
-    fakeServer({ 'GET /api/auth/me': [{ status: 200, body: OPERATOR }] });
+  it('shows a client the signed-in card with the name and the role in Romanian (DS-002)', async () => {
+    fakeServer({ 'GET /api/auth/me': [{ status: 200, body: CLIENT }] });
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
-    expect(screen.getByText('Cont test operator')).toBeInTheDocument();
-    expect(screen.getByText('Operator ghișeu')).toBeInTheDocument();
+    expect(screen.getByText('Cont test client')).toBeInTheDocument();
+    expect(screen.getByText('Client')).toBeInTheDocument();
+  });
+
+  it('shows staff the counter console instead of the card (DS-003)', async () => {
+    fakeServer({
+      'GET /api/auth/me': [{ status: 200, body: OPERATOR }],
+      'GET /api/console': [NO_COUNTER],
+      'GET /api/counters': [{ status: 200, body: [] }],
+    });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Alege ghișeul' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Ești autentificat' })).not.toBeInTheDocument();
   });
 
   it('logs in to the card, then logs out back to the form', async () => {
     fakeServer({
       'GET /api/auth/me': [NO_SESSION],
-      'POST /api/auth/login': [{ status: 200, body: OPERATOR }],
+      'POST /api/auth/login': [{ status: 200, body: CLIENT }],
       'POST /api/auth/logout': [{ status: 204 }],
     });
     const user = userEvent.setup();
     render(<App />);
 
-    await user.type(await screen.findByLabelText('Email'), OPERATOR.email);
+    await user.type(await screen.findByLabelText('Email'), CLIENT.email);
     await user.type(screen.getByLabelText('Parolă'), 'o-parola-lunga');
     await user.click(screen.getByRole('button', { name: 'Intră în cont' }));
     await user.click(await screen.findByRole('button', { name: 'Ieși din cont' }));
@@ -40,7 +52,7 @@ describe('App: login form or signed-in card, from the session', () => {
 
   it('keeps the card and says so when logout fails', async () => {
     fakeServer({
-      'GET /api/auth/me': [{ status: 200, body: OPERATOR }],
+      'GET /api/auth/me': [{ status: 200, body: CLIENT }],
       'POST /api/auth/logout': [{ status: 500, body: { statusCode: 500, message: 'Internal server error' } }],
     });
     const user = userEvent.setup();

@@ -32,4 +32,4 @@ designs:
     mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
     design_ref: mocks/DS-003-console.html
     states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
-    status: draft  # drawn 2026-12-08, waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-08
