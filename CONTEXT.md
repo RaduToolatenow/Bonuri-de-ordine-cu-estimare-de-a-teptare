@@ -51,8 +51,14 @@ _Avoid_: no-show, skipped
 **Estimate** (noun) — the predicted wait, shown as an interval such as 8–15 min (RO: estimare, interval estimat).
 _Avoid_: ETA
 
-**Ticket status names** (interface labels, DS-003): CALLED → Chemat, SERVING → În servire.
+**Ticket status names** (interface labels, DS-003, DS-005): WAITING → În așteptare, CALLED → Chemat,
+SERVING → În servire, DONE → Servit, ABSENT → Absent, CANCELLED → Anulat.
 The number of calls reads "chemat o dată", "chemat de 2 ori".
+
+**Ticket page** (noun) — the public page of one ticket on the client's phone, at `/bon/<token>` (RO: pagina bonului). DS-005.
+
+**Display labels** (interface, DS-006): Bonuri chemate (the heading), Urmează (the next codes per
+service), Acum (the newest call), Liber (a counter with no ticket).
 
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
 (its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis.

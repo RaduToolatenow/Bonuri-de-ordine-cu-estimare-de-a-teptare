@@ -18,8 +18,9 @@ and the wait estimate is an honest interval validated against timed field observ
 security headers, the full queue schema, the login screen and the signed-in card, CI with
 end-to-end tests, the admin configuration API and its screen for services and counters (an admin
 lands on it after login), taking a ticket, and the counter console (API and screen: other staff
-land on it after login), and live updates by SSE: the console follows the queue without a
-reload. The display screen, the kiosk and the phone page come next.
+land on it after login), and live updates by SSE: the console, the phone page of a ticket
+(`/bon/<token>`) and the room display (`/afisaj`) follow the queue without a reload. The kiosk,
+the wait estimate and sound come next.
 
 ## Personal variables
 | Variable | Value |
