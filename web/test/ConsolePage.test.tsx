@@ -42,6 +42,13 @@ describe('ConsolePage (DS-003): picking the counter', () => {
     expect(screen.queryByRole('button', { name: 'Ghișeul 2' })).not.toBeInTheDocument();
   });
 
+  it('shows Administrare only to an admin, beside Ieși din cont', async () => {
+    fakeServer({ [CONSOLE]: [NO_COUNTER], 'GET /api/counters': [{ status: 200, body: COUNTERS }] });
+    renderConsole();
+    await screen.findByRole('button', { name: 'Ghișeul 1' });
+    expect(screen.queryByRole('button', { name: 'Administrare' })).not.toBeInTheDocument();
+  });
+
   it('says so when no counter is open', async () => {
     fakeServer({ [CONSOLE]: [NO_COUNTER], 'GET /api/counters': [{ status: 200, body: [COUNTERS[1]] }] });
     renderConsole();
