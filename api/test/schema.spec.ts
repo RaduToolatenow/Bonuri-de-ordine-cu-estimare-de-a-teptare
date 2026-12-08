@@ -25,33 +25,33 @@ describe('rules held by the database', () => {
 
   it('rejects a second ticket with the same number for the same service and day', async () => {
     const { service } = await serviceAndCounter();
-    await ctx.prisma.ticket.create({ data: { serviceId: service.id, serviceDay: today, number: 1 } });
+    await ctx.prisma.ticket.create({ data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 1 } });
 
     await expect(
-      ctx.prisma.ticket.create({ data: { serviceId: service.id, serviceDay: today, number: 1 } }),
+      ctx.prisma.ticket.create({ data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 1 } }),
     ).rejects.toThrow();
   });
 
   it('lets a counter have only one called or serving ticket at a time', async () => {
     const { service, counter } = await serviceAndCounter();
     await ctx.prisma.ticket.create({
-      data: { serviceId: service.id, serviceDay: today, number: 1, status: 'CALLED', counterId: counter.id },
+      data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 1, status: 'CALLED', counterId: counter.id },
     });
 
     await expect(
       ctx.prisma.ticket.create({
-        data: { serviceId: service.id, serviceDay: today, number: 2, status: 'SERVING', counterId: counter.id },
+        data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 2, status: 'SERVING', counterId: counter.id },
       }),
     ).rejects.toThrow();
     // A finished ticket at the same counter is fine.
     await ctx.prisma.ticket.create({
-      data: { serviceId: service.id, serviceDay: today, number: 3, status: 'DONE', counterId: counter.id },
+      data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 3, status: 'DONE', counterId: counter.id },
     });
   });
 
   it('keeps the ticket history append-only (D-009)', async () => {
     const { service } = await serviceAndCounter();
-    const ticket = await ctx.prisma.ticket.create({ data: { serviceId: service.id, serviceDay: today, number: 1 } });
+    const ticket = await ctx.prisma.ticket.create({ data: { serviceId: service.id, issuingServiceId: service.id, serviceDay: today, number: 1 } });
     const event = await ctx.prisma.ticketEvent.create({ data: { ticketId: ticket.id, kind: 'CREATED' } });
 
     await expect(ctx.prisma.ticketEvent.update({ where: { id: event.id }, data: { kind: 'CALLED' } })).rejects.toThrow(

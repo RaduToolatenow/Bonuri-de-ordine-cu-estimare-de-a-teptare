@@ -28,5 +28,26 @@
 - **Rule:** `nextTicket` picks the oldest WAITING ticket among the services the counter serves. Priority categories, urgency and appointments do not change the order until Q-003 and Q-004 are answered; only `nextTicket` and its tests change then.
 - **Why:** The call action needs an order today, and inventing a priority rule is forbidden (AGENTS.md hard rules).
 - **Rejected:** A guessed interleaving rule before the interview.
-- **Evidence:** api/src/queue/domain/position.ts (arrival order for the people ahead); test position.spec.ts. next-ticket.ts comes with the console pull request.
+- **Evidence:** api/src/queue/domain/position.ts (arrival order for the people ahead), api/src/queue/domain/next-ticket.ts (the call); tests position.spec.ts, next-ticket.spec.ts › picks the oldest waiting ticket among the services the counter serves.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
+
+## D-015 · Console flow: call, start, finish
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** A ticket goes Call (CALLED) → Start (SERVING) → Finish (DONE). Recall and Absent work only while CALLED; Absent needs at least `absentAfterCalls` calls (an admin setting, default 2 from the sheet). Transfer works while CALLED or SERVING. A counter has one active ticket; calling while one is active answers 409. Service time is measured from STARTED to FINISHED.
+- **Why:** Start marks the client present, so the time spent waiting for someone who never comes is not counted as service time; the estimate (T-03) needs clean durations.
+- **Rejected:** Call → Finish without a start step (the walk to the counter and absent clients would count as service time).
+- **Evidence:** api/src/queue/domain/console-actions.ts applyAction, api/src/queue/absent-setting.ts; tests console-actions.spec.ts › allows each action only from its statuses, console-api.spec.ts › refuses absent after one call and allows it after a recall, then follows the admin setting.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
+
+## D-016 · Transfer keeps the ticket's code and arrival time
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** A ticket transferred to another service keeps its code (A047) and its arrival time, so it lines up in the new service by when the client first took it. The number belongs to the issuing service (`tickets.issuing_service_id`), which also gives the letter.
+- **Why:** A transferred client should not wait twice; the unique number per service and day would collide if the ticket moved to the new service's numbering.
+- **Rejected:** Going to the back of the new queue; renumbering on transfer (the client's code would change).
+- **Evidence:** api/prisma/migrations/20261208100000_ticket_issuing_service/migration.sql, api/src/queue/console.service.ts act; tests console-api.spec.ts › transfers a ticket to another service with its code and arrival time (D-016), tickets-api.spec.ts › numbers by the issuing service, so a ticket transferred into B leaves B its own numbers (D-016).
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-08

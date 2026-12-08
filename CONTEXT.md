@@ -42,7 +42,9 @@ _Avoid_: no-show, skipped
 
 **Transfer** (verb) — to send a ticket to another service or counter (RO: a transfera).
 
-**Service time** (noun) — the real time from call to finish at the counter, measured (RO: durată de servire).
+**Service time** (noun) — the real time from start (the client is at the counter) to finish, measured (RO: durată de servire). D-015.
+
+**Start** (verb) — to mark that the called client is at the counter (RO: a începe). **Finish** (verb) — to mark the ticket served (RO: a termina).
 
 **Wait time** (noun) — the time from taking the ticket to being called (RO: timp de așteptare).
 

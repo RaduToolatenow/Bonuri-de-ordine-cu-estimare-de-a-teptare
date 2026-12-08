@@ -40,3 +40,4 @@
 - **Rejected:** A staff login on the kiosk; no limit.
 - **Evidence:** api/src/queue/ticket-limit.ts:33, api/prisma/migrations/20261207194127_ticket_requests/migration.sql; tests tickets-api.spec.ts › limits tickets per IP with 429 after the limit the admin set (D-012), admin-api.spec.ts › lets an ADMIN change the ticket limit per IP, within sane bounds (D-012).
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-08

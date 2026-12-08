@@ -53,6 +53,28 @@ Body `{ "serviceId": "uuid" }`.
 ### GET /api/counters
 OPERATOR, SUPERVISOR, ADMIN. 200 `[{ "id": "uuid", "name": "Ghișeul 1", "active": true, "serviceIds": ["uuid"] }]`.
 
+## Counter console (staff; R-05, D-013, D-015)
+OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. Every route except
+`PUT /api/console/counter` answers 409 `Alege ghișeul.` until a counter is picked, or when
+the admin closed it. Actions work on the counter's current ticket (CALLED or SERVING).
+
+A console ticket: `{ "id": "uuid", "code": "A001", "serviceName": "…", "status": "CALLED", "callCount": 1, "calledAt": "ISO", "startedAt": null }`.
+
+| Route | Body | Answers |
+|---|---|---|
+| `PUT /api/console/counter` | `{ "counterId": "uuid" }` | 200 `{ "id", "name" }`, stored in the session; 400 a closed counter; 404 unknown |
+| `GET /api/console` | | 200 `{ "counter": { "id", "name" }, "current": console ticket or null, "waiting": 3 }` (today's WAITING tickets of its services) |
+| `POST /api/console/call` | | 200 the oldest WAITING ticket of today among the counter's services (D-014), now CALLED; 404 `Nu este niciun bon în așteptare.`; 409 a ticket is already active at the counter |
+| `POST /api/console/recall` | | 200, one more call; only while CALLED |
+| `POST /api/console/start` | | 200, SERVING (the client is at the counter); only while CALLED |
+| `POST /api/console/finish` | | 200, DONE; only while SERVING |
+| `POST /api/console/absent` | | 200, ABSENT; only while CALLED and after `absentAfterCalls` calls (default 2) |
+| `POST /api/console/transfer` | `{ "serviceId": "uuid" }` | 200, WAITING in that service with the same code and arrival time (D-016); 400 unknown or closed service; 409 the same service |
+
+An action that does not fit the ticket's status, or no ticket at the counter, answers 409.
+Two counters calling at once never get the same ticket (T-02). Each action writes one
+`ticket_events` row with the counter and the operator (D-009).
+
 ## Admin configuration (ADMIN only; R-01)
 Every route: 401 without a session, 403 for any other role, 404 for an unknown id.
 
@@ -68,3 +90,5 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `DELETE /api/admin/counters/:id/breaks/:breakId` | | 204; 404 |
 | `GET /api/admin/settings/ticket-rate-limit` | | 200 `{ "max": 30, "windowMinutes": 10 }` (D-012 default) |
 | `PUT /api/admin/settings/ticket-rate-limit` | `{ "max": 50, "windowMinutes": 15 }` | 200; 400 outside 1–1000 tickets or 1–1440 minutes |
+| `GET /api/admin/settings/absent-after-calls` | | 200 `{ "calls": 2 }` (D-015 default) |
+| `PUT /api/admin/settings/absent-after-calls` | `{ "calls": 3 }` | 200; 400 outside 1–10 |

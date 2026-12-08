@@ -91,4 +91,19 @@ describe('admin configuration: services, counters, breaks (R-01)', () => {
     const shown = await agent.get('/api/admin/settings/ticket-rate-limit').expect(200);
     expect(shown.body).toEqual({ max: 50, windowMinutes: 15 });
   });
+
+  it('lets only an ADMIN set after how many calls a ticket may be marked absent, default 2 (D-015)', async () => {
+    const { agent: operator } = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+    await operator.put('/api/admin/settings/absent-after-calls').send({ calls: 3 }).expect(403);
+    const { agent } = await admin();
+
+    const shownDefault = await agent.get('/api/admin/settings/absent-after-calls').expect(200);
+    expect(shownDefault.body).toEqual({ calls: 2 });
+    await agent.put('/api/admin/settings/absent-after-calls').send({ calls: 0 }).expect(400);
+    await agent.put('/api/admin/settings/absent-after-calls').send({ calls: 11 }).expect(400);
+    await agent.put('/api/admin/settings/absent-after-calls').send({ calls: 3 }).expect(200);
+
+    const shown = await agent.get('/api/admin/settings/absent-after-calls').expect(200);
+    expect(shown.body).toEqual({ calls: 3 });
+  });
 });

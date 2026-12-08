@@ -79,3 +79,11 @@ export class TicketRateLimitDto {
   @Max(24 * 60)
   windowMinutes!: number;
 }
+
+/** D-015: a ticket is called at least once before it can be absent; 10 calls is past any real use. */
+export class AbsentAfterCallsDto {
+  @IsInt({ message: 'Numărul de chemări trebuie să fie întreg.' })
+  @Min(1, { message: 'Este nevoie de cel puțin o chemare.' })
+  @Max(10, { message: 'Cel mult 10 chemări.' })
+  calls!: number;
+}

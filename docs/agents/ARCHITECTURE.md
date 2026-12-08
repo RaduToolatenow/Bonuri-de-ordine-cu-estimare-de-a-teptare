@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, the login and signed-in screens, the admin configuration, and taking a ticket. The planned shape (D-001 to D-004): a React app (kiosk, display,
+Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, the login and signed-in screens, the admin configuration, taking a ticket, and the counter console API. The planned shape (D-001 to D-004): a React app (kiosk, display,
 ticket page, counter console, admin) talks to a NestJS API under `/api`, which stores
 everything in PostgreSQL and pushes live updates by SSE. One Render service runs the API,
 the React build and the pg-boss jobs; the database is Supabase.
@@ -28,7 +28,8 @@ Display / ticket page <─SSE──┘      │
 | Users | `api/src/users/` | public user shape, ADMIN list, seed accounts (D-005) | PrismaService |
 | Data | `api/src/prisma/`, `api/prisma/` | Prisma client, schema, migrations, seed | PostgreSQL |
 | Queue | `api/src/queue/` | public routes: active services, take a ticket (row lock on the service for the next number), the ticket page by token; `ticket-limit.ts` (D-012) | PrismaService |
-| Queue rules | `api/src/queue/domain/` | pure functions: `serviceDay` (Europe/Bucharest), `position` (arrival order, D-014) | |
+| Console | `api/src/queue/console.*`, `counter-session.ts`, `absent-setting.ts` | the session's counter (D-013); call next with a row lock on today's WAITING tickets (T-02); recall, start, finish, absent, transfer, each with its event (D-015, D-016) | PrismaService |
+| Queue rules | `api/src/queue/domain/` | pure functions: `serviceDay` (Europe/Bucharest), `position` and `nextTicket` (arrival order, D-014), `applyAction` (console states, D-015) | |
 | Admin | `api/src/admin/` | ADMIN configuration of services, counters, breaks and the ticket limit; staff list the counters | PrismaService, TicketLimitService |
 | DB errors | `api/src/prisma/db-errors.ts` | unique and CHECK violations become 409 and 400 | |
 | Web | `web/src/` | `App.tsx` asks `/api/auth/me` and shows the login form (`LoginPage.tsx`, DS-001) or the signed-in card (`SignedInCard.tsx`, DS-002); `api.ts` is the client of C-001; `tokens.css` and `styles.css` (D-010) | API |
