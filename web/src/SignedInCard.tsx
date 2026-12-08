@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { logout, User } from './api';
 import { ROLE_LABELS } from './roles';
 
-const LOGOUT_FAILED = 'Nu am putut închide sesiunea. Încearcă din nou.';
+export const LOGOUT_FAILED ='Nu am putut închide sesiunea. Încearcă din nou.';
 
 /** DS-002: who is signed in, and the way out. */
 export function SignedInCard({ user, onLoggedOut }: { user: User; onLoggedOut: () => void }) {

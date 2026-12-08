@@ -47,6 +47,49 @@ function messageOf(data: unknown): string {
   return typeof message === 'string' ? message : NETWORK_ERROR;
 }
 
+/** Any failure as an ApiError: `request` throws only ApiError, but a caught value is `unknown`. */
+export function asApiError(error: unknown): ApiError {
+  return error instanceof ApiError ? error : new ApiError(0, NETWORK_ERROR);
+}
+
 export const login = (email: string, password: string) => request<User>('POST', '/api/auth/login', { email, password });
 export const logout = () => request<void>('POST', '/api/auth/logout');
 export const me = () => request<User>('GET', '/api/auth/me');
+
+// The counter console (DS-003, R-05).
+
+export interface Counter {
+  id: string;
+  name: string;
+  active: boolean;
+  serviceIds: string[];
+}
+
+export interface Service {
+  id: string;
+  letter: string;
+  name: string;
+}
+
+export interface ConsoleTicket {
+  id: string;
+  code: string;
+  serviceName: string;
+  status: 'CALLED' | 'SERVING';
+  callCount: number;
+}
+
+export interface ConsoleOverview {
+  counter: { id: string; name: string };
+  current: ConsoleTicket | null;
+  waiting: number;
+}
+
+export type ConsoleAction = 'call' | 'recall' | 'start' | 'finish' | 'absent' | 'transfer';
+
+export const consoleOverview = () => request<ConsoleOverview>('GET', '/api/console');
+export const counters = () => request<Counter[]>('GET', '/api/counters');
+export const services = () => request<Service[]>('GET', '/api/services');
+export const pickCounter = (counterId: string) => request<void>('PUT', '/api/console/counter', { counterId });
+export const consoleAction = (action: ConsoleAction, serviceId?: string) =>
+  request<void>('POST', `/api/console/${action}`, action === 'transfer' ? { serviceId } : undefined);

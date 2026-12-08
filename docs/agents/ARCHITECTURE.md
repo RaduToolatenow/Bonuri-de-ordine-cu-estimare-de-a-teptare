@@ -6,7 +6,7 @@
 <!-- graffino-agentic:end -->
 
 ## Overview
-Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, the login and signed-in screens, the admin configuration, taking a ticket, and the counter console API. The planned shape (D-001 to D-004): a React app (kiosk, display,
+Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, the login and signed-in screens, the admin configuration, taking a ticket, and the counter console (API and screen). The planned shape (D-001 to D-004): a React app (kiosk, display,
 ticket page, counter console, admin) talks to a NestJS API under `/api`, which stores
 everything in PostgreSQL and pushes live updates by SSE. One Render service runs the API,
 the React build and the pg-boss jobs; the database is Supabase.
@@ -32,6 +32,6 @@ Display / ticket page <─SSE──┘      │
 | Queue rules | `api/src/queue/domain/` | pure functions: `serviceDay` (Europe/Bucharest), `position` and `nextTicket` (arrival order, D-014), `applyAction` (console states, D-015) | |
 | Admin | `api/src/admin/` | ADMIN configuration of services, counters, breaks and the ticket limit; staff list the counters | PrismaService, TicketLimitService |
 | DB errors | `api/src/prisma/db-errors.ts` | unique and CHECK violations become 409 and 400 | |
-| Web | `web/src/` | `App.tsx` asks `/api/auth/me` and shows the login form (`LoginPage.tsx`, DS-001) or the signed-in card (`SignedInCard.tsx`, DS-002); `api.ts` is the client of C-001; `tokens.css` and `styles.css` (D-010) | API |
+| Web | `web/src/` | `App.tsx` asks `/api/auth/me` and shows the login form (`LoginPage.tsx`, DS-001), the counter console to staff (`ConsolePage.tsx`, DS-003) or the signed-in card to a client (`SignedInCard.tsx`, DS-002); the console's state and actions live in `useConsole.ts`, the counter list in `CounterPicker.tsx`, the ticket and its actions in `TicketPanel.tsx`, its Romanian words in `console-text.ts`; `api.ts` is the client of C-001; `tokens.css` and `styles.css` (D-010) | API |
 | Web tests | `web/test/`, `e2e/` | Vitest + Testing Library with only `fetch` replaced; Playwright against the built app (D-011) | |
 | Scripts | `scripts/smoke.sh` | smoke test against a local or live URL | API |

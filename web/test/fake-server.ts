@@ -21,6 +21,9 @@ export function fakeServer(routes: Record<string, FakeResponse[]>) {
     const index = Math.min(used[key] ?? 0, answers.length - 1);
     used[key] = (used[key] ?? 0) + 1;
     const { status, body } = answers[index];
+    if (status === 0) {
+      throw new TypeError('Failed to fetch');
+    }
     return new Response(body === undefined ? null : JSON.stringify(body), {
       status,
       headers: { 'Content-Type': 'application/json' },
@@ -30,5 +33,38 @@ export function fakeServer(routes: Record<string, FakeResponse[]>) {
   return fetchMock;
 }
 
-export const OPERATOR = { id: 'u1', email: 'operator@bonuri.test', fullName: 'Cont test operator', role: 'OPERATOR' };
+export const OPERATOR = { id: 'u1', email: 'operator@bonuri.test', fullName: 'Cont test operator', role: 'OPERATOR' } as const;
+export const CLIENT = { id: 'u4', email: 'client@bonuri.test', fullName: 'Cont test client', role: 'CLIENT' } as const;
 export const NO_SESSION: FakeResponse = { status: 401, body: { statusCode: 401, message: 'Autentifică-te.' } };
+/** fetch itself fails: the server cannot be reached. */
+export const NETWORK_DOWN: FakeResponse = { status: 0 };
+
+// The counter console (DS-003, docs/API.md).
+export const NO_COUNTER: FakeResponse = { status: 409, body: { statusCode: 409, message: 'Alege ghișeul.' } };
+export const COUNTERS = [
+  { id: 'c1', name: 'Ghișeul 1', active: true, serviceIds: ['s1'] },
+  { id: 'c2', name: 'Ghișeul 2', active: false, serviceIds: ['s1'] },
+  { id: 'c3', name: 'Ghișeul 3', active: true, serviceIds: ['s2'] },
+];
+export const SERVICES = [
+  { id: 's1', letter: 'A', name: 'Recoltare analize' },
+  { id: 's2', letter: 'B', name: 'Consultație' },
+  { id: 's3', letter: 'C', name: 'Eliberare documente' },
+];
+
+export function consoleTicket(status: 'CALLED' | 'SERVING', callCount = 1) {
+  return {
+    id: 't1',
+    code: 'A047',
+    serviceName: 'Recoltare analize',
+    status,
+    callCount,
+    calledAt: '2026-12-08T08:00:00.000Z',
+    startedAt: status === 'SERVING' ? '2026-12-08T08:01:00.000Z' : null,
+  };
+}
+
+/** A GET /api/console answer for Ghișeul 1. */
+export function overview(current: ReturnType<typeof consoleTicket> | null, waiting: number): FakeResponse {
+  return { status: 200, body: { counter: { id: 'c1', name: 'Ghișeul 1' }, current, waiting } };
+}

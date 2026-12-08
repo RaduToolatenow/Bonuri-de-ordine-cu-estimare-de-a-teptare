@@ -10,7 +10,7 @@ test.beforeAll(() => {
   }
 });
 
-test('an operator logs in, sees the signed-in card, and logs out', async ({ page }) => {
+test('an operator logs in, lands on the counter console, and logs out', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Autentificare' })).toBeVisible();
 
@@ -25,8 +25,9 @@ test('an operator logs in, sees the signed-in card, and logs out', async ({ page
   await expect(page.getByRole('button', { name: 'Intră în cont' })).toBeFocused();
   await page.keyboard.press('Enter');
 
-  await expect(page.getByRole('heading', { name: 'Ești autentificat' })).toBeVisible();
-  await expect(page.getByText('Operator ghișeu')).toBeVisible();
+  // Staff land on the console (DS-003); a new session has no counter picked yet (D-013).
+  await expect(page.getByRole('heading', { name: 'Alege ghișeul' })).toBeVisible();
+  await expect(page.getByText('Operator ghișeu', { exact: false })).toBeVisible();
 
   await page.getByRole('button', { name: 'Ieși din cont' }).click();
   await expect(page.getByRole('heading', { name: 'Autentificare' })).toBeVisible();
