@@ -8,6 +8,7 @@ import {
   consoleTicket,
   COUNTERS,
   fakeServer,
+  liveStream,
   NETWORK_DOWN,
   NO_COUNTER,
   OPERATOR,
@@ -220,7 +221,29 @@ describe('ConsolePage (DS-003): loading, refresh and leaving', () => {
     expect(await screen.findByText('5 bonuri în așteptare')).toBeInTheDocument();
   });
 
-  it('logs out from the console', async () => {
+  it('reloads the console when the live stream says the queue changed, and when it reconnects (T-01)', async () => {
+    fakeServer({ [CONSOLE]: [overview(null, 3), overview(null, 4), overview(null, 6)] });
+    renderConsole();
+    expect(await screen.findByText('3 bonuri în așteptare')).toBeInTheDocument();
+    expect(liveStream.urls()).toEqual(['/api/stream']);
+
+    liveStream.send('changed');
+    expect(await screen.findByText('4 bonuri în așteptare')).toBeInTheDocument();
+
+    liveStream.send('error');
+    liveStream.send('open');
+    expect(await screen.findByText('6 bonuri în așteptare')).toBeInTheDocument();
+  });
+
+  it('listens to the live stream only while a counter is open', async () => {
+    fakeServer({ [CONSOLE]: [NO_COUNTER], 'GET /api/counters': [{ status: 200, body: COUNTERS }] });
+    renderConsole();
+    await screen.findByRole('button', { name: 'Ghișeul 1' });
+
+    expect(liveStream.urls()).toEqual([]);
+  });
+
+    it('logs out from the console', async () => {
     fakeServer({ [CONSOLE]: [overview(null, 3)], 'POST /api/auth/logout': [{ status: 204 }] });
     const onLoggedOut = vi.fn();
     const user = renderConsole(onLoggedOut);
