@@ -25,3 +25,10 @@ export function position(ticket: QueueTicket, queue: QueueTicket[]): number {
       other.id !== ticket.id && other.status === 'WAITING' && other.serviceId === ticket.serviceId && arrivedBefore(other, ticket),
   ).length;
 }
+
+/** The waiting tickets, oldest first (D-014): the order the display lists them in. */
+export function inArrivalOrder<T extends QueueTicket>(queue: T[]): T[] {
+  return queue
+    .filter((ticket) => ticket.status === 'WAITING')
+    .sort((a, b) => (arrivedBefore(a, b) ? -1 : arrivedBefore(b, a) ? 1 : 0));
+}

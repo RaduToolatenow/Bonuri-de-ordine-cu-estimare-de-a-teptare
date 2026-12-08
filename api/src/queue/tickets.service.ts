@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { position } from './domain/position';
+import { QueueEvents } from './queue-events';
 import { serviceDay } from './domain/service-day';
 import { TicketLimitService } from './ticket-limit';
 
@@ -35,6 +36,7 @@ export class TicketsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly limit: TicketLimitService,
+    private readonly events: QueueEvents,
   ) {}
 
   activeServices() {
@@ -66,6 +68,7 @@ export class TicketsService {
       await tx.ticketEvent.create({ data: { ticketId: created.id, kind: 'CREATED', serviceId } });
       return created;
     });
+    this.events.changed();
     return { code: ticketCode(service.letter, ticket.number), publicToken: ticket.publicToken };
   }
 

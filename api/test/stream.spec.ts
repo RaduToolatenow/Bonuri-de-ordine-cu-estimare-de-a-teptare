@@ -125,12 +125,12 @@ describe('live events: one bare signal after every committed write (T-01, D-017)
         if (done) break;
         text += new TextDecoder().decode(value);
       }
-      const lines = text.trim().split('\n');
+      const lines = text.split('\n').map((line) => line.trim());
       expect(lines).toContain('event: changed');
-      expect(lines.filter((line) => line.startsWith('data:'))).toEqual(['data: ']);
+      expect(lines.filter((line) => line.startsWith('data:'))).toEqual(['data:']);
     } finally {
+      // The app closes the server in afterAll; here only the stream is ended.
       abort.abort();
-      server.close();
     }
   });
 });

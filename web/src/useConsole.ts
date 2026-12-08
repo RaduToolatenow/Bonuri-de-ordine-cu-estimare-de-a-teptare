@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asApiError, ConsoleAction, consoleAction, ConsoleOverview, consoleOverview, logout } from './api';
 import { LOGOUT_FAILED } from './SignedInCard';
+import { useLiveRefresh } from './useLiveRefresh';
 
 export type ConsoleView =
   | { kind: 'loading' }
@@ -16,7 +17,7 @@ export interface ConsoleMessage {
   text: string;
 }
 
-/** Until live updates exist (T-01), the console refreshes when the window gets the focus back. */
+/** Besides the live stream, the console refreshes when the window gets the focus back. */
 function useRefreshOnFocus(enabled: boolean, refresh: () => void) {
   useEffect(() => {
     if (!enabled) return;
@@ -45,6 +46,7 @@ export function useConsole(onLoggedOut: () => void) {
     void load();
   }, [load]);
   useRefreshOnFocus(view.kind === 'console' && busy === null, load);
+  useLiveRefresh(view.kind === 'console', load);
 
   async function act(action: ConsoleAction, serviceId?: string) {
     setBusy(action);
