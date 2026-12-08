@@ -17,6 +17,7 @@
 - Q-006 · How is the client notified on the phone?
 - Q-007 · Do clients need an account? · _answered_
 - Q-008 · What error does the wait estimate have against the field times?
+- Q-009 · How does a transfer to a specific counter work?
 
 ---
 
@@ -47,6 +48,7 @@
 - **Blocks:** the absent flow: the sheet suggests a ticket called twice without answer loses its turn but can be reactivated within an interval.
 - **Who answers:** the person at the counter
 - **Known (2026-12-04):** the sheet proposes 2 calls and a configurable reactivation window; the window length is unknown.
+- **Known (2026-12-08):** the user chose: absent is allowed after N calls, N an admin setting with default 2 (the sheet's value), recorded in D-015. The reactivation window is still unknown.
 
 ## Q-006 · How is the client notified on the phone?
 - **Status:** open
@@ -64,3 +66,8 @@
 - **Status:** open
 - **Blocks:** the Definition of Done row that compares estimates with measured times.
 - **Who answers:** the student, from FIELD.md once the observation is done
+
+## Q-009 · How does a transfer to a specific counter work?
+- **Status:** open
+- **Blocks:** transfer to a counter (R-05); transfer to another service is built (D-016).
+- **Who answers:** the person at the counter (interview): does a ticket sent to a counter wait only for that counter, and before or after its other tickets?

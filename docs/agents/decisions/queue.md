@@ -30,3 +30,24 @@
 - **Rejected:** A guessed interleaving rule before the interview.
 - **Evidence:** api/src/queue/domain/position.ts (arrival order for the people ahead); test position.spec.ts. next-ticket.ts comes with the console pull request.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
+
+## D-015 · Console flow: call, start, finish
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** A ticket goes Call (CALLED) → Start (SERVING) → Finish (DONE). Recall and Absent work only while CALLED; Absent needs at least `absentAfterCalls` calls (an admin setting, default 2 from the sheet). Transfer works while CALLED or SERVING. A counter has one active ticket; calling while one is active answers 409. Service time is measured from STARTED to FINISHED.
+- **Why:** Start marks the client present, so the time spent waiting for someone who never comes is not counted as service time; the estimate (T-03) needs clean durations.
+- **Rejected:** Call → Finish without a start step (the walk to the counter and absent clients would count as service time).
+- **Evidence:** console plan approved 2026-12-08; api/src/queue/domain/console-actions.ts comes with the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
+
+## D-016 · Transfer keeps the ticket's code and arrival time
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** A ticket transferred to another service keeps its code (A047) and its arrival time, so it lines up in the new service by when the client first took it. The number belongs to the issuing service (`tickets.issuing_service_id`), which also gives the letter.
+- **Why:** A transferred client should not wait twice; the unique number per service and day would collide if the ticket moved to the new service's numbering.
+- **Rejected:** Going to the back of the new queue; renumbering on transfer (the client's code would change).
+- **Evidence:** console plan approved 2026-12-08; the migration comes with the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-08

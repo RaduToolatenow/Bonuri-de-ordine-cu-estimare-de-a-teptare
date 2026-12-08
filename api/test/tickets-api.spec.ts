@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { serviceDay } from '../src/queue/domain/service-day';
 import { clearDatabase, createTestApp, TestApp } from './helpers';
 
 describe('taking a ticket (R-02, D-012)', () => {
@@ -35,11 +36,22 @@ describe('taking a ticket (R-02, D-012)', () => {
 
   it('restarts the numbering on a new service day', async () => {
     const a = await service('A');
-    await ctx.prisma.ticket.create({ data: { serviceId: a.id, serviceDay: new Date('2026-01-01'), number: 57 } });
+    await ctx.prisma.ticket.create({ data: { serviceId: a.id, issuingServiceId: a.id, serviceDay: new Date('2026-01-01'), number: 57 } });
 
     const today = await request(http()).post('/api/tickets').send({ serviceId: a.id }).expect(201);
 
     expect(today.body.code).toBe('A001');
+  });
+
+  it('numbers by the issuing service, so a ticket transferred into B leaves B its own numbers (D-016)', async () => {
+    const a = await service('A');
+    const b = await service('B');
+    const today = new Date(`${serviceDay(new Date())}T00:00:00Z`);
+    await ctx.prisma.ticket.create({ data: { serviceId: b.id, issuingServiceId: a.id, serviceDay: today, number: 1 } });
+
+    const taken = await request(http()).post('/api/tickets').send({ serviceId: b.id }).expect(201);
+
+    expect(taken.body.code).toBe('B001');
   });
 
   it('gives 10 tickets taken at the same moment 10 different numbers', async () => {

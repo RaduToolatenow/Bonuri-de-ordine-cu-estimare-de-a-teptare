@@ -20,6 +20,8 @@
 - D-009 · The ticket history is append-only
 - D-013 · The operator picks the counter for the session
 - D-014 · Calling order is arrival order until the priority rule is known
+- D-015 · Console flow: call, start, finish
+- D-016 · Transfer keeps the ticket's code and arrival time
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite
