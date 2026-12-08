@@ -47,10 +47,11 @@ designs:
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
     source: web/src/TicketPage.tsx
+    screenshots: [screens/DS-005.light.png, screens/DS-005.dark.png, screens/DS-005.light.360.png, screens/DS-005.dark.360.png, screens/DS-005-called.light.png, screens/DS-005-called.dark.png, screens/DS-005-called.light.360.png, screens/DS-005-called.dark.360.png]
     mock_screenshots: [screens/DS-005-mock.light.png, screens/DS-005-mock.dark.png, screens/DS-005-mock.light.360.png, screens/DS-005-mock.dark.360.png]
     design_ref: mocks/DS-005-ticket.html
     states: [waiting, next, called, serving, done, absent, cancelled, reconnecting, loading, unknown ticket, loading failed, long text]
-    status: approved  # confirmed by the user, 2026-12-08
+    status: implemented  # confirmed by the user and built, 2026-12-08
   - id: DS-006
     kind: screen
     name: Afișaj (room display, /afisaj)

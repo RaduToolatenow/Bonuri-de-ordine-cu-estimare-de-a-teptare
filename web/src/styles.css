@@ -460,3 +460,29 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* DS-005: the phone page. The client's turn is the largest text after the code; a call is highlighted. */
+.ticket-page h1 {
+  font-size: var(--font-size-title);
+}
+
+.turn {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.turn-now {
+  padding: var(--space-3);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius);
+}
+
+.live-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

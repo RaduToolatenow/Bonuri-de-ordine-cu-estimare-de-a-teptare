@@ -31,10 +31,29 @@ async function testService(): Promise<string> {
 }
 
 /** A client takes a ticket of the test service, with no account. */
-async function takeTicket(baseURL: string | undefined) {
+async function takeTicket(baseURL: string | undefined): Promise<{ code: string; publicToken: string }> {
   const client = await request.newContext({ baseURL });
-  await ok(await client.post('/api/tickets', { data: { serviceId } }));
+  const taken = await ok<{ code: string; publicToken: string }>(await client.post('/api/tickets', { data: { serviceId } }));
   await client.dispose();
+  return taken;
+}
+
+/** The operator at the test counter, through the API. */
+async function operatorAtCounter(baseURL: string | undefined): Promise<APIRequestContext> {
+  const operator = await request.newContext({ baseURL });
+  await ok(await operator.post('/api/auth/login', { data: OPERATOR }));
+  await ok(await operator.put('/api/console/counter', { data: { counterId } }));
+  return operator;
+}
+
+/** Calls until `code` is at the counter; tickets left from earlier runs are served first. */
+async function callUntil(operator: APIRequestContext, code: string): Promise<void> {
+  for (;;) {
+    const called = await ok<{ code: string }>(await operator.post('/api/console/call'));
+    if (called.code === code) return;
+    await ok(await operator.post('/api/console/start'));
+    await ok(await operator.post('/api/console/finish'));
+  }
 }
 
 test.beforeAll(async ({ baseURL }) => {
@@ -66,4 +85,20 @@ test('the console counts a new ticket as soon as it is taken, without a reload',
   await takeTicket(baseURL);
 
   await expect(waiting).not.toHaveText(before ?? '');
+});
+
+test('the phone page shows the counter as soon as its ticket is called, without a reload', async ({ page, baseURL }) => {
+  const taken = await takeTicket(baseURL);
+  await page.goto(`/bon/${taken.publicToken}`);
+  await expect(page.getByText(taken.code)).toBeVisible();
+  await expect(page.getByText(/înaintea ta/)).toBeVisible();
+
+  const operator = await operatorAtCounter(baseURL);
+  await callUntil(operator, taken.code);
+
+  await expect(page.getByText(`Ești chemat la ${COUNTER_NAME}.`)).toBeVisible();
+  await ok(await operator.post('/api/console/start'));
+  await expect(page.getByText(`Ești la ${COUNTER_NAME}.`)).toBeVisible();
+  await ok(await operator.post('/api/console/finish'));
+  await operator.dispose();
 });
