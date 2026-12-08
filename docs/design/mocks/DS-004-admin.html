@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-004 · Administrare · mock</title>
+    <!-- The real tokens and font, so the mock and the app cannot drift (D-010, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <style>
+      /* PROPOSED token (not in tokens.css yet): the width of a wide card screen, the desktop breakpoint. */
+      :root { --content-width-wide: 48rem; }
+
+      /* Mock only: the screen's own styles, written as the app will write them. */
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-family);
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+        font-variant-numeric: tabular-nums;
+      }
+      .mock-label {
+        margin: 0 0 var(--space-2);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .mock-states {
+        display: grid;
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-3);
+      }
+      .mock-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--content-width)), 1fr));
+        gap: var(--space-5);
+      }
+
+      /* Shared (styles.css). */
+      .card {
+        width: 100%;
+        max-width: var(--content-width);
+        margin: 0 auto;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .brand {
+        margin: 0 0 var(--space-4);
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-small);
+      }
+      .card h1 {
+        margin: 0 0 var(--space-1);
+        font-size: var(--font-size-title);
+        line-height: var(--line-height-tight);
+        font-weight: var(--font-weight-bold);
+        overflow-wrap: anywhere;
+      }
+      .subtitle {
+        margin: 0 0 var(--space-4);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        overflow-wrap: anywhere;
+      }
+      .field { margin-bottom: var(--space-3); }
+      .field label {
+        display: block;
+        margin-bottom: var(--space-1);
+        font-weight: var(--font-weight-medium);
+      }
+      .field input {
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        font: inherit;
+      }
+      .field input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .form-error {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-error);
+        border-radius: var(--radius);
+        color: var(--color-error);
+        font-weight: var(--font-weight-medium);
+      }
+      .notice {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+      }
+      .button {
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border: 0;
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+        transition: filter var(--duration);
+      }
+      .button:hover { filter: brightness(1.08); }
+      .button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .button:disabled { cursor: progress; filter: saturate(0.6); }
+      .button-secondary {
+        background: var(--color-surface);
+        color: var(--color-primary);
+        border: var(--border-width) solid var(--color-border-strong);
+      }
+      .button-danger {
+        background: var(--color-surface);
+        color: var(--color-error);
+        border: var(--border-width) solid var(--color-error);
+      }
+      .actions,
+      .footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2);
+      }
+      .actions { margin: 0 0 var(--space-4); }
+      .row-edit .actions { margin: 0; }
+      .actions .wide,
+      .footer-actions .wide { grid-column: 1 / -1; }
+      .actions .button,
+      .footer-actions .button { padding-inline: var(--space-2); }
+      .footer-actions {
+        padding-top: var(--space-3);
+        border-top: var(--border-width) solid var(--color-border);
+      }
+      .counter-list {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-4);
+        padding: 0;
+        list-style: none;
+      }
+      .waiting { margin: 0 0 var(--space-4); font-weight: var(--font-weight-medium); }
+
+      /* DS-004 only. */
+      .card.admin { max-width: var(--content-width-wide); }
+      .tabs {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-4);
+        border-bottom: var(--border-width) solid var(--color-border);
+      }
+      .tab {
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-3);
+        background: none;
+        color: var(--color-muted);
+        border: 0;
+        border-radius: var(--radius) var(--radius) 0 0;
+        font: inherit;
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+      }
+      .tab[aria-selected='true'] {
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+        box-shadow: inset 0 calc(-1 * var(--space-1)) 0 var(--color-primary);
+      }
+      .tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .admin-list {
+        margin: 0 0 var(--space-4);
+        padding: 0;
+        list-style: none;
+        border-top: var(--border-width) solid var(--color-border);
+      }
+      .admin-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: var(--border-width) solid var(--color-border);
+      }
+      .admin-row p { margin: 0; overflow-wrap: anywhere; }
+      .row-name { font-weight: var(--font-weight-medium); }
+      .row-detail { color: var(--color-muted); font-size: var(--font-size-small); }
+      .row-detail strong { color: var(--color-text); font-weight: var(--font-weight-bold); }
+      .row-actions {
+        display: grid;
+        grid-auto-flow: column;
+        gap: var(--space-2);
+      }
+      .row-actions .button { padding-inline: var(--space-3); }
+      .row-edit {
+        grid-column: 1 / -1;
+        padding: var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+      }
+      .row-edit fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; }
+      .row-edit legend { margin-bottom: var(--space-2); padding: 0; font-weight: var(--font-weight-medium); }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--control-height);
+        overflow-wrap: anywhere;
+      }
+      .check input { width: var(--space-4); height: var(--space-4); accent-color: var(--color-primary); }
+      .add-form {
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius);
+      }
+      .add-form h2 {
+        margin: 0 0 var(--space-3);
+        font-size: var(--font-size-body);
+        font-weight: var(--font-weight-bold);
+      }
+      .add-fields {
+        display: grid;
+        grid-template-columns: 1fr 3fr 2fr;
+        gap: 0 var(--space-3);
+      }
+      .add-fields.one { grid-template-columns: 1fr; }
+      .edit-fields { display: grid; grid-template-columns: 3fr 2fr; gap: 0 var(--space-3); }
+      @media (max-width: 47.99rem) {
+        .admin-row { grid-template-columns: 1fr; }
+        .row-actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+        .add-fields,
+        .edit-fields { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="mock-states">
+      <!-- 1. Services tab: the list and the add form -->
+      <section>
+        <p class="mock-label">1 · Servicii</p>
+        <div class="card admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Administrare</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <div class="tabs" role="tablist" aria-label="Administrare">
+            <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+          </div>
+          <div role="tabpanel">
+            <ul class="admin-list">
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">A · Recoltare analize</p>
+                  <p class="row-detail">Durată inițială 5 min · <strong>Activ</strong></p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Editează</button>
+                  <button class="button button-secondary" type="button">Dezactivează</button>
+                </div>
+              </li>
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">B · Consultație</p>
+                  <p class="row-detail">Durată inițială 15 min · <strong>Activ</strong></p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Editează</button>
+                  <button class="button button-secondary" type="button">Dezactivează</button>
+                </div>
+              </li>
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">C · Eliberare documente</p>
+                  <p class="row-detail">Durată inițială 3 min · <strong>Inactiv</strong></p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Editează</button>
+                  <button class="button button-secondary" type="button">Activează</button>
+                </div>
+              </li>
+            </ul>
+            <form class="add-form">
+              <h2>Adaugă un serviciu</h2>
+              <div class="add-fields">
+                <div class="field"><label for="l1">Litera</label><input id="l1" maxlength="1" /></div>
+                <div class="field"><label for="n1">Nume</label><input id="n1" /></div>
+                <div class="field"><label for="d1">Durată inițială (minute)</label><input id="d1" inputmode="numeric" /></div>
+              </div>
+              <button class="button" type="submit">Adaugă serviciul</button>
+            </form>
+          </div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Consola ghișeului</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Editing a service (the letter cannot change) -->
+      <section>
+        <p class="mock-label">2 · Editează un serviciu</p>
+        <div class="card admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Administrare</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <div class="tabs" role="tablist" aria-label="Administrare">
+            <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+          </div>
+          <div role="tabpanel">
+            <ul class="admin-list">
+              <li class="admin-row">
+                <form class="row-edit">
+                  <p class="row-name">Serviciul A</p>
+                  <div class="edit-fields">
+                    <div class="field"><label for="n2">Nume</label><input id="n2" value="Recoltare analize" /></div>
+                    <div class="field"><label for="d2">Durată inițială (minute)</label><input id="d2" value="5" inputmode="numeric" /></div>
+                  </div>
+                  <div class="actions">
+                    <button class="button" type="submit">Salvează</button>
+                    <button class="button button-secondary" type="button">Renunță</button>
+                  </div>
+                </form>
+              </li>
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">B · Consultație</p>
+                  <p class="row-detail">Durată inițială 15 min · <strong>Activ</strong></p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Editează</button>
+                  <button class="button button-secondary" type="button">Dezactivează</button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Counters tab: the list and the add form -->
+      <section>
+        <p class="mock-label">3 · Ghișee</p>
+        <div class="card admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Administrare</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <div class="tabs" role="tablist" aria-label="Administrare">
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+            <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+          </div>
+          <div role="tabpanel">
+            <ul class="admin-list">
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">Ghișeul 1 · <strong>Deschis</strong></p>
+                  <p class="row-detail">Servește: A · Recoltare analize, B · Consultație</p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Redenumește</button>
+                  <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Închide</button>
+                </div>
+              </li>
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">Ghișeul 2 · <strong>Închis</strong></p>
+                  <p class="row-detail">Nu servește niciun serviciu.</p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Redenumește</button>
+                  <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Deschide</button>
+                </div>
+              </li>
+            </ul>
+            <form class="add-form">
+              <h2>Adaugă un ghișeu</h2>
+              <div class="add-fields one">
+                <div class="field"><label for="c3">Nume</label><input id="c3" /></div>
+              </div>
+              <button class="button" type="submit">Adaugă ghișeul</button>
+            </form>
+          </div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Consola ghișeului</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. A counter's services (checkboxes); renaming works the same way with one field -->
+      <section>
+        <p class="mock-label">4 · Serviciile unui ghișeu</p>
+        <div class="card admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Administrare</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <div class="tabs" role="tablist" aria-label="Administrare">
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+            <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+          </div>
+          <div role="tabpanel">
+            <ul class="admin-list">
+              <li class="admin-row">
+                <form class="row-edit">
+                  <fieldset>
+                    <legend>Serviciile ghișeului Ghișeul 1</legend>
+                    <label class="check"><input type="checkbox" checked /> A · Recoltare analize</label>
+                    <label class="check"><input type="checkbox" checked /> B · Consultație</label>
+                    <label class="check"><input type="checkbox" /> C · Eliberare documente (inactiv)</label>
+                  </fieldset>
+                  <div class="actions">
+                    <button class="button" type="submit">Salvează</button>
+                    <button class="button button-secondary" type="button">Renunță</button>
+                  </div>
+                </form>
+              </li>
+              <li class="admin-row">
+                <form class="row-edit">
+                  <div class="field"><label for="r4">Numele ghișeului</label><input id="r4" value="Ghișeul 2" /></div>
+                  <div class="actions">
+                    <button class="button" type="submit" disabled>Se salvează…</button>
+                    <button class="button button-secondary" type="button" disabled>Renunță</button>
+                  </div>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+        <!-- 5. Empty: no service yet -->
+        <section>
+          <p class="mock-label">5 · Niciun serviciu</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+            </div>
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Niciun serviciu încă. Adaugă primul serviciu mai jos.</p>
+            <form class="add-form">
+              <h2>Adaugă un serviciu</h2>
+              <div class="add-fields">
+                <div class="field"><label for="l5">Litera</label><input id="l5" /></div>
+                <div class="field"><label for="n5">Nume</label><input id="n5" /></div>
+                <div class="field"><label for="d5">Durată inițială (minute)</label><input id="d5" /></div>
+              </div>
+              <button class="button" type="submit">Adaugă serviciul</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6. Empty: no counter yet -->
+        <section>
+          <p class="mock-label">6 · Niciun ghișeu</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+            </div>
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Niciun ghișeu încă. Adaugă primul ghișeu mai jos.</p>
+            <form class="add-form">
+              <h2>Adaugă un ghișeu</h2>
+              <div class="field"><label for="c6">Nume</label><input id="c6" /></div>
+              <button class="button" type="submit">Adaugă ghișeul</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 7. Loading -->
+        <section>
+          <p class="mock-label">7 · Se încarcă</p>
+          <div class="card admin" aria-busy="true">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+            </div>
+            <p class="subtitle" role="status">Se încarcă serviciile…</p>
+          </div>
+        </section>
+
+        <!-- 8. Loading failed -->
+        <section>
+          <p class="mock-label">8 · Încărcarea nu a reușit</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+            </div>
+            <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Încearcă din nou.</p>
+            <button class="button" type="button">Încearcă din nou</button>
+          </div>
+        </section>
+
+        <!-- 9. The server refuses (409): the form keeps what was typed -->
+        <section>
+          <p class="mock-label">9 · Refuzat de server</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <form class="add-form">
+              <h2>Adaugă un serviciu</h2>
+              <div class="add-fields">
+                <div class="field"><label for="l9">Litera</label><input id="l9" value="A" /></div>
+                <div class="field"><label for="n9">Nume</label><input id="n9" value="Analize urgente" /></div>
+                <div class="field"><label for="d9">Durată inițială (minute)</label><input id="d9" value="4" /></div>
+              </div>
+              <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Litera A este deja folosită.</p>
+              <button class="button" type="submit">Adaugă serviciul</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10. Long text -->
+        <section>
+          <p class="mock-label">10 · Text lung</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Maria-Alexandra Constantinescu-Dumitrescu · Administrator</p>
+            <ul class="admin-list">
+              <li class="admin-row">
+                <div>
+                  <p class="row-name">Ghișeul 12 · Recepție etajul întâi, aripa nouă · <strong>Deschis</strong></p>
+                  <p class="row-detail">Servește: C · Eliberare documente medicale, adeverințe și copii după rezultatele analizelor</p>
+                </div>
+                <div class="row-actions">
+                  <button class="button button-secondary" type="button">Redenumește</button>
+                  <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Închide</button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      
+      <div class="mock-row">
+        <!-- 11. DS-003 for an admin: the picker with Administrare on the left of the footer -->
+        <section>
+          <p class="mock-label">11 · Consola, ca admin: niciun ghișeu deschis</p>
+          <div class="card">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Alege ghișeul</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Niciun ghișeu nu este deschis. Deschide unul din Administrare.</p>
+            <div class="footer-actions">
+              <button class="button button-secondary" type="button">Administrare</button>
+              <button class="button button-secondary" type="button">Ieși din cont</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. DS-003 for an admin with a counter: Administrare joins the footer -->
+        <section>
+          <p class="mock-label">12 · Consola, ca admin: la ghișeu</p>
+          <div class="card">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Ghișeul 1</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <p class="waiting">3 bonuri în așteptare</p>
+            <div class="actions">
+              <button class="button wide" type="button">Cheamă următorul</button>
+            </div>
+            <div class="footer-actions">
+              <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+              <button class="button button-secondary" type="button">Ieși din cont</button>
+              <button class="button button-secondary wide" type="button">Administrare</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
