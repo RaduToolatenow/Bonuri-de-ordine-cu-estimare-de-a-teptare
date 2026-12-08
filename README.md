@@ -16,8 +16,9 @@ and the wait estimate is an honest interval validated against timed field observ
 
 **Built so far:** health check, login with an attempt limit, roles checked on the server,
 security headers, the full queue schema, the login screen and the signed-in card, CI with
-end-to-end tests, the admin configuration API, taking a ticket and the counter console (API). Live
-streams and the queue screens come next.
+end-to-end tests, the admin configuration API, taking a ticket, and the counter console (API and
+screen: staff land on it after login). Live streams, the display, the kiosk and the phone page
+come next.
 
 ## Personal variables
 | Variable | Value |
