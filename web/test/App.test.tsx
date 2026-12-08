@@ -22,6 +22,20 @@ describe('App: the public pages, by address, need no session', () => {
   });
 });
 
+describe('App: the room display at /afisaj needs no session', () => {
+  afterEach(() => window.history.pushState({}, '', '/'));
+
+  it('opens the display without asking who is logged in (DS-006)', async () => {
+    window.history.pushState({}, '', '/afisaj');
+    const fetchMock = fakeServer({ 'GET /api/display': [{ status: 200, body: { counters: [], services: [] } }] });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Bonuri chemate' })).toBeInTheDocument();
+    expect(await screen.findByText('Niciun ghișeu nu este deschis acum.')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).not.toContain('/api/auth/me');
+  });
+});
+
 describe('App: login form, console or signed-in card, from the session', () => {
   it('shows the login form when there is no session', async () => {
     fakeServer({ 'GET /api/auth/me': [NO_SESSION] });
