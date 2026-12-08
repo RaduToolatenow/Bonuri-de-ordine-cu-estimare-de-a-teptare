@@ -16,6 +16,12 @@ export function callCountText(callCount: number): string {
   return callCount === 1 ? 'chemat o dată' : `chemat de ${withDe(callCount)} ori`;
 }
 
+/** The counter list when no counter is open: an admin can open one, anyone else asks for it. */
+export const NO_OPEN_COUNTER = {
+  staff: 'Niciun ghișeu nu este deschis. Cere administratorului să deschidă unul.',
+  admin: 'Niciun ghișeu nu este deschis. Deschide unul din Administrare.',
+};
+
 export const STATUS_LABELS: Record<ConsoleTicket['status'], string> = {
   CALLED: 'Chemat',
   SERVING: 'În servire',

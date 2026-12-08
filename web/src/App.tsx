@@ -1,23 +1,35 @@
 import { useEffect, useState } from 'react';
 import { me, User } from './api';
+import { AdminPage } from './AdminPage';
 import { ConsolePage } from './ConsolePage';
 import { LoginPage } from './LoginPage';
 import { SignedInCard } from './SignedInCard';
 
 /**
- * The session decides the screen: the login form (DS-001), the counter console for staff
- * (DS-003), or the signed-in card for a client (DS-002). The server checks every role again.
+ * The session decides the screen: the login form (DS-001), the admin screen for an admin
+ * (DS-004), the counter console for other staff (DS-003), or the signed-in card for a client
+ * (DS-002). An admin moves between the admin screen and the console. The server checks every role again.
  */
 export function App() {
   // undefined: still asking the server; null: nobody is signed in.
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [adminOnConsole, setAdminOnConsole] = useState(false);
 
   useEffect(() => {
     me().then(setUser, () => setUser(null));
   }, []);
 
+  function loggedOut() {
+    setUser(null);
+    setAdminOnConsole(false);
+  }
+
   if (user === undefined) return null;
   if (user === null) return <LoginPage onLoggedIn={setUser} />;
-  if (user.role === 'CLIENT') return <SignedInCard user={user} onLoggedOut={() => setUser(null)} />;
-  return <ConsolePage user={user} onLoggedOut={() => setUser(null)} />;
+  if (user.role === 'CLIENT') return <SignedInCard user={user} onLoggedOut={loggedOut} />;
+  if (user.role === 'ADMIN' && !adminOnConsole) {
+    return <AdminPage user={user} onLoggedOut={loggedOut} onConsole={() => setAdminOnConsole(true)} />;
+  }
+  const onAdmin = user.role === 'ADMIN' ? () => setAdminOnConsole(false) : undefined;
+  return <ConsolePage user={user} onLoggedOut={loggedOut} onAdmin={onAdmin} />;
 }
