@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { me, User } from './api';
 import { AdminPage } from './AdminPage';
+import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
 import { LoginPage } from './LoginPage';
 import { SignedInCard } from './SignedInCard';
@@ -8,6 +9,7 @@ import { TicketPage } from './TicketPage';
 
 /** The public pages answer by address and need no session; every other address is the staff and client app. */
 export function App() {
+  if (window.location.pathname === '/afisaj') return <DisplayPage />;
   const ticketToken = /^\/bon\/([^/]+)$/.exec(window.location.pathname)?.[1];
   // The token goes to the server as written; a malformed one answers 400 "Linkul bonului nu este valid."
   if (ticketToken) return <TicketPage token={ticketToken} />;

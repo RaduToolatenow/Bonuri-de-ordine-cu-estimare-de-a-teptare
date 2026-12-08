@@ -56,6 +56,17 @@ async function callUntil(operator: APIRequestContext, code: string): Promise<voi
   }
 }
 
+/** Serves every waiting ticket of the test service, so a new one is among the next codes on the display. */
+async function serveAll(operator: APIRequestContext): Promise<void> {
+  for (;;) {
+    const response = await operator.post('/api/console/call');
+    if (response.status() === 404) return;
+    await ok(response);
+    await ok(await operator.post('/api/console/start'));
+    await ok(await operator.post('/api/console/finish'));
+  }
+}
+
 test.beforeAll(async ({ baseURL }) => {
   if (!ADMIN.password || !OPERATOR.password) {
     throw new Error('SEED_ADMIN_PASSWORD or SEED_OPERATOR_PASSWORD is missing: seed the accounts first (see README).');
@@ -99,6 +110,27 @@ test('the phone page shows the counter as soon as its ticket is called, without 
   await expect(page.getByText(`Ești chemat la ${COUNTER_NAME}.`)).toBeVisible();
   await ok(await operator.post('/api/console/start'));
   await expect(page.getByText(`Ești la ${COUNTER_NAME}.`)).toBeVisible();
+  await ok(await operator.post('/api/console/finish'));
+  await operator.dispose();
+});
+
+test('the display lists a new ticket under Urmează, then shows it at the counter when called, without a reload', async ({
+  page,
+  baseURL,
+}) => {
+  const operator = await operatorAtCounter(baseURL);
+  await serveAll(operator);
+  await page.goto('/afisaj');
+  const counter = page.getByRole('listitem').filter({ hasText: COUNTER_NAME });
+  await expect(counter.getByText('Liber')).toBeVisible();
+
+  const taken = await takeTicket(baseURL);
+  await expect(page.getByRole('region', { name: 'Urmează' }).getByText(taken.code)).toBeVisible();
+
+  await ok(await operator.post('/api/console/call'));
+  await expect(counter.getByText(taken.code)).toBeVisible();
+  await expect(counter.getByText('Chemat')).toBeVisible();
+  await ok(await operator.post('/api/console/start'));
   await ok(await operator.post('/api/console/finish'));
   await operator.dispose();
 });
