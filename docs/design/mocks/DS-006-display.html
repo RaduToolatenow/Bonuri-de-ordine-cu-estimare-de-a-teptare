@@ -102,6 +102,12 @@
         white-space: nowrap;
       }
       .counter-code.none { color: var(--color-muted); }
+      /* More than 4 open counters: smaller codes and text, so they all fit on the screen. */
+      .counters.compact .counter { padding: var(--space-3); }
+      .counters.compact .counter-code { font-size: var(--font-size-ticket-compact); }
+      .counters.compact .counter-name,
+      .counters.compact .counter-status { font-size: var(--font-size-body); }
+      .counters.compact .now-badge { top: var(--space-2); right: var(--space-2); font-size: var(--font-size-body); }
       .counter-status { color: var(--color-muted); font-size: var(--font-size-title); }
       .counter.now { box-shadow: inset 0 0 0 var(--space-1) var(--color-primary), var(--shadow-card); }
       .now-badge {
@@ -190,7 +196,7 @@
       </main>
     </div>
 
-    <!-- 2. Many counters (6) and long names -->
+    <!-- 2. Many counters (8, compact) and long names -->
     <p class="mock-label">2 · Multe ghișee, nume lungi</p>
     <div class="mock-screen">
       <main class="display">
@@ -198,13 +204,15 @@
           <h1>Bonuri chemate</h1>
           <p class="brand">Bonuri de ordine</p>
         </header>
-        <ul class="counters" aria-label="Ghișee">
+        <ul class="counters compact" aria-label="Ghișee">
           <li class="counter"><p class="counter-name">Ghișeul 1</p><p class="counter-code">A047</p><p class="counter-status">În servire</p></li>
           <li class="counter"><p class="counter-name">Ghișeul 2</p><p class="counter-code">B012</p><p class="counter-status">În servire</p></li>
           <li class="counter now"><span class="now-badge">Acum</span><p class="counter-name">Ghișeul 3</p><p class="counter-code">C128</p><p class="counter-status">Chemat</p></li>
           <li class="counter"><p class="counter-name">Ghișeul 4</p><p class="counter-code">A046</p><p class="counter-status">Chemat</p></li>
           <li class="counter"><p class="counter-name">Ghișeul 12 · Recepție etajul întâi, aripa nouă</p><p class="counter-code">B011</p><p class="counter-status">În servire</p></li>
           <li class="counter"><p class="counter-name">Ghișeul 6</p><p class="counter-code none" aria-label="Niciun bon">—</p><p class="counter-status">Liber</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 7</p><p class="counter-code">A045</p><p class="counter-status">În servire</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 8</p><p class="counter-code">B010</p><p class="counter-status">În servire</p></li>
         </ul>
         <section class="next" aria-labelledby="next-2">
           <h2 id="next-2">Urmează</h2>

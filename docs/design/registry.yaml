@@ -50,12 +50,13 @@ designs:
     mock_screenshots: [screens/DS-005-mock.light.png, screens/DS-005-mock.dark.png, screens/DS-005-mock.light.360.png, screens/DS-005-mock.dark.360.png]
     design_ref: mocks/DS-005-ticket.html
     states: [waiting, next, called, serving, done, absent, cancelled, reconnecting, loading, unknown ticket, loading failed, long text]
-    status: draft  # drawn 2026-12-08, waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-08
   - id: DS-006
     kind: screen
     name: Afișaj (room display, /afisaj)
     source: web/src/DisplayPage.tsx
     mock_screenshots: [screens/DS-006-mock.light.png, screens/DS-006-mock.dark.png, screens/DS-006-mock.light.1280.png, screens/DS-006-mock.dark.1280.png]
     design_ref: mocks/DS-006-display.html
-    states: [counters and next per service, many counters and long names, reconnecting, no open counter, loading and failed load]
-    status: draft  # drawn 2026-12-08, waiting for the user's confirmation
+    states: [counters and next per service, more than 4 counters (compact) and long names, reconnecting, no open counter, loading and failed load]
+    # Fits 6 counters on 1280x720 and 8 on 1920x1080 (compact); the display is a desktop or TV page only.
+    status: approved  # confirmed by the user, with the token --font-size-ticket-compact, 2026-12-08
