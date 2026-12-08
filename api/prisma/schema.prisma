@@ -84,7 +84,8 @@ model Service {
   active             Boolean @default(true)
 
   counters     CounterService[]
-  tickets      Ticket[]
+  tickets      Ticket[]         @relation("TicketService")
+  issued       Ticket[]         @relation("TicketIssuingService")
   appointments Appointment[]
   events       TicketEvent[]
 
@@ -154,8 +155,11 @@ model Appointment {
 
 model Ticket {
   id                 String       @id @default(uuid()) @db.Uuid
+  // The queue the ticket waits in now; a transfer changes it (D-016).
   serviceId          String       @map("service_id") @db.Uuid
-  // Tickets are numbered per service and per day, in Europe/Bucharest.
+  // The service that gave the number and the letter; it never changes (D-016).
+  issuingServiceId   String       @map("issuing_service_id") @db.Uuid
+  // Tickets are numbered per issuing service and per day, in Europe/Bucharest.
   serviceDay         DateTime     @map("service_day") @db.Date
   number             Int
   // The phone page link; the number alone (A047) is easy to guess.
@@ -172,14 +176,15 @@ model Ticket {
   startedAt          DateTime?    @map("started_at") @db.Timestamptz(3)
   finishedAt         DateTime?    @map("finished_at") @db.Timestamptz(3)
 
-  service          Service           @relation(fields: [serviceId], references: [id])
+  service          Service           @relation("TicketService", fields: [serviceId], references: [id])
+  issuingService   Service           @relation("TicketIssuingService", fields: [issuingServiceId], references: [id])
   priorityCategory PriorityCategory? @relation(fields: [priorityCategoryId], references: [id])
   appointment      Appointment?      @relation(fields: [appointmentId], references: [id])
   counter          Counter?          @relation(fields: [counterId], references: [id])
   clientUser       User?             @relation(fields: [clientUserId], references: [id])
   events           TicketEvent[]
 
-  @@unique([serviceId, serviceDay, number])
+  @@unique([issuingServiceId, serviceDay, number])
   @@index([status, serviceId, createdAt])
   @@index([priorityCategoryId])
   @@index([counterId])

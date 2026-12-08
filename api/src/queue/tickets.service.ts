@@ -26,7 +26,7 @@ export function ticketCode(letter: string, number: number): string {
 }
 
 /** The day column holds a date; the service day is taken in Europe/Bucharest. */
-function dayColumn(instant: Date): Date {
+export function dayColumn(instant: Date): Date {
   return new Date(`${serviceDay(instant)}T00:00:00Z`);
 }
 
@@ -55,13 +55,14 @@ export class TicketsService {
     const day = dayColumn(new Date());
     const ticket = await this.prisma.$transaction(async (tx) => {
       // The service row lock makes simultaneous tickets wait in turn for the next number.
+      // Numbers belong to the issuing service, so tickets transferred in do not count (D-016).
       await tx.$queryRaw`SELECT id FROM services WHERE id = ${serviceId}::uuid FOR UPDATE`;
-      const last = await tx.ticket.aggregate({ where: { serviceId, serviceDay: day }, _max: { number: true } });
+      const last = await tx.ticket.aggregate({ where: { issuingServiceId: serviceId, serviceDay: day }, _max: { number: true } });
       const number = (last._max.number ?? 0) + 1;
       if (number > MAX_NUMBER) {
         throw new ConflictException('S-au terminat numerele de azi pentru acest serviciu.');
       }
-      const created = await tx.ticket.create({ data: { serviceId, serviceDay: day, number } });
+      const created = await tx.ticket.create({ data: { serviceId, issuingServiceId: serviceId, serviceDay: day, number } });
       await tx.ticketEvent.create({ data: { ticketId: created.id, kind: 'CREATED', serviceId } });
       return created;
     });
@@ -71,7 +72,7 @@ export class TicketsService {
   async byToken(publicToken: string): Promise<PublicTicket> {
     const ticket = await this.prisma.ticket.findUnique({
       where: { publicToken },
-      include: { service: true, counter: true },
+      include: { service: true, issuingService: true, counter: true },
     });
     if (!ticket) {
       throw new NotFoundException('Bonul nu există.');
@@ -86,7 +87,7 @@ export class TicketsService {
     }
     const atCounter = ticket.status === 'CALLED' || ticket.status === 'SERVING';
     return {
-      code: ticketCode(ticket.service.letter, ticket.number),
+      code: ticketCode(ticket.issuingService.letter, ticket.number),
       serviceName: ticket.service.name,
       status: ticket.status,
       ahead,

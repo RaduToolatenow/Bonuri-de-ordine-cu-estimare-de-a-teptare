@@ -18,8 +18,10 @@ import { Roles, SessionGuard } from '../auth/session.guard';
 import { Role } from '../generated/prisma/enums';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
+  AbsentAfterCallsDto,
   BreakDto,
   CounterDto,
   CounterServicesDto,
@@ -37,6 +39,7 @@ export class AdminController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ticketLimit: TicketLimitService,
+    private readonly absentSetting: AbsentSettingService,
   ) {}
 
   @Get('services')
@@ -122,6 +125,16 @@ export class AdminController {
   @Put('settings/ticket-rate-limit')
   setTicketRateLimit(@Body() body: TicketRateLimitDto): Promise<TicketRateLimit> {
     return this.ticketLimit.set(body);
+  }
+
+  @Get('settings/absent-after-calls')
+  getAbsentAfterCalls(): Promise<AbsentAfterCalls> {
+    return this.absentSetting.get();
+  }
+
+  @Put('settings/absent-after-calls')
+  setAbsentAfterCalls(@Body() body: AbsentAfterCallsDto): Promise<AbsentAfterCalls> {
+    return this.absentSetting.set(body);
   }
 
   private async mustExist(kind: 'service' | 'counter', id: string): Promise<void> {
