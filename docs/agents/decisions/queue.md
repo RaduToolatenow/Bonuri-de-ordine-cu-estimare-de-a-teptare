@@ -51,3 +51,13 @@
 - **Evidence:** api/prisma/migrations/20261208100000_ticket_issuing_service/migration.sql, api/src/queue/console.service.ts act; tests console-api.spec.ts › transfers a ticket to another service with its code and arrival time (D-016), tickets-api.spec.ts › numbers by the issuing service, so a ticket transferred into B leaves B its own numbers (D-016).
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-08
+
+## D-017 · Live events are bare signals
+- **Status:** approved
+- **Date:** 2026-12-08
+- **Rule:** One public stream, `GET /api/stream`, sends the event `changed` with no data after every committed write to tickets, counters or services (taking a ticket, a console action, an admin change). A screen reloads its own HTTP route when it connects, when it reconnects and on each `changed`.
+- **Why:** D-004 keeps the database as the only source of state; a signal carries nothing to leak on a public stream and no second format to keep in step with the HTTP routes. One institution's traffic makes the extra reloads cheap.
+- **Rejected:** events that carry the new state (a second format per screen); a stream per ticket (more routes, no gain at this scale).
+- **Evidence:** the plan of 2026-12-08 (live updates); code follows with part A.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
