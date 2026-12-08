@@ -19,6 +19,7 @@ import { Role } from '../generated/prisma/enums';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
+import { QueueEvents } from '../queue/queue-events';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
   AbsentAfterCallsDto,
@@ -40,6 +41,7 @@ export class AdminController {
     private readonly prisma: PrismaService,
     private readonly ticketLimit: TicketLimitService,
     private readonly absentSetting: AbsentSettingService,
+    private readonly events: QueueEvents,
   ) {}
 
   @Get('services')
@@ -50,7 +52,7 @@ export class AdminController {
   @Post('services')
   async createService(@Body() body: CreateServiceDto) {
     try {
-      return await this.prisma.service.create({ data: body });
+      return this.announce(await this.prisma.service.create({ data: body }));
     } catch (error) {
       throw isUniqueViolation(error) ? new ConflictException(`Litera ${body.letter} este deja folosită.`) : error;
     }
@@ -59,13 +61,13 @@ export class AdminController {
   @Patch('services/:id')
   async updateService(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateServiceDto) {
     await this.mustExist('service', id);
-    return this.prisma.service.update({ where: { id }, data: body });
+    return this.announce(await this.prisma.service.update({ where: { id }, data: body }));
   }
 
   @Post('counters')
   async createCounter(@Body() body: CounterDto) {
     try {
-      return await this.prisma.counter.create({ data: body });
+      return this.announce(await this.prisma.counter.create({ data: body }));
     } catch (error) {
       throw isUniqueViolation(error) ? new ConflictException(`Ghișeul ${body.name} există deja.`) : error;
     }
@@ -75,7 +77,7 @@ export class AdminController {
   async updateCounter(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateCounterDto) {
     await this.mustExist('counter', id);
     try {
-      return await this.prisma.counter.update({ where: { id }, data: body });
+      return this.announce(await this.prisma.counter.update({ where: { id }, data: body }));
     } catch (error) {
       throw isUniqueViolation(error) ? new ConflictException(`Ghișeul ${body.name} există deja.`) : error;
     }
@@ -92,7 +94,7 @@ export class AdminController {
       this.prisma.counterService.deleteMany({ where: { counterId: id } }),
       this.prisma.counterService.createMany({ data: body.serviceIds.map((serviceId) => ({ counterId: id, serviceId })) }),
     ]);
-    return { counterId: id, serviceIds: body.serviceIds };
+    return this.announce({ counterId: id, serviceIds: body.serviceIds });
   }
 
   @Post('counters/:id/breaks')
@@ -135,6 +137,12 @@ export class AdminController {
   @Put('settings/absent-after-calls')
   setAbsentAfterCalls(@Body() body: AbsentAfterCallsDto): Promise<AbsentAfterCalls> {
     return this.absentSetting.set(body);
+  }
+
+  /** D-017: open screens reload after a change to services or counters. */
+  private announce<T>(saved: T): T {
+    this.events.changed();
+    return saved;
   }
 
   private async mustExist(kind: 'service' | 'counter', id: string): Promise<void> {

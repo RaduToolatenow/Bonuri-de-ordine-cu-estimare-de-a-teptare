@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { NETWORK_ERROR } from '../src/api';
@@ -8,6 +8,7 @@ import {
   consoleTicket,
   COUNTERS,
   fakeServer,
+  liveStream,
   NETWORK_DOWN,
   NO_COUNTER,
   OPERATOR,
@@ -215,12 +216,36 @@ describe('ConsolePage (DS-003): loading, refresh and leaving', () => {
     renderConsole();
     expect(await screen.findByText('3 bonuri în așteptare')).toBeInTheDocument();
 
-    fireEvent.focus(window);
-
-    expect(await screen.findByText('5 bonuri în așteptare')).toBeInTheDocument();
+    // The focus listener is added in an effect, which can run just after the count shows.
+    await waitFor(() => {
+      fireEvent.focus(window);
+      expect(screen.getByText('5 bonuri în așteptare')).toBeInTheDocument();
+    });
   });
 
-  it('logs out from the console', async () => {
+  it('reloads the console when the live stream says the queue changed, and when it reconnects (T-01)', async () => {
+    fakeServer({ [CONSOLE]: [overview(null, 3), overview(null, 4), overview(null, 6)] });
+    renderConsole();
+    expect(await screen.findByText('3 bonuri în așteptare')).toBeInTheDocument();
+    await waitFor(() => expect(liveStream.urls()).toEqual(['/api/stream']));
+
+    await liveStream.send('changed');
+    expect(await screen.findByText('4 bonuri în așteptare')).toBeInTheDocument();
+
+    await liveStream.send('error');
+    await liveStream.send('open');
+    expect(await screen.findByText('6 bonuri în așteptare')).toBeInTheDocument();
+  });
+
+  it('listens to the live stream only while a counter is open', async () => {
+    fakeServer({ [CONSOLE]: [NO_COUNTER], 'GET /api/counters': [{ status: 200, body: COUNTERS }] });
+    renderConsole();
+    await screen.findByRole('button', { name: 'Ghișeul 1' });
+
+    expect(liveStream.urls()).toEqual([]);
+  });
+
+    it('logs out from the console', async () => {
     fakeServer({ [CONSOLE]: [overview(null, 3)], 'POST /api/auth/logout': [{ status: 204 }] });
     const onLoggedOut = vi.fn();
     const user = renderConsole(onLoggedOut);

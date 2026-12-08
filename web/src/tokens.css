@@ -25,6 +25,7 @@
   --font-size-body: 1rem;
   --font-size-small: 0.875rem;
   --font-size-ticket: clamp(3rem, 10vw, 8rem);
+  --font-size-ticket-compact: clamp(2.5rem, 5vw, 4.5rem);
   --line-height-tight: 1.15;
   --line-height-body: 1.5;
   --font-weight-regular: 400;

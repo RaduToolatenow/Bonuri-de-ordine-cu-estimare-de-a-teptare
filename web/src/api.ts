@@ -56,6 +56,29 @@ export const login = (email: string, password: string) => request<User>('POST', 
 export const logout = () => request<void>('POST', '/api/auth/logout');
 export const me = () => request<User>('GET', '/api/auth/me');
 
+// The phone page (DS-005, R-04): public, by the ticket's token.
+
+export type TicketStatus = 'WAITING' | 'CALLED' | 'SERVING' | 'DONE' | 'ABSENT' | 'CANCELLED';
+
+export interface PublicTicket {
+  code: string;
+  serviceName: string;
+  status: TicketStatus;
+  ahead: number | null;
+  counterName: string | null;
+}
+
+export const ticket = (token: string) => request<PublicTicket>('GET', `/api/tickets/${encodeURIComponent(token)}`);
+
+// The room display (DS-006, R-03): public, codes only.
+
+export interface DisplayState {
+  counters: { name: string; ticket: { code: string; status: 'CALLED' | 'SERVING'; calledAt: string | null } | null }[];
+  services: { letter: string; name: string; next: string[] }[];
+}
+
+export const display = () => request<DisplayState>('GET', '/api/display');
+
 // The counter console (DS-003, R-05).
 
 export interface Counter {

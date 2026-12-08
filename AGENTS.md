@@ -97,7 +97,9 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   taking a ticket with daily numbers and an IP limit (D-012), and the counter console API: call,
   recall, start, finish, absent, transfer (D-013 to D-016), with its screen (DS-003), and the
   admin screen for services and counters (DS-004): an admin lands on it after login, other staff
-  on the console. No streams, display, kiosk or phone page yet.
+  on the console. Live updates by SSE (D-017): one public stream that the console, the phone
+  page (`/bon/<token>`, DS-005) and the room display (`/afisaj`, DS-006) follow. No kiosk,
+  estimate, sound or notifications yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -110,8 +112,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 64 API + 44 web tests; needs PostgreSQL running
-npm run e2e                   # 4 Playwright tests on the built app; needs npm run db:seed
+npm test                      # 77 API + 63 web tests; needs PostgreSQL running
+npm run e2e                   # 7 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

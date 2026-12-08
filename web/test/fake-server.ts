@@ -1,4 +1,5 @@
-import { vi } from 'vitest';
+import { act, waitFor } from '@testing-library/react';
+import { expect, vi } from 'vitest';
 
 /** One answer the fake server gives: a status and a JSON body (D-011: only fetch is replaced). */
 export interface FakeResponse {
@@ -30,8 +31,51 @@ export function fakeServer(routes: Record<string, FakeResponse[]>) {
     });
   });
   vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal('EventSource', FakeEventSource);
+  FakeEventSource.opened = [];
   return fetchMock;
 }
+
+type StreamEvent = 'open' | 'changed' | 'error';
+
+/** The live stream (D-017, D-011): it never fires on its own; a test sends what the server would. */
+class FakeEventSource {
+  static opened: FakeEventSource[] = [];
+  private readonly listeners: Record<string, (() => void)[]> = {};
+  closed = false;
+
+  constructor(readonly url: string) {
+    FakeEventSource.opened.push(this);
+  }
+
+  addEventListener(type: string, listener: () => void) {
+    (this.listeners[type] ??= []).push(listener);
+  }
+
+  removeEventListener(type: string, listener: () => void) {
+    this.listeners[type] = (this.listeners[type] ?? []).filter((each) => each !== listener);
+  }
+
+  close() {
+    this.closed = true;
+  }
+
+  fire(type: StreamEvent) {
+    if (!this.closed) (this.listeners[type] ?? []).forEach((listener) => listener());
+  }
+}
+
+/**
+ * Sends one stream event to every open connection, once a screen has opened one: screens open it
+ * in an effect, which can run just after the screen shows its data. Answers the URLs they opened.
+ */
+export const liveStream = {
+  send: async (type: StreamEvent) => {
+    await waitFor(() => expect(liveStream.urls()).not.toHaveLength(0));
+    act(() => FakeEventSource.opened.forEach((source) => source.fire(type)));
+  },
+  urls: () => FakeEventSource.opened.filter((source) => !source.closed).map((source) => source.url),
+};
 
 export const OPERATOR = { id: 'u1', email: 'operator@bonuri.test', fullName: 'Cont test operator', role: 'OPERATOR' } as const;
 export const ADMIN = { id: 'u3', email: 'admin@bonuri.test', fullName: 'Cont test admin', role: 'ADMIN' } as const;

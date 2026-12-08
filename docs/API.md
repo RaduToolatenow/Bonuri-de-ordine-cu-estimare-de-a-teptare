@@ -48,6 +48,21 @@ Body `{ "serviceId": "uuid" }`.
   `ahead` is set only while WAITING; `counterName` only while CALLED or SERVING. No personal data.
 - 400 a token that is not a UUID. 404 unknown token.
 
+## Live updates and the display (public; T-01, D-017)
+
+### GET /api/stream
+A server-sent event stream (`text/event-stream`) anyone can open. After every committed
+write to tickets, counters or services it sends `event: changed` with an empty `data:` line.
+The event carries nothing: a screen reloads its own route when the stream opens, when it
+reopens (the browser reconnects on its own) and on each `changed`.
+
+### GET /api/display
+What the room display shows (R-03), codes only.
+- 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }] }`.
+  `counters`: the open counters by name, each with its CALLED or SERVING ticket, or `null`.
+  `services`: the active services by letter, each with its next 3 WAITING codes of today in
+  arrival order (D-014); a transferred ticket keeps its code and arrival time (D-016).
+
 ## Counters (staff)
 
 ### GET /api/counters

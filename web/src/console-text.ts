@@ -1,7 +1,7 @@
 import type { ConsoleAction, ConsoleTicket } from './api';
 
 // Romanian words of the counter console (DS-003). Numbers ending in 00 or 20–99 take "de".
-function withDe(n: number): string {
+export function withDe(n: number): string {
   const lastTwo = n % 100;
   return lastTwo === 0 || lastTwo >= 20 ? `${n} de` : String(n);
 }

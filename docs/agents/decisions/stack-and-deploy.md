@@ -55,9 +55,9 @@
 ## D-011 · Web tests: Vitest with Testing Library, and Playwright end to end
 - **Status:** approved
 - **Date:** 2026-12-05
-- **Rule:** Web components are tested with Vitest, jsdom and Testing Library, replacing only `fetch`. Every user flow that crosses the API gets a Playwright test against the built app and a real PostgreSQL, run in CI on every push.
+- **Rule:** Web components are tested with Vitest, jsdom and Testing Library, replacing only the network: `fetch` and `EventSource` (D-017). Every user flow that crosses the API gets a Playwright test against the built app and a real PostgreSQL, run in CI on every push.
 - **Why:** The first screen; Lab 2 asks for end-to-end tests that run in CI, not only on a laptop.
 - **Rejected:** Jest for the web (Vitest shares Vite's config); only one of the two kinds.
 - **Evidence:** web/vite.config.ts (test), web/test/fake-server.ts, web/test/*.test.tsx, playwright.config.ts, e2e/login.spec.ts, .github/workflows/ci.yml (End-to-end tests step).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-07
+- **Confirmed:** 2026-12-08

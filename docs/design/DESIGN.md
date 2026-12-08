@@ -150,6 +150,7 @@ A new color pair is checked the same way before it is used.
 | `--font-size-body` | 1rem, line height 1.5 | body text, inputs, buttons |
 | `--font-size-small` | 0.875rem | field errors, brand, secondary text |
 | `--font-size-ticket` | clamp(3rem, 10vw, 8rem) | ticket numbers on the display (tabular numbers) |
+| `--font-size-ticket-compact` | clamp(2.5rem, 5vw, 4.5rem) | ticket numbers on a display with more than 4 open counters (DS-006), so 6 fit on a 1280×720 screen and 8 on 1920×1080 |
 | `--font-weight-regular / -medium / -bold` | 400 / 500 / 650 | body / labels / headings and buttons |
 
 ### Spacing, shape, motion

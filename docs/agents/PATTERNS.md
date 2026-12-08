@@ -8,6 +8,7 @@
 ## Index
 - PATTERN-001 · A mock links the app's tokens file, never copies values · candidate
 - PATTERN-002 · A configuration form shows the server's message, never its own copy of the rule · candidate
+- PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails · candidate
 
 ---
 
@@ -25,4 +26,12 @@
 - **How:** Load with `useLoad` and save with `useSave` from `web/src/admin-shared.tsx`; on a refusal show `useSave().error`, the server's Romanian message, and keep what was typed. The browser checks only what the server cannot see, such as turning typed minutes into seconds.
 - **Example:** web/src/ServicesTab.tsx, web/src/CountersTab.tsx
 - **Why:** One rule, one place (AGENTS.md → Clean code): the DTO messages in `api/src/admin/admin.dto.ts` stay the only source of the limits and their wording.
+- **Source:** code · confidence medium
+
+## PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails
+- **Status:** candidate
+- **Use when:** A screen shows queue state that others change (the console, the phone page, the display, later the kiosk).
+- **How:** Load the screen's own HTTP route in a `useCallback`; pass it to `useLiveRefresh(enabled, load)` (D-017). When a reload fails after a first success, keep the last state (`setView((current) => current.kind === 'ready' ? current : failed)`), and show the hook's `lost` flag as a "Reconectare…" notice. In tests, `fakeServer` installs a fake `EventSource` and `liveStream.send('changed' | 'open' | 'error')` drives it.
+- **Example:** web/src/TicketPage.tsx, web/src/DisplayPage.tsx, web/test/fake-server.ts
+- **Why:** The database is the only source of state (D-004): a dropped stream or a failed reload must never blank a screen people are watching.
 - **Source:** code · confidence medium

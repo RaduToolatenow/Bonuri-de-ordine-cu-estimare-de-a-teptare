@@ -8,6 +8,7 @@ import { applyAction, ConsoleAction } from './domain/console-actions';
 import { nextTicket } from './domain/next-ticket';
 import { QueueTicket } from './domain/position';
 import { serviceDay } from './domain/service-day';
+import { QueueEvents } from './queue-events';
 import { SessionCounter } from './counter-session';
 import { dayColumn, ticketCode } from './tickets.service';
 
@@ -60,6 +61,7 @@ export class ConsoleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly absentSetting: AbsentSettingService,
+    private readonly events: QueueEvents,
   ) {}
 
   /** D-013: the counter must exist and be open. */
@@ -88,7 +90,7 @@ export class ConsoleService {
   /** T-02: the WAITING rows are locked, so a second counter waits and then no longer sees the ticket taken. */
   async call(counter: SessionCounter, actorUserId: string): Promise<ConsoleTicket> {
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const outcome = await this.prisma.$transaction(async (tx) => {
         if (await tx.ticket.count({ where: { counterId: counter.id, status: { in: ACTIVE } } })) {
           throw new ConflictException(BUSY);
         }
@@ -104,6 +106,8 @@ export class ConsoleService {
         await tx.ticketEvent.create({ data: { ticketId: next.id, kind: 'CALLED', counterId: counter.id, serviceId: next.serviceId, actorUserId } });
         return toConsoleTicket(called);
       });
+      this.events.changed();
+      return outcome;
     } catch (error) {
       // The index tickets_one_active_per_counter: the same counter called twice at once.
       throw isUniqueViolation(error) ? new ConflictException(BUSY) : error;
@@ -123,7 +127,7 @@ export class ConsoleService {
   async act(counter: SessionCounter, actorUserId: string, action: ConsoleAction, transferTo?: string): Promise<ConsoleTicket> {
     if (action === 'transfer') await this.mustBeOpenService(transferTo);
     const { calls } = await this.absentSetting.get();
-    return this.prisma.$transaction(async (tx) => {
+    const outcome = await this.prisma.$transaction(async (tx) => {
       const ticket = await tx.ticket.findFirst({ where: { counterId: counter.id, status: { in: ACTIVE } } });
       if (!ticket) {
         throw new ConflictException('Nu ai niciun bon la ghișeu.');
@@ -146,6 +150,8 @@ export class ConsoleService {
       await tx.ticketEvent.create({ data: { ticketId: ticket.id, kind: EVENT_OF[action], counterId: counter.id, serviceId, actorUserId, at: now } });
       return toConsoleTicket(await tx.ticket.findUniqueOrThrow({ where: { id: ticket.id }, include: WITH_NAMES }));
     });
+    this.events.changed();
+    return outcome;
   }
 
   private async mustBeOpenService(serviceId: string | undefined): Promise<void> {

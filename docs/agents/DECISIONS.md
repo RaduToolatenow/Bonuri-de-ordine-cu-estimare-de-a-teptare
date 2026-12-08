@@ -22,6 +22,7 @@
 - D-014 · Calling order is arrival order until the priority rule is known
 - D-015 · Console flow: call, start, finish
 - D-016 · Transfer keeps the ticket's code and arrival time
+- D-017 · Live events are bare signals
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite
