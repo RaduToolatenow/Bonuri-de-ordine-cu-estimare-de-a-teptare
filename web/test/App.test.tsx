@@ -1,8 +1,26 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR } from './fake-server';
+
+describe('App: the public pages, by address, need no session', () => {
+  afterEach(() => window.history.pushState({}, '', '/'));
+
+  it('opens the ticket page at /bon/<token> without asking who is logged in (DS-005)', async () => {
+    window.history.pushState({}, '', '/bon/6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b');
+    const fetchMock = fakeServer({
+      'GET /api/tickets/6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b': [
+        { status: 200, body: { code: 'A047', serviceName: 'Recoltare analize', status: 'WAITING', ahead: 0, counterName: null } },
+      ],
+    });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Bonul tău' })).toBeInTheDocument();
+    expect(await screen.findByText('A047')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).not.toContain('/api/auth/me');
+  });
+});
 
 describe('App: login form, console or signed-in card, from the session', () => {
   it('shows the login form when there is no session', async () => {
