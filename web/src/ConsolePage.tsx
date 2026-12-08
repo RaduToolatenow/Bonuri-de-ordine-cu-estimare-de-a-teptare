@@ -1,0 +1,106 @@
+import { ReactNode } from 'react';
+import type { ConsoleOverview, User } from './api';
+import { BUSY_LABELS, waitingText } from './console-text';
+import { CounterPicker } from './CounterPicker';
+import { ErrorMessage, Notice } from './Message';
+import { ROLE_LABELS } from './roles';
+import { TicketPanel } from './TicketPanel';
+import { ConsoleMessage, useConsole } from './useConsole';
+
+/** DS-003: the counter console. Staff pick a counter, then call and serve tickets (R-05). */
+export function ConsolePage({ user, onLoggedOut }: { user: User; onLoggedOut: () => void }) {
+  const { view, busy, message, load, act, leave, retry, changeCounter } = useConsole(onLoggedOut);
+  const disabled = busy !== null;
+
+  const footer = (left?: ReactNode) => (
+    <div className="footer-actions">
+      {left ?? <span />}
+      <button className="button button-secondary" type="button" onClick={leave} disabled={disabled}>
+        {busy === 'logout' ? 'Se închide sesiunea…' : 'Ieși din cont'}
+      </button>
+    </div>
+  );
+
+  let title = 'Consola ghișeului';
+  let body: ReactNode;
+  if (view.kind === 'loading') {
+    body = <p className="subtitle">Se încarcă…</p>;
+  } else if (view.kind === 'failed') {
+    body = (
+      <>
+        <ErrorMessage text={view.message} />
+        <button className="button" type="button" onClick={retry}>
+          Încearcă din nou
+        </button>
+      </>
+    );
+  } else if (view.kind === 'picker') {
+    title = 'Alege ghișeul';
+    body = (
+      <>
+        {message && <MessageBox message={message} />}
+        <CounterPicker onPicked={load} footer={footer} />
+      </>
+    );
+  } else {
+    title = view.overview.counter.name;
+    body = (
+      <>
+        <CounterBody overview={view.overview} busy={busy} message={message} onAct={act} />
+        {footer(
+          <button className="button button-secondary" type="button" onClick={changeCounter} disabled={disabled}>
+            Schimbă ghișeul
+          </button>,
+        )}
+      </>
+    );
+  }
+
+  return (
+    <main className="page-center">
+      <div className="card console" aria-busy={view.kind === 'loading' || disabled}>
+        <p className="brand">Bonuri de ordine</p>
+        <h1>{title}</h1>
+        {view.kind !== 'loading' && view.kind !== 'failed' && (
+          <p className="subtitle">
+            {user.fullName} · {ROLE_LABELS[user.role]}
+          </p>
+        )}
+        {body}
+      </div>
+    </main>
+  );
+}
+
+interface CounterBodyProps {
+  overview: ConsoleOverview;
+  busy: ReturnType<typeof useConsole>['busy'];
+  message: ConsoleMessage | null;
+  onAct: ReturnType<typeof useConsole>['act'];
+}
+
+/** The waiting count, then the ticket at the counter or the call button. */
+function CounterBody({ overview, busy, message, onAct }: CounterBodyProps) {
+  const messageBox = message && <MessageBox message={message} />;
+  return (
+    <>
+      <p className="waiting">{waitingText(overview.waiting)}</p>
+      {overview.current ? (
+        <TicketPanel key={overview.current.id} ticket={overview.current} busy={busy} message={messageBox} onAct={onAct} />
+      ) : (
+        <>
+          {messageBox}
+          <div className="actions">
+            <button className="button wide" type="button" disabled={busy !== null} onClick={() => onAct('call')}>
+              {busy === 'call' ? BUSY_LABELS.call : 'Cheamă următorul'}
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function MessageBox({ message }: { message: ConsoleMessage }) {
+  return message.kind === 'error' ? <ErrorMessage text={message.text} /> : <Notice text={message.text} />;
+}
