@@ -163,6 +163,7 @@ A new color pair is checked the same way before it is used.
 | `--shadow-card` | soft, darker in dark |
 | `--duration` | 150ms; 0 with reduced motion |
 | `--content-width` | 26rem: card screens (login) |
+| `--content-width-wide` | 48rem: wide card screens (admin, DS-004), the desktop breakpoint |
 
 ### Components
 - **Card form** (login): brand, one heading, fields with visible labels, one full-width

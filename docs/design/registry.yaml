@@ -41,4 +41,4 @@ designs:
     mock_screenshots: [screens/DS-004-mock.light.png, screens/DS-004-mock.dark.png, screens/DS-004-mock.light.360.png, screens/DS-004-mock.dark.360.png]
     design_ref: mocks/DS-004-admin.html
     states: [services, edit a service, counters, a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin]
-    status: draft  # drawn 2026-12-08, waiting for the user's confirmation
+    status: approved  # confirmed by the user, with the token --content-width-wide, 2026-12-08
