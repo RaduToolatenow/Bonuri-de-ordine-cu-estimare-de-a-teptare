@@ -8,10 +8,12 @@ interface CounterPickerProps {
   onPicked: () => void;
   /** The console's footer, with an optional button on its left. */
   footer: (left?: ReactNode) => ReactNode;
+  /** What to say when no counter is open (NO_OPEN_COUNTER). */
+  emptyText: string;
 }
 
 /** DS-003: the operator picks an open counter for the session (D-013). */
-export function CounterPicker({ onPicked, footer }: CounterPickerProps) {
+export function CounterPicker({ onPicked, footer, emptyText }: CounterPickerProps) {
   const [state, setState] = useState<PickerState>({ kind: 'loading' });
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function CounterPicker({ onPicked, footer }: CounterPickerProps) {
   if (state.counters.length === 0) {
     return (
       <>
-        <Notice text="Niciun ghișeu nu este deschis. Cere administratorului să deschidă unul." />
+        <Notice text={emptyText} />
         {footer(<SecondaryButton onClick={load}>Reîncarcă</SecondaryButton>)}
       </>
     );

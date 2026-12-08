@@ -34,6 +34,7 @@ export function fakeServer(routes: Record<string, FakeResponse[]>) {
 }
 
 export const OPERATOR = { id: 'u1', email: 'operator@bonuri.test', fullName: 'Cont test operator', role: 'OPERATOR' } as const;
+export const ADMIN = { id: 'u3', email: 'admin@bonuri.test', fullName: 'Cont test admin', role: 'ADMIN' } as const;
 export const CLIENT = { id: 'u4', email: 'client@bonuri.test', fullName: 'Cont test client', role: 'CLIENT' } as const;
 export const NO_SESSION: FakeResponse = { status: 401, body: { statusCode: 401, message: 'Autentifică-te.' } };
 /** fetch itself fails: the server cannot be reached. */
@@ -68,3 +69,10 @@ export function consoleTicket(status: 'CALLED' | 'SERVING', callCount = 1) {
 export function overview(current: ReturnType<typeof consoleTicket> | null, waiting: number): FakeResponse {
   return { status: 200, body: { counter: { id: 'c1', name: 'Ghișeul 1' }, current, waiting } };
 }
+
+// The admin screen (DS-004, docs/API.md): every service, active or not.
+export const ADMIN_SERVICES = [
+  { id: 's1', letter: 'A', name: 'Recoltare analize', initialDurationSec: 300, active: true },
+  { id: 's2', letter: 'B', name: 'Consultație', initialDurationSec: 900, active: true },
+  { id: 's3', letter: 'C', name: 'Eliberare documente', initialDurationSec: 180, active: false },
+];

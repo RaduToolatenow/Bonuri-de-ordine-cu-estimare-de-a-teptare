@@ -54,5 +54,8 @@ _Avoid_: ETA
 **Ticket status names** (interface labels, DS-003): CALLED → Chemat, SERVING → În servire.
 The number of calls reads "chemat o dată", "chemat de 2 ori".
 
+**Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
+(its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis.
+
 **Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
 SUPERVISOR → Supervizor, ADMIN → Administrator.

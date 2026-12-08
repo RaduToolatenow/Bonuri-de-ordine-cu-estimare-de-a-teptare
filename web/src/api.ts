@@ -93,3 +93,26 @@ export const services = () => request<Service[]>('GET', '/api/services');
 export const pickCounter = (counterId: string) => request<void>('PUT', '/api/console/counter', { counterId });
 export const consoleAction = (action: ConsoleAction, serviceId?: string) =>
   request<void>('POST', `/api/console/${action}`, action === 'transfer' ? { serviceId } : undefined);
+
+// The admin screen (DS-004, R-01). Only an ADMIN may call these; the server checks.
+
+export interface AdminService extends Service {
+  initialDurationSec: number;
+  active: boolean;
+}
+
+export interface NewService {
+  letter: string;
+  name: string;
+  initialDurationSec: number;
+}
+
+export const adminServices = () => request<AdminService[]>('GET', '/api/admin/services');
+export const createService = (service: NewService) => request<AdminService>('POST', '/api/admin/services', service);
+export const updateService = (id: string, change: Partial<Pick<AdminService, 'name' | 'initialDurationSec' | 'active'>>) =>
+  request<AdminService>('PATCH', `/api/admin/services/${id}`, change);
+export const createCounter = (name: string) => request<Counter>('POST', '/api/admin/counters', { name });
+export const updateCounter = (id: string, change: Partial<Pick<Counter, 'name' | 'active'>>) =>
+  request<Counter>('PATCH', `/api/admin/counters/${id}`, change);
+export const setCounterServices = (id: string, serviceIds: string[]) =>
+  request<void>('PUT', `/api/admin/counters/${id}/services`, { serviceIds });

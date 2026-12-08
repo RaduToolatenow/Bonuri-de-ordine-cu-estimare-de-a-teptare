@@ -1,23 +1,43 @@
 import { ReactNode } from 'react';
 import type { ConsoleOverview, User } from './api';
-import { BUSY_LABELS, waitingText } from './console-text';
+import { BUSY_LABELS, NO_OPEN_COUNTER, waitingText } from './console-text';
 import { CounterPicker } from './CounterPicker';
 import { ErrorMessage, Notice } from './Message';
 import { ROLE_LABELS } from './roles';
 import { TicketPanel } from './TicketPanel';
 import { ConsoleMessage, useConsole } from './useConsole';
 
+interface ConsolePageProps {
+  user: User;
+  onLoggedOut: () => void;
+  /** Given only to an admin: back to the admin screen (DS-004). */
+  onAdmin?: () => void;
+}
+
 /** DS-003: the counter console. Staff pick a counter, then call and serve tickets (R-05). */
-export function ConsolePage({ user, onLoggedOut }: { user: User; onLoggedOut: () => void }) {
+export function ConsolePage({ user, onLoggedOut, onAdmin }: ConsolePageProps) {
   const { view, busy, message, load, act, leave, retry, changeCounter } = useConsole(onLoggedOut);
   const disabled = busy !== null;
 
+  // An admin's Administrare takes the empty left slot, or a full row of its own under the others.
+  const adminButton = (wide: boolean) =>
+    onAdmin && (
+      <button
+        className={wide ? 'button button-secondary wide' : 'button button-secondary'}
+        type="button"
+        onClick={onAdmin}
+        disabled={disabled}
+      >
+        Administrare
+      </button>
+    );
   const footer = (left?: ReactNode) => (
     <div className="footer-actions">
-      {left ?? <span />}
+      {left ?? adminButton(false) ?? <span />}
       <button className="button button-secondary" type="button" onClick={leave} disabled={disabled}>
         {busy === 'logout' ? 'Se închide sesiunea…' : 'Ieși din cont'}
       </button>
+      {left && adminButton(true)}
     </div>
   );
 
@@ -39,7 +59,7 @@ export function ConsolePage({ user, onLoggedOut }: { user: User; onLoggedOut: ()
     body = (
       <>
         {message && <MessageBox message={message} />}
-        <CounterPicker onPicked={load} footer={footer} />
+        <CounterPicker onPicked={load} footer={footer} emptyText={onAdmin ? NO_OPEN_COUNTER.admin : NO_OPEN_COUNTER.staff} />
       </>
     );
   } else {

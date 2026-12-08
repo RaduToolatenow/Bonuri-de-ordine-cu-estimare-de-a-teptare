@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/App';
-import { CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR } from './fake-server';
+import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR } from './fake-server';
 
 describe('App: login form, console or signed-in card, from the session', () => {
   it('shows the login form when there is no session', async () => {
@@ -31,6 +31,25 @@ describe('App: login form, console or signed-in card, from the session', () => {
 
     expect(await screen.findByRole('heading', { name: 'Alege ghișeul' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Ești autentificat' })).not.toBeInTheDocument();
+  });
+
+  it('lands an admin on the admin screen, and switches to the console and back (DS-004)', async () => {
+    fakeServer({
+      'GET /api/auth/me': [{ status: 200, body: ADMIN }],
+      'GET /api/admin/services': [{ status: 200, body: ADMIN_SERVICES }],
+      'GET /api/console': [NO_COUNTER],
+      'GET /api/counters': [{ status: 200, body: [] }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Administrare' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Consola ghișeului' }));
+    expect(await screen.findByRole('heading', { name: 'Alege ghișeul' })).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('Niciun ghișeu nu este deschis. Deschide unul din Administrare.');
+
+    await user.click(screen.getByRole('button', { name: 'Administrare' }));
+    expect(await screen.findByRole('heading', { name: 'Administrare' })).toBeInTheDocument();
   });
 
   it('logs in to the card, then logs out back to the form', async () => {

@@ -20,6 +20,7 @@
 - **Rejected:** A fixed counter per account.
 - **Evidence:** api/src/queue/console.controller.ts:21 pickCounter, api/src/queue/counter-session.ts sessionCounter (read on every request, so a closed counter stops at once), web/src/CounterPicker.tsx; tests console-api.spec.ts › answers 401 without a session, 403 to a CLIENT, and 409 before a counter is picked; › refuses an inactive counter with 400 and an unknown one with 404; ConsolePage.test.tsx › picks a counter, then shows its name and the waiting count.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-08
 
 ## D-014 · Calling order is arrival order until the priority rule is known
 - **Status:** approved

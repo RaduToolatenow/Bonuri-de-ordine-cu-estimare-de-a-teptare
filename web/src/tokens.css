@@ -47,6 +47,7 @@
   --shadow-card: 0 1px 2px rgb(17 32 30 / 0.06), 0 4px 16px rgb(17 32 30 / 0.06);
   --duration: 150ms;
   --content-width: 26rem;
+  --content-width-wide: 48rem;
 }
 
 @media (prefers-color-scheme: dark) {
