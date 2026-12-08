@@ -25,3 +25,11 @@ designs:
     design_ref: mocks/DS-002-signed-in.html
     states: [signed in, logging out, logout failed, long text and client role]
     status: implemented  # confirmed by the user and built, 2026-12-05
+  - id: DS-003
+    kind: screen
+    name: Consola ghișeului (counter console)
+    source: web/src/ConsolePage.tsx
+    mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
+    design_ref: mocks/DS-003-console.html
+    states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
+    status: draft  # drawn 2026-12-08, waiting for the user's confirmation
