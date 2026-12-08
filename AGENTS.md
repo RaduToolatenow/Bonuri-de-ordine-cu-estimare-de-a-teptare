@@ -93,8 +93,9 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
 - **Built so far:** health check, login with an attempt limit (D-006), four roles checked on
   the server (D-005), security headers (D-007), the full queue schema with its database rules
   (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-010),
-  the login screen with the signed-in card (DS-001, DS-002), the admin configuration API and
-  taking a ticket with daily numbers and an IP limit (D-012). No console, streams or queue screens yet.
+  the login screen with the signed-in card (DS-001, DS-002), the admin configuration API,
+  taking a ticket with daily numbers and an IP limit (D-012), and the counter console API: call,
+  recall, start, finish, absent, transfer (D-013 to D-016). No streams or queue screens yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -107,7 +108,7 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 41 API + 10 web tests; needs PostgreSQL running
+npm test                      # 64 API + 10 web tests; needs PostgreSQL running
 npm run e2e                   # 2 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000

@@ -12,7 +12,8 @@ erDiagram
   services ||--o{ counter_services : ""
   counters ||--o{ counter_services : ""
   counters ||--o{ counter_breaks : ""
-  services ||--o{ tickets : ""
+  services ||--o{ tickets : "queue now"
+  services ||--o{ tickets : "issued the number (D-016)"
   services ||--o{ appointments : ""
   appointments |o--o| tickets : ""
   priority_categories |o--o{ tickets : ""
@@ -31,13 +32,13 @@ erDiagram
 | `counter_breaks` | scheduled breaks per counter (used by the estimate, W-03) |
 | `priority_categories` | configurable priority groups (R-06) |
 | `appointments` | a service and a time window; linked to the ticket when the client arrives |
-| `tickets` | number per service and day, public token for the phone page, status, priority, urgency, counter, times |
+| `tickets` | number per issuing service and day (a transfer changes `service_id`, never `issuing_service_id`, D-016), public token for the phone page, status, priority, urgency, counter, times |
 | `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03) |
-| `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
+| `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012), `absentAfterCalls` (D-015); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
 | `ticket_requests` | tickets taken per IP, for the limit of D-012; rows older than the window are pruned |
 
 ## Rules held by the database
-- `tickets (service_id, service_day, number)` unique: no two tickets share a number on a day.
+- `tickets (issuing_service_id, service_day, number)` unique: no two tickets share a number on a day.
 - `tickets_one_active_per_counter`: at most one CALLED or SERVING ticket per counter (T-02).
 - `ticket_events` rejects UPDATE and DELETE (trigger `ticket_events_no_update_or_delete`); its
   foreign keys restrict deletes, so history is never rewritten.
