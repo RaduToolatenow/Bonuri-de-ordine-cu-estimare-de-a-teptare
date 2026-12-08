@@ -1,0 +1,96 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { position } from './domain/position';
+import { serviceDay } from './domain/service-day';
+import { TicketLimitService } from './ticket-limit';
+
+// Three digits per service and day: A001 … A999.
+const MAX_NUMBER = 999;
+
+export interface TakenTicket {
+  code: string;
+  publicToken: string;
+}
+
+/** What the phone page shows; nothing that identifies a person. */
+export interface PublicTicket {
+  code: string;
+  serviceName: string;
+  status: string;
+  ahead: number | null;
+  counterName: string | null;
+}
+
+export function ticketCode(letter: string, number: number): string {
+  return `${letter}${String(number).padStart(3, '0')}`;
+}
+
+/** The day column holds a date; the service day is taken in Europe/Bucharest. */
+function dayColumn(instant: Date): Date {
+  return new Date(`${serviceDay(instant)}T00:00:00Z`);
+}
+
+@Injectable()
+export class TicketsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly limit: TicketLimitService,
+  ) {}
+
+  activeServices() {
+    return this.prisma.service.findMany({
+      where: { active: true },
+      select: { id: true, letter: true, name: true },
+      orderBy: { letter: 'asc' },
+    });
+  }
+
+  async take(serviceId: string, ip: string): Promise<TakenTicket> {
+    const service = await this.prisma.service.findUnique({ where: { id: serviceId } });
+    if (!service?.active) {
+      throw new BadRequestException('Serviciul ales nu este disponibil.');
+    }
+    await this.limit.take(ip);
+
+    const day = dayColumn(new Date());
+    const ticket = await this.prisma.$transaction(async (tx) => {
+      // The service row lock makes simultaneous tickets wait in turn for the next number.
+      await tx.$queryRaw`SELECT id FROM services WHERE id = ${serviceId}::uuid FOR UPDATE`;
+      const last = await tx.ticket.aggregate({ where: { serviceId, serviceDay: day }, _max: { number: true } });
+      const number = (last._max.number ?? 0) + 1;
+      if (number > MAX_NUMBER) {
+        throw new ConflictException('S-au terminat numerele de azi pentru acest serviciu.');
+      }
+      const created = await tx.ticket.create({ data: { serviceId, serviceDay: day, number } });
+      await tx.ticketEvent.create({ data: { ticketId: created.id, kind: 'CREATED', serviceId } });
+      return created;
+    });
+    return { code: ticketCode(service.letter, ticket.number), publicToken: ticket.publicToken };
+  }
+
+  async byToken(publicToken: string): Promise<PublicTicket> {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { publicToken },
+      include: { service: true, counter: true },
+    });
+    if (!ticket) {
+      throw new NotFoundException('Bonul nu există.');
+    }
+    let ahead: number | null = null;
+    if (ticket.status === 'WAITING') {
+      const queue = await this.prisma.ticket.findMany({
+        where: { serviceId: ticket.serviceId, serviceDay: ticket.serviceDay, status: 'WAITING' },
+        select: { id: true, serviceId: true, number: true, createdAt: true, status: true },
+      });
+      ahead = position(ticket, queue);
+    }
+    const atCounter = ticket.status === 'CALLED' || ticket.status === 'SERVING';
+    return {
+      code: ticketCode(ticket.service.letter, ticket.number),
+      serviceName: ticket.service.name,
+      status: ticket.status,
+      ahead,
+      counterName: atCounter ? (ticket.counter?.name ?? null) : null,
+    };
+  }
+}

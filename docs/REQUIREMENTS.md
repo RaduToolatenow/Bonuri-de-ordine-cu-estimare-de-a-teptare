@@ -7,8 +7,8 @@ GitHub issue once the repo exists; put its number in the Issue column.
 
 | ID | Requirement | Status | Code (file:line) | Test (name) | Live proof | Issue |
 |---|---|---|---|---|---|---|
-| R-01 | Services with an initial estimated duration; counters with the services they serve; working hours and breaks | TODO |  |  |  | #6 |
-| R-02 | Ticket from the kiosk (tablet, optional print) or the phone (QR / link), with the chosen service and a public code | TODO |  |  |  | #7 |
+| R-01 | Services with an initial estimated duration; counters with the services they serve; working hours and breaks | PARTIAL: the admin API for services, counters, their services and breaks exists; no admin screen yet; working hours not modelled yet | api/src/admin/admin.controller.ts:48, api/src/admin/admin.controller.ts:96 | admin-api.spec.ts › creates and edits a service; the public list shows only active ones; › sets the services a counter serves | `GET https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com/api/services` | #6 |
+| R-02 | Ticket from the kiosk (tablet, optional print) or the phone (QR / link), with the chosen service and a public code | PARTIAL: the API takes a ticket and shows it by token; no kiosk or phone screen yet | api/src/queue/tickets.service.ts:48, api/src/queue/tickets.service.ts:71 | tickets-api.spec.ts › gives 10 tickets taken at the same moment 10 different numbers; › numbers tickets per service | `POST https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com/api/tickets` | #7 |
 | R-03 | Live display: called tickets per counter, the next ones, sound / announcement | TODO |  |  |  | #8 |
 | R-04 | Phone page per ticket with position and estimated wait | TODO |  |  |  | #9 |
 | R-05 | Counter console: call next, recall, mark absent, transfer to another service / counter, record real duration | TODO |  |  |  | #10 |
@@ -33,5 +33,5 @@ GitHub issue once the repo exists; put its number in the Issue column.
 | DoD-05 | The counter person used the console; feedback in INTERVIEW.md | TODO |  |  |  | #29 |
 | G-01 | Live on a hosting service with HTTPS, `/api/health`, test accounts per role (gate) | OK | api/src/health/health.controller.ts:10, scripts/smoke.sh | health.spec.ts › answers 200 and says the database is reachable | https://bonuri-de-ordine-cu-estimare-de-a-teptare.onrender.com/api/health returns ok; `scripts/smoke.sh` on the live URL, all PASS (run by the user, 2026-12-05) | #30 |
 | G-02 | Real human input: INTERVIEW.md and FIELD.md with person, role, date, consent (gate) | TODO |  |  |  | #31 |
-| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | OK | .github/workflows/ci.yml | api/test/*.spec.ts (17), web/test/*.test.tsx (10), e2e/login.spec.ts (2) | CI green on PR #1 and on main: https://github.com/RaduToolatenow/Bonuri-de-ordine-cu-estimare-de-a-teptare/actions/runs/47375479399 | #32 |
+| G-03 | At least 10 tests pass in CI on GitHub Actions, with ledger-lint (gate) | OK | .github/workflows/ci.yml | api/test/*.spec.ts (41), web/test/*.test.tsx (10), e2e/login.spec.ts (2) | CI green on PR #1 and on main: https://github.com/RaduToolatenow/Bonuri-de-ordine-cu-estimare-de-a-teptare/actions/runs/47375479399 | #32 |
 | R-11 | A client with an optional account leaves a review (D-005; not in the sheet, asked by the user) | TODO |  |  |  | #33 |

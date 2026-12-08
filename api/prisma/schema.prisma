@@ -218,3 +218,13 @@ model Setting {
 
   @@map("settings")
 }
+
+// D-012: tickets taken per IP, for the limit; rows older than the window are pruned.
+model TicketRequest {
+  id        BigInt   @id @default(autoincrement())
+  ip        String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ip, createdAt])
+  @@map("ticket_requests")
+}
