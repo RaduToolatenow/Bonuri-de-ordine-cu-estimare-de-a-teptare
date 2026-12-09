@@ -5,11 +5,14 @@ import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
 import { LoginPage } from './LoginPage';
 import { SignedInCard } from './SignedInCard';
+import { TakeTicketPage } from './TakeTicketPage';
 import { TicketPage } from './TicketPage';
 
 /** The public pages answer by address and need no session; every other address is the staff and client app. */
 export function App() {
   if (window.location.pathname === '/afisaj') return <DisplayPage />;
+  if (window.location.pathname === '/chiosc') return <TakeTicketPage mode="kiosk" />;
+  if (window.location.pathname === '/bon') return <TakeTicketPage mode="phone" />;
   const ticketToken = /^\/bon\/([^/]+)$/.exec(window.location.pathname)?.[1];
   // The token goes to the server as written; a malformed one answers 400 "Linkul bonului nu este valid."
   if (ticketToken) return <TicketPage token={ticketToken} />;
