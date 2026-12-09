@@ -87,3 +87,10 @@ export class AbsentAfterCallsDto {
   @Max(10, { message: 'Cel mult 10 chemări.' })
   calls!: number;
 }
+
+export class KioskResetDto {
+  @IsInt({ message: 'Numărul de secunde trebuie să fie întreg.' })
+  @Min(10, { message: 'Cel puțin 10 secunde.' })
+  @Max(300, { message: 'Cel mult 300 de secunde.' })
+  seconds!: number;
+}
