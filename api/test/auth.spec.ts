@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { CLIENT_IP_FROM_CLOUDFLARE } from '../src/client-ip';
 import { Role } from '../src/generated/prisma/enums';
 import { clearDatabase, createTestApp, createUser, TEST_PASSWORD, TestApp } from './helpers';
 
@@ -56,6 +57,26 @@ describe('authentication', () => {
     const blocked = await request(http()).post('/api/auth/login').send({ email: OPERATOR, password: TEST_PASSWORD });
 
     expect(blocked.status).toBe(429);
+  });
+
+  it('counts failures by the address Cloudflare names, so a forged X-Forwarded-For does not escape the limit (D-019)', async () => {
+    ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, true);
+    try {
+      const login = (forwardedFor: string, client = '203.0.113.9') =>
+        request(http())
+          .post('/api/auth/login')
+          .set('CF-Connecting-IP', client)
+          .set('X-Forwarded-For', forwardedFor)
+          .send({ email: OPERATOR, password: 'gresita-dar-lunga' });
+      for (let attempt = 1; attempt <= 5; attempt += 1) {
+        await login(`198.51.100.${attempt}`).expect(401);
+      }
+
+      await login('198.51.100.6').expect(429);
+      await login('198.51.100.7', '203.0.113.10').expect(401);
+    } finally {
+      ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, false);
+    }
   });
 
   it('answers a malformed login body with 400, not 500', async () => {
