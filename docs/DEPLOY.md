@@ -27,6 +27,9 @@ the accounts; no secret is ever written in the repo.
 
    The app refuses to start if `DATABASE_URL` or `SESSION_SECRET` is missing.
 4. Deploy. Open `https://<service>.onrender.com/api/health`: `{"status":"ok","database":"ok"}`.
+5. Client address (D-019): Render sits behind Cloudflare, so in production the per-IP limits
+   (login D-006, tickets D-012) count Cloudflare's `CF-Connecting-IP`, not `X-Forwarded-For`.
+   Nothing to set; if the app ever moves off Render, check this rule first.
 
 ## 3. Test accounts (from your PC, never from the build)
 ```bash
@@ -48,3 +51,6 @@ SEED_ADMIN_PASSWORD='…' SEED_SUPERVISOR_PASSWORD='…' SEED_OPERATOR_PASSWORD=
 bash scripts/smoke.sh https://<service>.onrender.com
 ```
 Every line must print PASS. Run it again the morning of the defense.
+
+After a change to proxies or limits, also check the login limit (made-up email, any password):
+the 6th wrong login within 15 minutes answers 429, also with a forged `X-Forwarded-For` header.

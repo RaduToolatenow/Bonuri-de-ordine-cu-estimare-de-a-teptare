@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { serviceDay } from '../src/queue/domain/service-day';
+import { CLIENT_IP_FROM_CLOUDFLARE } from '../src/client-ip';
 import { clearDatabase, createTestApp, TestApp } from './helpers';
 
 describe('taking a ticket (R-02, D-012)', () => {
@@ -102,6 +103,29 @@ describe('taking a ticket (R-02, D-012)', () => {
     expect(blocked.status).toBe(429);
     expect(blocked.body.message).toMatch(/Prea multe bonuri/);
   });
+
+  it('counts tickets by the address Cloudflare names, whatever X-Forwarded-For says (D-019)', async () => {
+    const a = await service('A');
+    await ctx.prisma.setting.create({ data: { key: 'ticketRateLimit', value: { max: 2, windowMinutes: 10 } } });
+    ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, true);
+    try {
+      const take = (forwardedFor: string, client = '203.0.113.9') =>
+        request(http()).post('/api/tickets').set('CF-Connecting-IP', client).set('X-Forwarded-For', forwardedFor).send({ serviceId: a.id });
+      await take('198.51.100.1').expect(201);
+      await take('198.51.100.2').expect(201);
+
+      await take('198.51.100.3').expect(429);
+      await take('198.51.100.4', '203.0.113.10').expect(201);
+      expect(await ctx.prisma.ticketRequest.findMany({ select: { ip: true }, orderBy: { createdAt: 'asc' } })).toEqual([
+        { ip: '203.0.113.9' },
+        { ip: '203.0.113.9' },
+        { ip: '203.0.113.10' },
+      ]);
+    } finally {
+      ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, false);
+    }
+  });
+
   it('tells the kiosk, without an account, after how many seconds to go back to the services (D-018)', async () => {
     const shownDefault = await request(http()).get('/api/kiosk').expect(200);
     expect(shownDefault.body).toEqual({ resetAfterSec: 20 });
