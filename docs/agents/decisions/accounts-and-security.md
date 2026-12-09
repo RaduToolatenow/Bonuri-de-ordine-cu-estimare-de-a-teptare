@@ -18,7 +18,7 @@
 - **Rule:** 5 failed logins per email and IP, or 50 per IP, within 15 minutes block login with 429 until the window has passed since the latest failure. An unknown email gets the same 401 message and takes as long as a wrong password. Failures are stored in the database.
 - **Why:** Lab 2's security checklist asks for a rate limit on login; it was the most common gap in the first projects.
 - **Rejected:** An in-memory limit (lost on restart); no limit.
-- **Evidence:** api/src/auth/auth.service.ts:33 refuseIfBlocked; tests api/test/auth.spec.ts › blocks the sixth attempt after 5 failures with 429, and › answers a wrong password and an unknown email with the same 401 message.
+- **Evidence:** api/src/auth/auth.service.ts:33 refuseIfBlocked; tests api/test/auth.spec.ts › blocks the sixth attempt after 5 failures with 429, and › answers a wrong password and an unknown email with the same 401 message. Live (2026-12-09 15:52 UTC, after #48): with made-up emails, the 6th wrong login answered 429, both without and with a different forged X-Forwarded-For on each attempt. Before #48 it never blocked on live (D-019).
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-05
 
@@ -38,7 +38,7 @@
 - **Rule:** `POST /api/tickets` needs no login. At most 30 tickets per IP in 10 minutes, then 429 with a message. Requests are counted in `ticket_requests`, pruned after the window. Both numbers are settings the admin can change.
 - **Why:** The kiosk and the phone page create tickets without accounts (Q-007); a public endpoint without a limit could flood the queue. The kiosk and phones on the clinic's Wi-Fi share one IP, so the limit is set for a whole room.
 - **Rejected:** A staff login on the kiosk; no limit.
-- **Evidence:** api/src/queue/ticket-limit.ts:33, api/prisma/migrations/20261207194127_ticket_requests/migration.sql; tests tickets-api.spec.ts › limits tickets per IP with 429 after the limit the admin set (D-012), admin-api.spec.ts › lets an ADMIN change the ticket limit per IP, within sane bounds (D-012).
+- **Evidence:** api/src/queue/ticket-limit.ts:33, api/prisma/migrations/20261207194127_ticket_requests/migration.sql; tests tickets-api.spec.ts › limits tickets per IP with 429 after the limit the admin set (D-012), admin-api.spec.ts › lets an ADMIN change the ticket limit per IP, within sane bounds (D-012). The address counted is the client's from D-019 (tickets-api.spec.ts › counts tickets by the address Cloudflare names, whatever X-Forwarded-For says); not probed on live, to keep test tickets out of the real queue.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-08
 
@@ -48,6 +48,6 @@
 - **Rule:** In production, `clientIp(request)` returns the `CF-Connecting-IP` header when it holds one valid IP address, otherwise `request.ip`. Outside production (local runs and tests) it returns `request.ip`, unless a test turns the production rule on. The login limit (D-006) and the ticket limit (D-012) count this address. `trust proxy 1` stays, for secure cookies.
 - **Why:** On live the per-IP limits never blocked: with one trusted hop, `request.ip` was a proxy's address, different from request to request. The diagnosis of 2026-12-09 (PR #47) showed that X-Forwarded-For has 3 entries (the client, then 2 proxies) and forged entries go in front of them; CF-Connecting-IP always equals the real client; Cloudflare overwrites a forged True-Client-IP and refuses a forged CF-Connecting-IP with 403; the app's direct peer is always private, so it is reachable only through Render's edge.
 - **Rejected:** `trust proxy true` (anyone can forge their address); `trust proxy 3` (correct today, silently wrong if Render changes its proxy count); True-Client-IP (on some Cloudflare plans only an alias).
-- **Evidence:** api/src/client-ip.ts, api/src/configure-app.ts (sets the rule in production), api/src/auth/auth.controller.ts:16, api/src/queue/tickets.controller.ts:31; tests client-ip.spec.ts › answers Cloudflare's CF-Connecting-IP in production; › ignores a forged X-Forwarded-For and True-Client-IP; auth.spec.ts › counts failures by the address Cloudflare names, so a forged X-Forwarded-For does not escape the limit (D-019); tickets-api.spec.ts › counts tickets by the address Cloudflare names, whatever X-Forwarded-For says (D-019).
+- **Evidence:** api/src/client-ip.ts, api/src/configure-app.ts (sets the rule in production), api/src/auth/auth.controller.ts:16, api/src/queue/tickets.controller.ts:31; tests client-ip.spec.ts › answers Cloudflare's CF-Connecting-IP in production; › ignores a forged X-Forwarded-For and True-Client-IP; auth.spec.ts › counts failures by the address Cloudflare names, so a forged X-Forwarded-For does not escape the limit (D-019); tickets-api.spec.ts › counts tickets by the address Cloudflare names, whatever X-Forwarded-For says (D-019). Live (2026-12-09 15:52 UTC, after #48): with made-up emails, the 6th wrong login answered 429, both without and with a different forged X-Forwarded-For on each attempt.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-09
