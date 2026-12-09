@@ -75,4 +75,16 @@ describe('rules held by the database', () => {
       ctx.prisma.service.create({ data: { letter: 'B', name: 'Burse', initialDurationSec: 0 } }),
     ).rejects.toThrow();
   });
+
+  it('pins the search_path of every function it defines, so no caller can redirect its lookups', async () => {
+    const functions = await ctx.prisma.$queryRaw<{ name: string; config: string[] | null }[]>`
+      SELECT p.proname AS name, p.proconfig AS config
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public'`;
+
+    expect(functions.map(({ name }) => name)).toContain('ticket_events_append_only');
+    for (const { name, config } of functions) {
+      expect({ name, pinned: (config ?? []).some((setting) => setting.startsWith('search_path=')) }).toEqual({ name, pinned: true });
+    }
+  });
 });

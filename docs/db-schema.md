@@ -42,5 +42,7 @@ erDiagram
 - `tickets_one_active_per_counter`: at most one CALLED or SERVING ticket per counter (T-02).
 - `ticket_events` rejects UPDATE and DELETE (trigger `ticket_events_no_update_or_delete`); its
   foreign keys restrict deletes, so history is never rewritten.
+- Every function the migrations define pins its `search_path` (the trigger function's is empty),
+  so a caller cannot redirect its lookups (Supabase linter 0011).
 - CHECKs: positive service duration, one uppercase service letter, breaks and appointment
   windows end after they start, positive ticket numbers, non-negative call count.
