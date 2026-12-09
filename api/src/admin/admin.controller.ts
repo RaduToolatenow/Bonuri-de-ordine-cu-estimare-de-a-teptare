@@ -19,6 +19,7 @@ import { Role } from '../generated/prisma/enums';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
+import { KioskReset, KioskSettingService } from '../queue/kiosk-setting';
 import { QueueEvents } from '../queue/queue-events';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
@@ -27,6 +28,7 @@ import {
   CounterDto,
   CounterServicesDto,
   CreateServiceDto,
+  KioskResetDto,
   TicketRateLimitDto,
   UpdateCounterDto,
   UpdateServiceDto,
@@ -41,6 +43,7 @@ export class AdminController {
     private readonly prisma: PrismaService,
     private readonly ticketLimit: TicketLimitService,
     private readonly absentSetting: AbsentSettingService,
+    private readonly kioskSetting: KioskSettingService,
     private readonly events: QueueEvents,
   ) {}
 
@@ -137,6 +140,16 @@ export class AdminController {
   @Put('settings/absent-after-calls')
   setAbsentAfterCalls(@Body() body: AbsentAfterCallsDto): Promise<AbsentAfterCalls> {
     return this.absentSetting.set(body);
+  }
+
+  @Get('settings/kiosk-reset')
+  getKioskReset(): Promise<KioskReset> {
+    return this.kioskSetting.get();
+  }
+
+  @Put('settings/kiosk-reset')
+  setKioskReset(@Body() body: KioskResetDto): Promise<KioskReset> {
+    return this.kioskSetting.set(body);
   }
 
   /** D-017: open screens reload after a change to services or counters. */

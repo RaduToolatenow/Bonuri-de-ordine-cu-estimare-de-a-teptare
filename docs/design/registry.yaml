@@ -62,3 +62,12 @@ designs:
     states: [counters and next per service, more than 4 counters (compact) and long names, reconnecting, no open counter, loading and failed load]
     # Fits 6 counters on 1280x720 and 8 on 1920x1080 (compact); the display is a desktop or TV page only.
     status: implemented  # confirmed by the user, with the token --font-size-ticket-compact, and built, 2026-12-08
+  - id: DS-007
+    kind: screen
+    name: Ia un bon (kiosk /chiosc and phone /bon)
+    source: web/src/TakeTicketPage.tsx
+    screenshots: [screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.light.360.png, screens/DS-007.dark.360.png, screens/DS-007-taken.light.png, screens/DS-007-taken.dark.png, screens/DS-007-taken.light.360.png, screens/DS-007-taken.dark.360.png]
+    mock_screenshots: [screens/DS-007-mock.light.png, screens/DS-007-mock.dark.png, screens/DS-007-mock.light.360.png, screens/DS-007-mock.dark.360.png]
+    design_ref: mocks/DS-007-take-ticket.html
+    states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load]
+    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09

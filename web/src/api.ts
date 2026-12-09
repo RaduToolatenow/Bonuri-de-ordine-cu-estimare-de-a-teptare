@@ -70,6 +70,16 @@ export interface PublicTicket {
 
 export const ticket = (token: string) => request<PublicTicket>('GET', `/api/tickets/${encodeURIComponent(token)}`);
 
+// Taking a ticket at the kiosk or on the phone (DS-007, R-02, D-018): public.
+
+export interface TakenTicket {
+  code: string;
+  publicToken: string;
+}
+
+export const takeTicket = (serviceId: string) => request<TakenTicket>('POST', '/api/tickets', { serviceId });
+export const kioskSettings = () => request<{ resetAfterSec: number }>('GET', '/api/kiosk');
+
 // The room display (DS-006, R-03): public, codes only.
 
 export interface DisplayState {

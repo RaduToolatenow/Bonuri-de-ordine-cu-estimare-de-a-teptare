@@ -102,4 +102,13 @@ describe('taking a ticket (R-02, D-012)', () => {
     expect(blocked.status).toBe(429);
     expect(blocked.body.message).toMatch(/Prea multe bonuri/);
   });
+  it('tells the kiosk, without an account, after how many seconds to go back to the services (D-018)', async () => {
+    const shownDefault = await request(http()).get('/api/kiosk').expect(200);
+    expect(shownDefault.body).toEqual({ resetAfterSec: 20 });
+
+    await ctx.prisma.setting.create({ data: { key: 'kioskResetSec', value: { seconds: 45 } } });
+
+    const shown = await request(http()).get('/api/kiosk').expect(200);
+    expect(shown.body).toEqual({ resetAfterSec: 45 });
+  });
 });

@@ -40,7 +40,7 @@
 - **Rejected:** Call → Finish without a start step (the walk to the counter and absent clients would count as service time).
 - **Evidence:** api/src/queue/domain/console-actions.ts applyAction, api/src/queue/absent-setting.ts; tests console-actions.spec.ts › allows each action only from its statuses, console-api.spec.ts › refuses absent after one call and allows it after a recall, then follows the admin setting.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-08
+- **Confirmed:** 2026-12-09
 
 ## D-016 · Transfer keeps the ticket's code and arrival time
 - **Status:** approved
@@ -61,3 +61,13 @@
 - **Evidence:** api/src/queue/queue-events.ts, api/src/queue/stream.controller.ts:10, the calls to `changed()` in api/src/queue/tickets.service.ts:71, api/src/queue/console.service.ts:109 and :153, api/src/admin/admin.controller.ts:144; web/src/useLiveRefresh.ts; tests stream.spec.ts › sends one signal for a call and for each console action; › sends nothing when the server refuses; › serves the signals as an event stream anyone can open, with no data in them; ConsolePage.test.tsx › reloads the console when the live stream says the queue changed, and when it reconnects (T-01).
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-08
+
+## D-018 · Taking a ticket at the kiosk and on the phone
+- **Status:** approved
+- **Date:** 2026-12-09
+- **Rule:** `/chiosc` (the tablet) and `/bon` (the phone) share one public screen that lists the active services. The kiosk shows the code and a QR to `/bon/<token>`, then returns to the list on Gata or after `kioskResetSec` seconds (an admin setting, default 20, allowed 10–300, read publicly at `GET /api/kiosk`). The phone goes straight to `/bon/<token>`. The QR is drawn with `qrcode-generator` (MIT, no dependencies). No printing.
+- **Why:** R-02 asks for a ticket from the kiosk or the phone, and T-05 for a kiosk page; one screen keeps the list and its errors in one place. The QR lets the client follow the ticket on the phone (R-04). A timeout clears the previous client's ticket for the next person; its value is a setting, not a constant.
+- **Rejected:** Two separate screens (duplicated list and errors); a button-only reset (the next person sees the previous ticket); the `qrcode` package (pulls `yargs` and `pngjs` for its CLI); printing (optional in the sheet, the institution is not known yet, Q-001).
+- **Evidence:** web/src/TakeTicketPage.tsx, web/src/QrCode.tsx, api/src/queue/kiosk-setting.ts, api/src/queue/tickets.controller.ts:19, api/src/admin/admin.controller.ts:145; tests TakeTicketPage.test.tsx › lists the active services and, on a tap, shows the code, the service and a QR to the ticket page; › goes back to the services on its own after the seconds the admin set; › opens the ticket page at /bon/<token> right after a tap; admin-api.spec.ts › lets only an ADMIN set after how many seconds the kiosk goes back to the services, default 20 (D-018); tickets-api.spec.ts › tells the kiosk, without an account, after how many seconds to go back to the services (D-018); e2e/kiosk.spec.ts.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-09

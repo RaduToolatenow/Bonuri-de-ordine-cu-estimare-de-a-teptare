@@ -36,6 +36,22 @@ describe('App: the room display at /afisaj needs no session', () => {
   });
 });
 
+describe('App: taking a ticket at /chiosc and /bon needs no session (DS-007)', () => {
+  afterEach(() => window.history.pushState({}, '', '/'));
+
+  it.each(['/chiosc', '/bon'])('opens the service list at %s without asking who is logged in', async (address) => {
+    window.history.pushState({}, '', address);
+    const fetchMock = fakeServer({
+      'GET /api/services': [{ status: 200, body: [{ id: 's1', letter: 'A', name: 'Recoltare analize' }] }],
+      'GET /api/kiosk': [{ status: 200, body: { resetAfterSec: 20 } }],
+    });
+    render(<App />);
+
+    expect(await screen.findByRole('button', { name: /Recoltare analize/ })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).not.toContain('/api/auth/me');
+  });
+});
+
 describe('App: login form, console or signed-in card, from the session', () => {
   it('shows the login form when there is no session', async () => {
     fakeServer({ 'GET /api/auth/me': [NO_SESSION] });

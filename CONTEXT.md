@@ -60,6 +60,9 @@ The number of calls reads "chemat o dată", "chemat de 2 ori".
 **Display labels** (interface, DS-006): Bonuri chemate (the heading), Urmează (the next codes per
 service), Acum (the newest call), Liber (a counter with no ticket).
 
+**Kiosk labels** (interface, DS-007): Alege serviciul (the heading), Bonul tău (the taken ticket),
+Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
+
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
 (its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis.
 

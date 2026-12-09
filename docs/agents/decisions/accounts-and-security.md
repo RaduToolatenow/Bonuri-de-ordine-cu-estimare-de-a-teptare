@@ -10,7 +10,7 @@
 - **Rejected:** Mandatory client accounts (a kiosk ticket must take seconds); no client accounts at all (no reviews).
 - **Evidence:** api/prisma/schema.prisma (enum Role, tickets.client_user_id optional), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-05
+- **Confirmed:** 2026-12-09
 
 ## D-006 · Login attempt limit
 - **Status:** approved
