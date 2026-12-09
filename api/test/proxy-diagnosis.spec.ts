@@ -5,8 +5,8 @@ const CLIENT = '203.0.113.9';
 const CLOUDFLARE = '198.51.100.20';
 const PEER = '10.1.2.3';
 
-function fakeRequest(headers: Record<string, string>, remoteAddress = PEER): Request {
-  return { headers, socket: { remoteAddress } } as unknown as Request;
+function fakeRequest(headers: Record<string, string>, remoteAddress = PEER, path = '/api/services'): Request {
+  return { headers, socket: { remoteAddress }, path } as unknown as Request;
 }
 
 /** Runs the middleware on one request; answers whether it passed the request on. */
@@ -67,5 +67,16 @@ describe('proxy diagnosis (temporary, for the client IP fix)', () => {
 
     expect(passed).toEqual([true, true, true]);
     expect(lines.map((line) => JSON.parse(line).request)).toEqual([1, 2]);
+  });
+
+  it('skips the health checks, which Render sends often and would use up the limit', () => {
+    const lines: string[] = [];
+    const middleware = proxyDiagnosis((line) => lines.push(line), 1);
+
+    const passed = run(middleware, fakeRequest({}, PEER, '/api/health'));
+    run(middleware, fakeRequest({ 'x-forwarded-for': CLIENT }));
+
+    expect(passed).toBe(true);
+    expect(lines.map((line) => JSON.parse(line).xffEntries)).toEqual([1]);
   });
 });

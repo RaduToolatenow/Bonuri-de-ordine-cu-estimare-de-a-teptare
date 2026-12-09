@@ -24,11 +24,12 @@ function header(request: Request, name: string): string | undefined {
   return Array.isArray(value) ? value.join(',') : value;
 }
 
-/** Logs the first `limit` requests' header shape: counts, flags and positions only, never an address. */
+/** Logs the first `limit` requests' header shape (health checks skipped): counts, flags and positions only, never an address. */
 export function proxyDiagnosis(log: (line: string) => void, limit: number) {
   let seen = 0;
   return (request: Request, _response: Response, next: NextFunction) => {
-    if (seen < limit) {
+    // Render's health checks come often and would use up the limit before any client request.
+    if (seen < limit && request.path !== '/api/health') {
       seen += 1;
       const forwarded = (header(request, 'x-forwarded-for') ?? '')
         .split(',')
