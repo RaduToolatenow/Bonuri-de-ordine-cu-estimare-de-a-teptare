@@ -106,4 +106,18 @@ describe('admin configuration: services, counters, breaks (R-01)', () => {
     const shown = await agent.get('/api/admin/settings/absent-after-calls').expect(200);
     expect(shown.body).toEqual({ calls: 3 });
   });
+  it('lets only an ADMIN set after how many seconds the kiosk goes back to the services, default 20 (D-018)', async () => {
+    const { agent: operator } = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+    await operator.put('/api/admin/settings/kiosk-reset').send({ seconds: 30 }).expect(403);
+    const { agent } = await admin();
+
+    const shownDefault = await agent.get('/api/admin/settings/kiosk-reset').expect(200);
+    expect(shownDefault.body).toEqual({ seconds: 20 });
+    await agent.put('/api/admin/settings/kiosk-reset').send({ seconds: 9 }).expect(400);
+    await agent.put('/api/admin/settings/kiosk-reset').send({ seconds: 301 }).expect(400);
+    await agent.put('/api/admin/settings/kiosk-reset').send({ seconds: 30 }).expect(200);
+
+    const shown = await agent.get('/api/admin/settings/kiosk-reset').expect(200);
+    expect(shown.body).toEqual({ seconds: 30 });
+  });
 });
