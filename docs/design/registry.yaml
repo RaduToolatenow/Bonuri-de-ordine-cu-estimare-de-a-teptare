@@ -70,4 +70,4 @@ designs:
     mock_screenshots: [screens/DS-007-mock.light.png, screens/DS-007-mock.dark.png, screens/DS-007-mock.light.360.png, screens/DS-007-mock.dark.360.png]
     design_ref: mocks/DS-007-take-ticket.html
     states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load]
-    status: draft  # D-018; waiting for the user's confirmation
+    status: approved  # confirmed by the user, with the "tu" wording, 2026-12-09
