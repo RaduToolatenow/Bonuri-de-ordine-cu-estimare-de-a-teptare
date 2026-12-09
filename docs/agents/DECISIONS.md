@@ -23,6 +23,7 @@
 - D-015 · Console flow: call, start, finish
 - D-016 · Transfer keeps the ticket's code and arrival time
 - D-017 · Live events are bare signals
+- D-018 · Taking a ticket at the kiosk and on the phone
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite
