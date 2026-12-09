@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 import { Request } from 'express';
+import { clientIp } from '../client-ip';
 import { KioskSettingService } from './kiosk-setting';
 import { TakeTicketDto } from './tickets.dto';
 import { PublicTicket, TakenTicket, TicketsService } from './tickets.service';
@@ -27,7 +28,7 @@ export class TicketsController {
 
   @Post('tickets')
   take(@Body() body: TakeTicketDto, @Req() request: Request): Promise<TakenTicket> {
-    return this.tickets.take(body.serviceId, request.ip ?? '');
+    return this.tickets.take(body.serviceId, clientIp(request));
   }
 
   @Get('tickets/:token')
