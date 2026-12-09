@@ -41,3 +41,13 @@
 - **Evidence:** api/src/queue/ticket-limit.ts:33, api/prisma/migrations/20261207194127_ticket_requests/migration.sql; tests tickets-api.spec.ts › limits tickets per IP with 429 after the limit the admin set (D-012), admin-api.spec.ts › lets an ADMIN change the ticket limit per IP, within sane bounds (D-012).
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-08
+
+## D-019 · The client IP is Cloudflare's CF-Connecting-IP in production
+- **Status:** approved
+- **Date:** 2026-12-09
+- **Rule:** In production, `clientIp(request)` returns the `CF-Connecting-IP` header when it holds one valid IP address, otherwise `request.ip`. Outside production (local runs and tests) it returns `request.ip`, unless a test turns the production rule on. The login limit (D-006) and the ticket limit (D-012) count this address. `trust proxy 1` stays, for secure cookies.
+- **Why:** On live the per-IP limits never blocked: with one trusted hop, `request.ip` was a proxy's address, different from request to request. The diagnosis of 2026-12-09 (PR #47) showed that X-Forwarded-For has 3 entries (the client, then 2 proxies) and forged entries go in front of them; CF-Connecting-IP always equals the real client; Cloudflare overwrites a forged True-Client-IP and refuses a forged CF-Connecting-IP with 403; the app's direct peer is always private, so it is reachable only through Render's edge.
+- **Rejected:** `trust proxy true` (anyone can forge their address); `trust proxy 3` (correct today, silently wrong if Render changes its proxy count); True-Client-IP (on some Cloudflare plans only an alias).
+- **Evidence:** to be filled by the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-09

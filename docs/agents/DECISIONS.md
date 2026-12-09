@@ -12,6 +12,7 @@
 - D-006 · Login attempt limit
 - D-007 · Security headers on every response
 - D-012 · Taking a ticket is public, limited per IP
+- D-019 · The client IP is Cloudflare's CF-Connecting-IP in production
 
 ### [Design](decisions/design.md)
 - D-010 · Calm public-service visual style
