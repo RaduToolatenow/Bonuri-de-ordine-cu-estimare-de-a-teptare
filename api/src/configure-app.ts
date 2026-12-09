@@ -1,9 +1,10 @@
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import connectPgSimple from 'connect-pg-simple';
 import type { NextFunction, Request, Response } from 'express';
 import session from 'express-session';
 import { requireEnv } from './env';
+import { proxyDiagnosis } from './proxy-diagnosis';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
@@ -31,6 +32,9 @@ export function configureApp(app: NestExpressApplication) {
   if (isProduction) {
     // Render's proxy terminates HTTPS; trusting one hop lets secure cookies through.
     app.set('trust proxy', 1);
+    // TEMPORARY (plan of 2026-12-09, part A): the forwarding headers of the first 20 requests.
+    const logger = new Logger('ProxyDiagnosis');
+    app.use(proxyDiagnosis((line) => logger.log(line), 20));
   }
 
   // D-007: before the routes and the React build, so every response carries them.
