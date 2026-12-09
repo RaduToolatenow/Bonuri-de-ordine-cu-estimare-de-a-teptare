@@ -28,6 +28,8 @@
 - **Example:** web/src/ServicesTab.tsx, web/src/CountersTab.tsx
 - **Why:** One rule, one place (AGENTS.md → Clean code): the DTO messages in `api/src/admin/admin.dto.ts` stay the only source of the limits and their wording.
 - **Source:** code · confidence medium
+- **Confirmed:** 2026-12-09
+
 
 ## PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails
 - **Status:** candidate
