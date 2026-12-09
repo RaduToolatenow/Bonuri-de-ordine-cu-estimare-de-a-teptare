@@ -19,8 +19,9 @@ security headers, the full queue schema, the login screen and the signed-in card
 end-to-end tests, the admin configuration API and its screen for services and counters (an admin
 lands on it after login), taking a ticket, and the counter console (API and screen: other staff
 land on it after login), and live updates by SSE: the console, the phone page of a ticket
-(`/bon/<token>`) and the room display (`/afisaj`) follow the queue without a reload. The kiosk,
-the wait estimate and sound come next.
+(`/bon/<token>`) and the room display (`/afisaj`) follow the queue without a reload. A client
+takes a ticket at the kiosk (`/chiosc`, with a QR to the ticket page) or on the phone (`/bon`).
+The wait estimate and sound come next.
 
 ## Personal variables
 | Variable | Value |

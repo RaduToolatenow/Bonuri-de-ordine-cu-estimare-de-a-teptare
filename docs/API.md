@@ -48,6 +48,10 @@ Body `{ "serviceId": "uuid" }`.
   `ahead` is set only while WAITING; `counterName` only while CALLED or SERVING. No personal data.
 - 400 a token that is not a UUID. 404 unknown token.
 
+### GET /api/kiosk
+What the kiosk needs before anyone signs in (D-018).
+- 200 `{ "resetAfterSec": 20 }`: after how many seconds the kiosk goes back from a taken ticket to the services.
+
 ## Live updates and the display (public; T-01, D-017)
 
 ### GET /api/stream
@@ -107,3 +111,5 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `PUT /api/admin/settings/ticket-rate-limit` | `{ "max": 50, "windowMinutes": 15 }` | 200; 400 outside 1–1000 tickets or 1–1440 minutes |
 | `GET /api/admin/settings/absent-after-calls` | | 200 `{ "calls": 2 }` (D-015 default) |
 | `PUT /api/admin/settings/absent-after-calls` | `{ "calls": 3 }` | 200; 400 outside 1–10 |
+| `GET /api/admin/settings/kiosk-reset` | | 200 `{ "seconds": 20 }` (D-018 default) |
+| `PUT /api/admin/settings/kiosk-reset` | `{ "seconds": 30 }` | 200; 400 outside 10–300 |
