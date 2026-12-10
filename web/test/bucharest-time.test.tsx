@@ -37,8 +37,8 @@ describe('formatBreak: a break as the admin reads it, in Bucharest time', () => 
   const now = new Date('2026-12-10T08:00:00Z');
 
   it('says Azi for today and names the weekday and the date', () => {
-    expect(formatBreak('2026-12-10T10:00:00Z', '2026-12-10T10:30:00Z', now)).toBe('Azi, miercuri 10 decembrie · 12:00–12:30');
-    expect(formatBreak('2026-12-11T08:00:00Z', '2026-12-11T08:15:00Z', now)).toBe('Joi, 11 decembrie · 10:00–10:15');
+    expect(formatBreak('2026-12-10T10:00:00Z', '2026-12-10T10:30:00Z', now)).toBe('Azi, joi 10 decembrie · 12:00–12:30');
+    expect(formatBreak('2026-12-11T08:00:00Z', '2026-12-11T08:15:00Z', now)).toBe('Vineri, 11 decembrie · 10:00–10:15');
   });
 
   it('adds the year only when it is not this one', () => {
