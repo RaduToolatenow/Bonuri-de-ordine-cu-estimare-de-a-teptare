@@ -20,6 +20,7 @@ import { Role } from '../generated/prisma/enums';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
+import { EstimateRule, EstimateSettingService } from '../queue/estimate-setting';
 import { KioskReset, KioskSettingService } from '../queue/kiosk-setting';
 import { QueueEvents } from '../queue/queue-events';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
@@ -30,6 +31,7 @@ import {
   CounterDto,
   CounterServicesDto,
   CreateServiceDto,
+  EstimateRuleDto,
   KioskResetDto,
   TicketRateLimitDto,
   UpdateCounterDto,
@@ -46,6 +48,7 @@ export class AdminController {
     private readonly ticketLimit: TicketLimitService,
     private readonly absentSetting: AbsentSettingService,
     private readonly kioskSetting: KioskSettingService,
+    private readonly estimateSetting: EstimateSettingService,
     private readonly events: QueueEvents,
   ) {}
 
@@ -162,6 +165,19 @@ export class AdminController {
   @Put('settings/kiosk-reset')
   setKioskReset(@Body() body: KioskResetDto): Promise<KioskReset> {
     return this.kioskSetting.set(body);
+  }
+
+  @Get('settings/estimate')
+  getEstimateRule(): Promise<EstimateRule> {
+    return this.estimateSetting.get();
+  }
+
+  @Put('settings/estimate')
+  setEstimateRule(@Body() body: EstimateRuleDto): Promise<EstimateRule> {
+    if (body.lowPercentile >= body.highPercentile) {
+      throw new BadRequestException('Percentila de jos trebuie să fie mai mică decât cea de sus.');
+    }
+    return this.estimateSetting.set(body);
   }
 
   /** D-017: open screens reload after a change to services or counters. */
