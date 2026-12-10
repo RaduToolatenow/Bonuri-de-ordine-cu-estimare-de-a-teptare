@@ -18,7 +18,7 @@
 - Q-007 · Do clients need an account? · _answered_
 - Q-008 · What error does the wait estimate have against the field times?
 - Q-009 · How does a transfer to a specific counter work?
-- Q-010 · Does the public stream need a connection limit per IP?
+- Q-010 · Does the public stream need a connection limit per IP? · _answered_
 
 ---
 
@@ -74,6 +74,8 @@
 - **Who answers:** the person at the counter (interview): does a ticket sent to a counter wait only for that counter, and before or after its other tickets?
 
 ## Q-010 · Does the public stream need a connection limit per IP?
-- **Status:** open
+- **Status:** answered 2026-12-10
 - **Blocks:** a limit on `GET /api/stream` (D-017); the stream carries no data, but one IP could hold many connections open, and D-012 limits only taking tickets.
 - **Who answers:** the student, after seeing the stream on live (one display, a few consoles, the clients' phones)
+- **User answers (2026-12-10):** yes, after the live audit: at most 200 open streams per IP and 2000 in total, as constants in code.
+- **Recorded as:** D-024

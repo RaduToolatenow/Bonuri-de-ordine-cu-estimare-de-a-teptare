@@ -63,6 +63,8 @@ A server-sent event stream (`text/event-stream`) anyone can open. After every co
 write to tickets, counters or services it sends `event: changed` with an empty `data:` line.
 The event carries nothing: a screen reloads its own route when the stream opens, when it
 reopens (the browser reconnects on its own) and on each `changed`.
+- 429 `Prea multe conexiuni de aici. Reîncarcă pagina mai târziu.` when this IP already holds 200 open
+  streams, or the server 2000 in all (D-024). A browser does not retry a refused stream on its own.
 
 ### GET /api/display
 What the room display shows (R-03), codes only.
