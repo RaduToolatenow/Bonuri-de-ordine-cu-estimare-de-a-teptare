@@ -1,4 +1,4 @@
-/* Screen styles (D-010): classes over the tokens in tokens.css only, never inline (CSP, D-007). */
+/* Screen styles (D-025): classes over the tokens in tokens.css only, never inline (CSP, D-007). */
 *,
 *::before,
 *::after {
@@ -905,21 +905,11 @@ body {
 
 /* Dark on light in both themes (D-018): some phones cannot scan an inverted code. */
 .qr-bg {
-  fill: var(--color-surface);
+  fill: light-dark(var(--color-surface), var(--color-text));
 }
 
 .qr-dots {
-  fill: var(--color-text);
-}
-
-@media (prefers-color-scheme: dark) {
-  .qr-bg {
-    fill: var(--color-text);
-  }
-
-  .qr-dots {
-    fill: var(--color-bg);
-  }
+  fill: light-dark(var(--color-text), var(--color-bg));
 }
 
 .qr-caption,
@@ -951,5 +941,94 @@ body {
 
   .taken-done {
     grid-column: 1 / -1;
+  }
+}
+
+/* DS-008: the theme switch (D-025), fixed in the bottom-right corner of every screen. */
+.theme-switch {
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Every screen keeps room at the bottom, so the switch never covers its last line. */
+#root > main {
+  padding-bottom: calc(var(--control-height) + var(--space-5));
+}
+
+.theme-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration),
+    color var(--duration);
+}
+
+.theme-face:hover {
+  color: var(--color-text);
+}
+
+.theme-option input:checked + .theme-face {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.theme-option input:focus-visible + .theme-face {
+  box-shadow: var(--focus-ring);
+}
+
+.theme-icon {
+  font-size: var(--font-size-body);
+  line-height: 1;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phone: icons only; each radio keeps its label as its accessible name. */
+@media (max-width: 47.99rem) {
+  .theme-face {
+    padding: var(--space-1);
+  }
+
+  .theme-text {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

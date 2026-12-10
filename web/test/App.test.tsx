@@ -131,3 +131,24 @@ describe('App: login form, console or signed-in card, from the session', () => {
     expect(screen.getByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
   });
 });
+
+describe('App: the theme switch is on every screen (DS-008, D-025)', () => {
+  afterEach(() => window.history.pushState({}, '', '/'));
+
+  it.each([
+    ['/', { 'GET /api/auth/me': [NO_SESSION] }],
+    ['/afisaj', { 'GET /api/display': [{ status: 200, body: { counters: [], services: [] } }] }],
+    ['/chiosc', { 'GET /api/services': [{ status: 200, body: [] }], 'GET /api/kiosk': [{ status: 200, body: { resetAfterSec: 20 } }] }],
+    ['/bon', { 'GET /api/services': [{ status: 200, body: [] }], 'GET /api/kiosk': [{ status: 200, body: { resetAfterSec: 20 } }] }],
+    ['/bon/6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b', { 'GET /api/tickets/6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b': [{ status: 404, body: { statusCode: 404, message: 'Bonul nu există.' } }] }],
+  ])('shows the switch at %s', async (address, routes) => {
+    window.history.pushState({}, '', address);
+    fakeServer(routes);
+    render(<App />);
+
+    expect(await screen.findByRole('group', { name: 'Tema' })).toBeInTheDocument();
+    for (const name of ['Auto', 'Luminos', 'Întunecat']) {
+      expect(screen.getByRole('radio', { name })).toBeInTheDocument();
+    }
+  });
+});

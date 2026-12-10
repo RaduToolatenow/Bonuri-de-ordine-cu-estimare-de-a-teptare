@@ -101,9 +101,11 @@ them; a ticket with UI has a design subtask instead (team addon).
 - Token source in code: `web/src/tokens.css`, the only place token values live. Mocks link
   it, so a mock and the app cannot drift.
 
-## Style (D-010)
-Calm public-service: light by default, dark when the device asks for it (its own values,
-not inverted), one teal accent, Inter Variable served by the app (`@fontsource-variable/inter`)
+## Style (D-025)
+Calm public-service: the theme follows the device by default, and the theme switch (DS-008)
+forces light or dark on this device. Dark has its own values, not inverted ones; each color
+token is written once as `light-dark(<light>, <dark>)`, and `data-theme` on `<html>` only sets
+`color-scheme`. One teal accent, Inter Variable served by the app (`@fontsource-variable/inter`)
 with tabular numbers. The waiting-room display must be readable from across the room.
 
 **No inline styles.** The Content-Security-Policy (D-007) blocks `style="…"`, React
@@ -182,6 +184,11 @@ A new color pair is checked the same way before it is used.
   code in `--color-primary` at `--font-size-display`, the service, and the status in words.
 - **Action grid** (DS-003): the main action full width, the others two per row
   (`--space-2` gap and side padding); a confirmation stacks its buttons in one column.
+- **Theme switch** (DS-008): three native radios (Auto · Luminos · Întunecat) in a
+  `--color-surface` box with a `--color-border-strong` border, fixed `--space-3` from the
+  bottom-right corner of every screen; the chosen one is filled with `--color-primary`. On a
+  phone only the icons show, each keeping its label for screen readers. Every screen's `main`
+  keeps `--control-height` + `--space-5` free at the bottom, so its last line can scroll clear of the switch.
 - **Footer actions** (DS-003): below a separator, two equal buttons; a missing left button
   leaves its space empty.
 

@@ -6,7 +6,7 @@ designs:
     kind: foundation
     source: web/src/tokens.css
     design_ref: DESIGN.md
-    status: approved  # D-010, 2026-12-05
+    status: approved  # D-010, 2026-12-05; colors as light-dark() pairs with the theme switch, D-025, 2026-12-10
   - id: DS-001
     kind: screen
     name: Autentificare (login)
@@ -71,3 +71,12 @@ designs:
     design_ref: mocks/DS-007-take-ticket.html
     states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load]
     status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09
+  - id: DS-008
+    kind: component
+    name: Comutator de temă (theme switch, on every screen)
+    source: web/src/ThemeSwitch.tsx
+    screenshots: [screens/DS-008.forced-dark.png, screens/DS-008.forced-dark.360.png, screens/DS-008.forced-light.png, screens/DS-008.forced-light.1280.png]
+    mock_screenshots: [screens/DS-008-mock.light.png, screens/DS-008-mock.dark.png, screens/DS-008-mock.light.360.png, screens/DS-008-mock.dark.360.png]
+    design_ref: mocks/DS-008-theme-switch.html
+    states: [auto, light, dark, keyboard focus, phone (icons only), over the login card, over a long list on the phone, on the room display]
+    status: implemented  # D-025; confirmed by the user and built, 2026-12-10

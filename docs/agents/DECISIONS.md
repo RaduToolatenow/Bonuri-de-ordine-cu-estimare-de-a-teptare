@@ -17,7 +17,7 @@
 - D-024 · The live stream is limited per IP and in total
 
 ### [Design](decisions/design.md)
-- D-010 · Calm public-service visual style
+- D-025 · Calm public-service visual style, with a theme switch
 
 ### [Queue](decisions/queue.md)
 - D-009 · The ticket history is append-only

@@ -11,4 +11,7 @@
 ### [Accounts and security](decisions/accounts-and-security.md)
 - D-006 · Login attempt limit · _superseded-by D-022_
 
+### [Design](decisions/design.md)
+- D-010 · Calm public-service visual style · _superseded-by D-025_
+
 ---
