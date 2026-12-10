@@ -21,4 +21,4 @@
 - **Consumers:** the React app in `web/` (same origin, D-001: `web/src/api.ts`, and `web/src/useLiveRefresh.ts` for the stream) and `scripts/smoke.sh`.
 - **Evidence:** api/src/auth/auth.controller.ts, api/src/users/users.controller.ts, api/src/health/health.controller.ts; tests in api/test/.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-10
