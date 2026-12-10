@@ -92,7 +92,7 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
 - **Client:** not chosen yet (Q-001). Personal variables stay blank until the interview.
 - **Built so far:** health check, login with an attempt limit (D-022, D-023), four roles checked on
   the server (D-005), security headers (D-007), the full queue schema with its database rules
-  (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-010),
+  (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-025),
   the login screen with the signed-in card (DS-001, DS-002), the admin configuration API,
   taking a ticket with daily numbers and an IP limit (D-012), and the counter console API: call,
   recall, start, finish, absent, transfer (D-013 to D-016), with its screen (DS-003), and the
@@ -100,7 +100,8 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   on the console. Live updates by SSE (D-017): one public stream that the console, the phone
   page (`/bon/<token>`, DS-005) and the room display (`/afisaj`, DS-006) follow. Taking a
   ticket at the kiosk (`/chiosc`, with a QR) or on the phone (`/bon`), DS-007, D-018. The phone page shows the
-  wait estimate as an interval (D-021). No sound or notifications yet.
+  wait estimate as an interval (D-021). Every screen has a theme switch (DS-008, D-025): Auto
+  follows the device, Luminos and Întunecat force a theme, kept in `localStorage`. No sound or notifications yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -113,8 +114,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 122 API + 87 web tests; needs PostgreSQL running
-npm run e2e                   # 10 Playwright tests on the built app; needs npm run db:seed
+npm test                      # 122 API + 98 web tests; needs PostgreSQL running
+npm run e2e                   # 12 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode
@@ -135,7 +136,7 @@ Paths marked * do not exist yet.
   `docs/API.md`, `docs/db-schema.md`, `docs/DEPLOY.md`: routes, schema, deploy steps.
 - `docs/agents/`: the decisions, patterns, contracts and questions ledger.
 - `docs/design/`: UI rules and tokens (`DESIGN.md`), screen registry, mocks and screenshots.
-  Token values live only in `web/src/tokens.css` (D-010).
+  Token values live only in `web/src/tokens.css` (D-025).
 - `.claude/`: the `/plan` and `/build` skills and their agents.
 - `.github/workflows/ci.yml`, `.github/pull_request_template.md`: CI and the PR checklist.
 - Root, written by the user: `INTERVIEW.md`, `FIELD.md`, `AI_LOG.md`, `SUBMISSION.md`,

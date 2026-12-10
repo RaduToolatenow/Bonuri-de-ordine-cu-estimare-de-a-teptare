@@ -22,7 +22,8 @@ land on it after login), and live updates by SSE: the console, the phone page of
 (`/bon/<token>`) and the room display (`/afisaj`) follow the queue without a reload. A client
 takes a ticket at the kiosk (`/chiosc`, with a QR to the ticket page) or on the phone (`/bon`).
 The phone page shows the estimated wait as an interval (8–15 min), simulated from the open
-counters, their breaks and the measured service times. Sound and notifications come next.
+counters, their breaks and the measured service times. Every screen has a theme switch in its
+corner (Auto, Luminos, Întunecat), kept on the device. Sound and notifications come next.
 
 ## Personal variables
 | Variable | Value |
