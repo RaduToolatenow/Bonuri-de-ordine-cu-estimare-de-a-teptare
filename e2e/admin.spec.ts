@@ -70,3 +70,32 @@ test('an admin adds a counter with a service on the admin screen; the operator c
   await expect(operator.getByRole('button', { name: COUNTER_NAME })).toBeVisible();
   await operator.close();
 });
+
+test('an admin adds a break to a counter in Bucharest time, sees it, and deletes it (D-020)', async ({ page }) => {
+  const name = `Ghișeu pauze E2E ${Date.now()}`;
+  const counter = await ok<{ id: string }>(await admin.post('/api/admin/counters', { data: { name } }));
+  // Tomorrow in Bucharest, as the date field writes it (YYYY-MM-DD).
+  const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(Date.now() + 86_400_000));
+
+  await page.goto('/');
+  await page.getByLabel('Email').fill(ADMIN.email);
+  await page.getByLabel('Parolă').fill(ADMIN.password);
+  await page.getByRole('button', { name: 'Intră în cont' }).click();
+  await page.getByRole('tab', { name: 'Ghișee' }).click();
+  await page.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Pauze' }).click();
+
+  const panel = page.getByRole('region', { name: `Pauzele ghișeului ${name}` });
+  await expect(panel.getByText('Nicio pauză de azi încolo. Adaugă una mai jos.')).toBeVisible();
+  await panel.getByLabel('Ziua').fill(tomorrow);
+  await panel.getByLabel('De la').fill('10:00');
+  await panel.getByLabel('Până la').fill('10:15');
+  await panel.getByRole('button', { name: 'Adaugă pauza' }).click();
+  const added = panel.getByRole('list', { name: 'Pauze' }).getByRole('listitem').filter({ hasText: '10:00–10:15' });
+  await expect(added).toBeVisible();
+
+  await added.getByRole('button', { name: 'Șterge' }).click();
+  await added.getByRole('button', { name: 'Șterge pauza' }).click();
+  await expect(panel.getByText('Nicio pauză de azi încolo. Adaugă una mai jos.')).toBeVisible();
+
+  await admin.patch(`/api/admin/counters/${counter.id}`, { data: { active: false } });
+});
