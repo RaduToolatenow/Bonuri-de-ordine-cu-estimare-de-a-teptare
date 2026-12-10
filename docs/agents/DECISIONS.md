@@ -14,6 +14,7 @@
 - D-019 · The client IP is Cloudflare's CF-Connecting-IP in production
 - D-022 · Login attempt limit, also per account
 - D-023 · A rate limit checks and records an attempt in one step
+- D-024 · The live stream is limited per IP and in total
 
 ### [Design](decisions/design.md)
 - D-010 · Calm public-service visual style

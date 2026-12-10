@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import request from 'supertest';
 import { Role } from '../src/generated/prisma/enums';
 import { QueueEvents } from '../src/queue/queue-events';
+import { MAX_STREAMS, MAX_STREAMS_PER_IP, StreamConnections } from '../src/queue/stream-connections';
 import { clearDatabase, createTestApp, signedIn, TestApp } from './helpers';
 
 describe('live events: one bare signal after every committed write (T-01, D-017)', () => {
@@ -107,6 +108,33 @@ describe('live events: one bare signal after every committed write (T-01, D-017)
     expect(await signalsOf(() => agent.post('/api/admin/counters').send({ name: 'Ghișeul 1' }).expect(409))).toBe(0);
   });
 
+  it('refuses a stream past the per-IP limit with 429, and accepts one again after a stream closes (D-024)', async () => {
+    const server = http().listening ? http() : http().listen(0);
+    const { port } = server.address() as AddressInfo;
+    const url = `http://127.0.0.1:${port}/api/stream`;
+    const streams = Array.from({ length: MAX_STREAMS_PER_IP }, () => new AbortController());
+    try {
+      const opened = await Promise.all(streams.map((abort) => fetch(url, { signal: abort.signal })));
+      expect(opened.every((response) => response.status === 200)).toBe(true);
+
+      const refused = await fetch(url);
+      expect(refused.status).toBe(429);
+      expect((await refused.json()).message).toBe('Prea multe conexiuni de aici. Reîncarcă pagina mai târziu.');
+
+      // The server learns of a closed stream a moment later, so the new one is retried briefly.
+      streams[0].abort();
+      streams[0] = new AbortController();
+      let again = await fetch(url, { signal: streams[0].signal });
+      for (let attempt = 0; again.status === 429 && attempt < 20; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        again = await fetch(url, { signal: streams[0].signal });
+      }
+      expect(again.status).toBe(200);
+    } finally {
+      streams.forEach((abort) => abort.abort());
+    }
+  });
+
   it('serves the signals as an event stream anyone can open, with no data in them', async () => {
     const a = await service('A');
     const server = http().listening ? http() : http().listen(0);
@@ -132,5 +160,33 @@ describe('live events: one bare signal after every committed write (T-01, D-017)
       // The app closes the server in afterAll; here only the stream is ended.
       abort.abort();
     }
+  });
+});
+
+describe('stream connections counted per IP and in total (D-024)', () => {
+  it('refuses past the total limit across IPs, and frees a place when a stream closes', () => {
+    const connections = new StreamConnections();
+    for (let index = 0; index < MAX_STREAMS; index += 1) {
+      expect(connections.open(`ip-${index % 100}`)).toBe(true);
+    }
+
+    expect(connections.open('another-ip')).toBe(false);
+    connections.close('ip-0');
+    expect(connections.open('another-ip')).toBe(true);
+  });
+
+  it('refuses past the per-IP limit without affecting another IP', () => {
+    const connections = new StreamConnections();
+    for (let index = 0; index < MAX_STREAMS_PER_IP; index += 1) {
+      expect(connections.open('203.0.113.9')).toBe(true);
+    }
+
+    expect(connections.open('203.0.113.9')).toBe(false);
+    expect(connections.open('203.0.113.10')).toBe(true);
+  });
+
+  it('keeps the limits approved in D-024', () => {
+    expect(MAX_STREAMS_PER_IP).toBe(200);
+    expect(MAX_STREAMS).toBe(2000);
   });
 });
