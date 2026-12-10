@@ -41,8 +41,8 @@ designs:
     screenshots: [screens/DS-004.light.png, screens/DS-004.dark.png, screens/DS-004.light.360.png, screens/DS-004.dark.360.png, screens/DS-004-counters.light.png, screens/DS-004-counters.dark.png, screens/DS-004-counters.light.360.png, screens/DS-004-counters.dark.360.png, screens/DS-003-admin.light.png, screens/DS-003-admin.dark.png, screens/DS-003-admin.light.360.png, screens/DS-003-admin.dark.360.png]
     mock_screenshots: [screens/DS-004-mock.light.png, screens/DS-004-mock.dark.png, screens/DS-004-mock.light.360.png, screens/DS-004-mock.dark.360.png]
     design_ref: mocks/DS-004-admin.html
-    states: [services, edit a service, counters, a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin]
-    status: implemented  # confirmed by the user, with the token --content-width-wide, and built, 2026-12-08
+    states: [services, edit a service, counters, a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin, a counter's breaks, delete a break, break refused by the server, no break, breaks failed to load]
+    status: draft  # breaks (D-020) drawn 2026-12-10, waiting for the user's confirmation; the rest implemented 2026-12-08
   - id: DS-005
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
