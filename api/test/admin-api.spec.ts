@@ -82,6 +82,38 @@ describe('admin configuration: services, counters, breaks (R-01)', () => {
     expect(await ctx.prisma.counterBreak.count()).toBe(0);
   });
 
+  it("lists a counter's breaks that end at or after `from`, by start time (D-020)", async () => {
+    const { agent } = await admin();
+    const one = (await agent.post('/api/admin/counters').send({ name: 'Ghișeul 1' })).body.id as string;
+    const two = (await agent.post('/api/admin/counters').send({ name: 'Ghișeul 2' })).body.id as string;
+    const add = (counterId: string, startsAt: string, endsAt: string) =>
+      agent.post(`/api/admin/counters/${counterId}/breaks`).send({ startsAt, endsAt }).expect(201);
+    await add(one, '2026-12-09T10:00:00Z', '2026-12-09T10:30:00Z');
+    await add(one, '2026-12-11T08:00:00Z', '2026-12-11T08:15:00Z');
+    await add(one, '2026-12-09T21:45:00Z', '2026-12-09T22:00:00Z');
+    await add(one, '2026-12-10T10:00:00Z', '2026-12-10T10:30:00Z');
+    await add(two, '2026-12-10T09:00:00Z', '2026-12-10T09:30:00Z');
+
+    const listed = await agent.get(`/api/admin/counters/${one}/breaks`).query({ from: '2026-12-09T22:00:00.000Z' }).expect(200);
+
+    expect(listed.body).toEqual([
+      { id: expect.any(String), startsAt: '2026-12-09T21:45:00.000Z', endsAt: '2026-12-09T22:00:00.000Z' },
+      { id: expect.any(String), startsAt: '2026-12-10T10:00:00.000Z', endsAt: '2026-12-10T10:30:00.000Z' },
+      { id: expect.any(String), startsAt: '2026-12-11T08:00:00.000Z', endsAt: '2026-12-11T08:15:00.000Z' },
+    ]);
+  });
+
+  it('refuses to list breaks without a valid `from`, for an unknown counter, or for anyone but an ADMIN (D-020)', async () => {
+    const { agent } = await admin();
+    const counterId = (await agent.post('/api/admin/counters').send({ name: 'Ghișeul 1' })).body.id as string;
+    const { agent: operator } = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+
+    await agent.get(`/api/admin/counters/${counterId}/breaks`).expect(400);
+    await agent.get(`/api/admin/counters/${counterId}/breaks`).query({ from: 'azi' }).expect(400);
+    await agent.get('/api/admin/counters/00000000-0000-4000-8000-000000000000/breaks').query({ from: '2026-12-10T00:00:00Z' }).expect(404);
+    await operator.get(`/api/admin/counters/${counterId}/breaks`).query({ from: '2026-12-10T00:00:00Z' }).expect(403);
+  });
+
   it('lets an ADMIN change the ticket limit per IP, within sane bounds (D-012)', async () => {
     const { agent } = await admin();
 

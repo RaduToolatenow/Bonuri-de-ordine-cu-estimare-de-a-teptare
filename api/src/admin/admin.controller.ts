@@ -12,6 +12,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { Roles, SessionGuard } from '../auth/session.guard';
@@ -25,6 +26,7 @@ import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
   AbsentAfterCallsDto,
   BreakDto,
+  BreaksQueryDto,
   CounterDto,
   CounterServicesDto,
   CreateServiceDto,
@@ -98,6 +100,16 @@ export class AdminController {
       this.prisma.counterService.createMany({ data: body.serviceIds.map((serviceId) => ({ counterId: id, serviceId })) }),
     ]);
     return this.announce({ counterId: id, serviceIds: body.serviceIds });
+  }
+
+  @Get('counters/:id/breaks')
+  async breaks(@Param('id', ParseUUIDPipe) id: string, @Query() query: BreaksQueryDto) {
+    await this.mustExist('counter', id);
+    return this.prisma.counterBreak.findMany({
+      where: { counterId: id, endsAt: { gte: new Date(query.from) } },
+      select: { id: true, startsAt: true, endsAt: true },
+      orderBy: { startsAt: 'asc' },
+    });
   }
 
   @Post('counters/:id/breaks')

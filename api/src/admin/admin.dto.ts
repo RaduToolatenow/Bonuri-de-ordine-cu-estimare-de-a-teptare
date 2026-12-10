@@ -67,6 +67,12 @@ export class BreakDto {
   endsAt!: string;
 }
 
+/** D-020: the screen asks for the breaks from today's Bucharest midnight; the server only filters. */
+export class BreaksQueryDto {
+  @IsDateString({}, { message: 'Alege de când să fie afișate pauzele.' })
+  from!: string;
+}
+
 /** D-012: the bounds keep the limit useful: at least one ticket, at most a day's window. */
 export class TicketRateLimitDto {
   @IsInt()

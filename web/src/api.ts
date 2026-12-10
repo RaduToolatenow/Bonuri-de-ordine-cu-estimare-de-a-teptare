@@ -149,3 +149,17 @@ export const updateCounter = (id: string, change: Partial<Pick<Counter, 'name' |
   request<Counter>('PATCH', `/api/admin/counters/${id}`, change);
 export const setCounterServices = (id: string, serviceIds: string[]) =>
   request<void>('PUT', `/api/admin/counters/${id}/services`, { serviceIds });
+
+/** A break of a counter (D-020): instants in UTC, shown in Bucharest time. */
+export interface CounterBreak {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+export const counterBreaks = (id: string, from: string) =>
+  request<CounterBreak[]>('GET', `/api/admin/counters/${id}/breaks?from=${encodeURIComponent(from)}`);
+export const addBreak = (id: string, interval: Omit<CounterBreak, 'id'>) =>
+  request<CounterBreak>('POST', `/api/admin/counters/${id}/breaks`, interval);
+export const removeBreak = (id: string, breakId: string) =>
+  request<void>('DELETE', `/api/admin/counters/${id}/breaks/${breakId}`);

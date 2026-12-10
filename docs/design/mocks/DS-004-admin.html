@@ -235,11 +235,36 @@
       }
       .add-fields.one { grid-template-columns: 1fr; }
       .edit-fields { display: grid; grid-template-columns: 3fr 2fr; gap: 0 var(--space-3); }
+      /* The breaks of a counter (D-020): a panel in its row, like its services. */
+      .row-edit h3 { margin: 0 0 var(--space-3); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+      .break-list { margin: 0 0 var(--space-3); padding: 0; list-style: none; border-top: var(--border-width) solid var(--color-border); }
+      .break-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        border-bottom: var(--border-width) solid var(--color-border);
+      }
+      .break-item p { margin: 0; }
+      .break-item .button { width: auto; padding-inline: var(--space-3); }
+      /* Shared (styles.css, DS-003): a confirmation stacks its buttons in one column. */
+      .confirm { margin: 0 0 var(--space-4); padding: var(--space-3); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius); }
+      .confirm p { margin: 0 0 var(--space-3); font-weight: var(--font-weight-medium); }
+      .confirm .actions { grid-template-columns: 1fr; margin: 0; }
+      .break-item .confirm { grid-column: 1 / -1; margin: 0; }
+      .break-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 var(--space-3); }
+      .break-add { margin: 0 0 var(--space-3); }
+      .row-edit .notice,
+      .row-edit .form-error { margin: 0 0 var(--space-3); }
+      .row-edit > .button + .button { margin-top: var(--space-2); }
+      .break-add .button { margin-bottom: var(--space-3); }
       @media (max-width: 47.99rem) {
         .admin-row { grid-template-columns: 1fr; }
         .row-actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
         .add-fields,
-        .edit-fields { grid-template-columns: 1fr; }
+        .edit-fields,
+        .break-fields { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -368,6 +393,7 @@
                 <div class="row-actions">
                   <button class="button button-secondary" type="button">Redenumește</button>
                   <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Pauze</button>
                   <button class="button button-secondary" type="button">Închide</button>
                 </div>
               </li>
@@ -379,6 +405,7 @@
                 <div class="row-actions">
                   <button class="button button-secondary" type="button">Redenumește</button>
                   <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Pauze</button>
                   <button class="button button-secondary" type="button">Deschide</button>
                 </div>
               </li>
@@ -550,6 +577,7 @@
                 <div class="row-actions">
                   <button class="button button-secondary" type="button">Redenumește</button>
                   <button class="button button-secondary" type="button">Servicii</button>
+                  <button class="button button-secondary" type="button">Pauze</button>
                   <button class="button button-secondary" type="button">Închide</button>
                 </div>
               </li>
@@ -588,6 +616,208 @@
               <button class="button button-secondary" type="button">Schimbă ghișeul</button>
               <button class="button button-secondary" type="button">Ieși din cont</button>
               <button class="button button-secondary wide" type="button">Administrare</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. A counter's breaks from today on, and the add form -->
+        <section>
+          <p class="mock-label">13 · Pauzele unui ghișeu (D-020)</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+            </div>
+            <div role="tabpanel">
+              <ul class="admin-list">
+                <li class="admin-row">
+                  <section class="row-edit" aria-labelledby="bh">
+                    <h3 id="bh">Pauzele ghișeului Ghișeul 1</h3>
+                    <ul class="break-list" aria-label="Pauze">
+                      <li class="break-item">
+                        <p>Azi, joi 10 decembrie · 12:00–12:30</p>
+                        <button class="button button-danger" type="button">Șterge</button>
+                      </li>
+                      <li class="break-item">
+                        <p>Vineri, 11 decembrie · 10:00–10:15</p>
+                        <button class="button button-danger" type="button">Șterge</button>
+                      </li>
+                      <li class="break-item">
+                        <p>Vineri, 11 decembrie · 13:00–13:45</p>
+                        <button class="button button-danger" type="button">Șterge</button>
+                      </li>
+                    </ul>
+                    <form class="break-add">
+                      <div class="break-fields">
+                        <div class="field"><label for="d13">Ziua</label><input id="d13" type="date" value="2026-12-11" /></div>
+                        <div class="field"><label for="f13">De la</label><input id="f13" type="time" value="15:00" /></div>
+                        <div class="field"><label for="t13">Până la</label><input id="t13" type="time" value="15:15" /></div>
+                      </div>
+                      <button class="button" type="submit">Adaugă pauza</button>
+                    </form>
+                    <button class="button button-secondary" type="button">Închide</button>
+                  </section>
+                </li>
+                <li class="admin-row">
+                  <div>
+                    <p class="row-name">Ghișeul 2 · <strong>Închis</strong></p>
+                    <p class="row-detail">Nu servește niciun serviciu.</p>
+                  </div>
+                  <div class="row-actions">
+                    <button class="button button-secondary" type="button">Redenumește</button>
+                    <button class="button button-secondary" type="button">Servicii</button>
+                    <button class="button button-secondary" type="button">Pauze</button>
+                    <button class="button button-secondary" type="button">Deschide</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. Delete asks first; a refused break keeps what was typed -->
+        <section>
+          <p class="mock-label">14 · Ștergerea unei pauze, și o pauză refuzată de server</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+            </div>
+            <div role="tabpanel">
+              <ul class="admin-list">
+                <li class="admin-row">
+                  <section class="row-edit" aria-labelledby="bh">
+                    <h3 id="bh">Pauzele ghișeului Ghișeul 1</h3>
+                    <ul class="break-list" aria-label="Pauze">
+                      <li class="break-item">
+                        <p>Azi, joi 10 decembrie · 12:00–12:30</p>
+                        <div class="confirm" role="group" aria-labelledby="cb">
+                          <p id="cb">Ștergi pauza de azi, joi 10 decembrie · 12:00–12:30?</p>
+                          <div class="actions">
+                            <button class="button button-danger" type="button">Șterge pauza</button>
+                            <button class="button button-secondary" type="button">Renunță</button>
+                          </div>
+                        </div>
+                      </li>
+                      <li class="break-item">
+                        <p>Vineri, 11 decembrie · 10:00–10:15</p>
+                        <button class="button button-danger" type="button">Șterge</button>
+                      </li>
+                    </ul>
+                    <form class="break-add">
+                      <div class="break-fields">
+                        <div class="field"><label for="d14">Ziua</label><input id="d14" type="date" value="2026-12-11" /></div>
+                        <div class="field"><label for="f14">De la</label><input id="f14" type="time" value="14:00" /></div>
+                        <div class="field"><label for="t14">Până la</label><input id="t14" type="time" value="13:30" /></div>
+                      </div>
+                      <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Pauza trebuie să se termine după ce începe.</p>
+                      <button class="button" type="submit">Adaugă pauza</button>
+                    </form>
+                    <button class="button button-secondary" type="button">Închide</button>
+                  </section>
+                </li>
+                <li class="admin-row">
+                  <div>
+                    <p class="row-name">Ghișeul 2 · <strong>Închis</strong></p>
+                    <p class="row-detail">Nu servește niciun serviciu.</p>
+                  </div>
+                  <div class="row-actions">
+                    <button class="button button-secondary" type="button">Redenumește</button>
+                    <button class="button button-secondary" type="button">Servicii</button>
+                    <button class="button button-secondary" type="button">Pauze</button>
+                    <button class="button button-secondary" type="button">Deschide</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 15. No break from today on; a long counter name -->
+        <section>
+          <p class="mock-label">15 · Nicio pauză, nume lung</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+            </div>
+            <div role="tabpanel">
+              <ul class="admin-list">
+                <li class="admin-row">
+                  <section class="row-edit" aria-labelledby="bh">
+                    <h3 id="bh">Pauzele ghișeului Recepție etajul întâi, aripa nouă</h3>
+                    <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nicio pauză de azi încolo. Adaugă una mai jos.</p>
+                    <form class="break-add">
+                      <div class="break-fields">
+                        <div class="field"><label for="d15">Ziua</label><input id="d15" type="date" value="2026-12-10" /></div>
+                        <div class="field"><label for="f15">De la</label><input id="f15" type="time" value="12:00" /></div>
+                        <div class="field"><label for="t15">Până la</label><input id="t15" type="time" value="12:30" /></div>
+                      </div>
+                      <button class="button" type="submit">Adaugă pauza</button>
+                    </form>
+                    <button class="button button-secondary" type="button">Închide</button>
+                  </section>
+                </li>
+                <li class="admin-row">
+                  <div>
+                    <p class="row-name">Ghișeul 2 · <strong>Închis</strong></p>
+                    <p class="row-detail">Nu servește niciun serviciu.</p>
+                  </div>
+                  <div class="row-actions">
+                    <button class="button button-secondary" type="button">Redenumește</button>
+                    <button class="button button-secondary" type="button">Servicii</button>
+                    <button class="button button-secondary" type="button">Pauze</button>
+                    <button class="button button-secondary" type="button">Deschide</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 16. Loading, then a failed load with retry -->
+        <section>
+          <p class="mock-label">16 · Încărcarea nu a reușit (cât se încarcă: „Se încarcă pauzele…”)</p>
+          <div class="card admin">
+            <p class="brand">Bonuri de ordine</p>
+            <h1>Administrare</h1>
+            <p class="subtitle">Cont test admin · Administrator</p>
+            <div class="tabs" role="tablist" aria-label="Administrare">
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Servicii</button>
+              <button class="tab" role="tab" aria-selected="true" type="button">Ghișee</button>
+            </div>
+            <div role="tabpanel">
+              <ul class="admin-list">
+                <li class="admin-row">
+                  <section class="row-edit" aria-labelledby="bh">
+                    <h3 id="bh">Pauzele ghișeului Ghișeul 1</h3>
+                    <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Încearcă din nou.</p>
+                    <button class="button" type="button">Încearcă din nou</button>
+                    <button class="button button-secondary" type="button">Închide</button>
+                  </section>
+                </li>
+                <li class="admin-row">
+                  <div>
+                    <p class="row-name">Ghișeul 2 · <strong>Închis</strong></p>
+                    <p class="row-detail">Nu servește niciun serviciu.</p>
+                  </div>
+                  <div class="row-actions">
+                    <button class="button button-secondary" type="button">Redenumește</button>
+                    <button class="button button-secondary" type="button">Servicii</button>
+                    <button class="button button-secondary" type="button">Pauze</button>
+                    <button class="button button-secondary" type="button">Deschide</button>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
