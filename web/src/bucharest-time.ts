@@ -57,7 +57,7 @@ const DAY_WORDS = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'l
 const DAY_WORDS_WITH_YEAR = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const CLOCK = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-/** A break as the admin reads it: "Azi, miercuri 10 decembrie · 12:00–12:30". */
+/** A break as the admin reads it: "Azi, joi 10 decembrie · 12:00–12:30". */
 export function formatBreak(startsAt: string, endsAt: string, now: Date): string {
   const start = new Date(startsAt);
   const sameYear = wallClock(start).year === wallClock(now).year;

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { AdminService, adminServices, Counter, counters, createCounter, setCounterServices, updateCounter } from './api';
 import { LoadStatus, serviceLabel, useLoad, useSave } from './admin-shared';
+import { CounterBreaks } from './CounterBreaks';
 import { ErrorMessage, Notice } from './Message';
 
 interface CountersData {
@@ -13,9 +14,10 @@ const loadCounters = async (): Promise<CountersData> => {
   return { counters: all, services };
 };
 
-type Editing = { id: string; part: 'name' | 'services' } | null;
+type Part = 'name' | 'services' | 'breaks';
+type Editing = { id: string; part: Part } | null;
 
-/** DS-004, tab Ghișee: every counter, open or closed, the services it serves, and the add form (R-01). */
+/** DS-004, tab Ghișee: every counter, open or closed, the services it serves, its breaks, and the add form (R-01). */
 export function CountersTab() {
   const { state, refresh, retry } = useLoad(loadCounters);
   const rows = useSave();
@@ -41,6 +43,9 @@ export function CountersTab() {
     if (editing?.id === counter.id && editing.part === 'name') {
       const onSave = (name: string) => save(() => updateCounter(counter.id, { name }));
       return <RenameCounter counter={counter} saving={rows.saving} error={rows.error} onSave={onSave} onCancel={cancel} />;
+    }
+    if (editing?.id === counter.id && editing.part === 'breaks') {
+      return <CounterBreaks counter={counter} onClose={cancel} />;
     }
     if (editing?.id === counter.id) {
       const onSave = (ids: string[]) => save(() => setCounterServices(counter.id, ids));
@@ -88,7 +93,7 @@ interface CounterSummaryProps {
   counter: Counter;
   services: AdminService[];
   disabled: boolean;
-  onEdit: (part: 'name' | 'services') => void;
+  onEdit: (part: Part) => void;
   onToggle: () => void;
 }
 
@@ -108,6 +113,9 @@ function CounterSummary({ counter, services, disabled, onEdit, onToggle }: Count
         </button>
         <button className="button button-secondary" type="button" disabled={disabled} onClick={() => onEdit('services')}>
           Servicii
+        </button>
+        <button className="button button-secondary" type="button" disabled={disabled} onClick={() => onEdit('breaks')}>
+          Pauze
         </button>
         <button className="button button-secondary" type="button" disabled={disabled} onClick={onToggle}>
           {counter.active ? 'Închide' : 'Deschide'}
