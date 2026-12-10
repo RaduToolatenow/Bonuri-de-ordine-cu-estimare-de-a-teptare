@@ -21,7 +21,8 @@ lands on it after login), taking a ticket, and the counter console (API and scre
 land on it after login), and live updates by SSE: the console, the phone page of a ticket
 (`/bon/<token>`) and the room display (`/afisaj`) follow the queue without a reload. A client
 takes a ticket at the kiosk (`/chiosc`, with a QR to the ticket page) or on the phone (`/bon`).
-The wait estimate and sound come next.
+The phone page shows the estimated wait as an interval (8–15 min), simulated from the open
+counters, their breaks and the measured service times. Sound and notifications come next.
 
 ## Personal variables
 | Variable | Value |
@@ -49,7 +50,7 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # API (88) and web (86) tests; needs the database running
+npm test                      # API (108) and web (87) tests; needs the database running
 npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```

@@ -44,8 +44,11 @@ Body `{ "serviceId": "uuid" }`.
 - 429 `Prea multe bonuri luate de aici. Mai încearcă peste 10 min.` after the IP limit (D-012).
 
 ### GET /api/tickets/:token
-- 200 `{ "code": "A003", "serviceName": "Recoltare analize", "status": "WAITING", "ahead": 2, "counterName": null }`.
+- 200 `{ "code": "A003", "serviceName": "Recoltare analize", "status": "WAITING", "ahead": 2, "counterName": null, "estimate": { "lowMin": 8, "highMin": 15 } }`.
   `ahead` is set only while WAITING; `counterName` only while CALLED or SERVING. No personal data.
+  `estimate` (D-021) is set only while WAITING, and is `null` when no open counter serves the service: the
+  wait in whole minutes, simulated over the open counters, their current tickets and breaks, with the
+  short and long service times of the estimate rule.
 - 400 a token that is not a UUID. 404 unknown token.
 
 ### GET /api/kiosk
@@ -114,3 +117,5 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `PUT /api/admin/settings/absent-after-calls` | `{ "calls": 3 }` | 200; 400 outside 1–10 |
 | `GET /api/admin/settings/kiosk-reset` | | 200 `{ "seconds": 20 }` (D-018 default) |
 | `PUT /api/admin/settings/kiosk-reset` | `{ "seconds": 30 }` | 200; 400 outside 10–300 |
+| `GET /api/admin/settings/estimate` | | 200 `{ "windowDays": 14, "minSamples": 10, "lowPercentile": 25, "highPercentile": 75, "initialSpreadPercent": 50 }` (D-021 defaults) |
+| `PUT /api/admin/settings/estimate` | the same shape | 200; 400 outside windowDays 1–90, minSamples 1–100, percentiles 0–100, initialSpreadPercent 0–99, or `Percentila de jos trebuie să fie mai mică decât cea de sus.` |
