@@ -1,6 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { position } from './domain/position';
+import { WaitEstimate } from './domain/wait-estimate';
+import { EstimateService } from './estimate.service';
 import { QueueEvents } from './queue-events';
 import { serviceDay } from './domain/service-day';
 import { TicketLimitService } from './ticket-limit';
@@ -20,6 +22,8 @@ export interface PublicTicket {
   status: string;
   ahead: number | null;
   counterName: string | null;
+  /** D-021: only while WAITING; null when no open counter serves the service. */
+  estimate: WaitEstimate | null;
 }
 
 export function ticketCode(letter: string, number: number): string {
@@ -37,6 +41,7 @@ export class TicketsService {
     private readonly prisma: PrismaService,
     private readonly limit: TicketLimitService,
     private readonly events: QueueEvents,
+    private readonly estimates: EstimateService,
   ) {}
 
   activeServices() {
@@ -81,12 +86,15 @@ export class TicketsService {
       throw new NotFoundException('Bonul nu există.');
     }
     let ahead: number | null = null;
+    let estimate: WaitEstimate | null = null;
     if (ticket.status === 'WAITING') {
+      // Every service's queue: people ahead in another service can share a counter (W-03).
       const queue = await this.prisma.ticket.findMany({
-        where: { serviceId: ticket.serviceId, serviceDay: ticket.serviceDay, status: 'WAITING' },
+        where: { serviceDay: ticket.serviceDay, status: 'WAITING' },
         select: { id: true, serviceId: true, number: true, createdAt: true, status: true },
       });
       ahead = position(ticket, queue);
+      estimate = await this.estimates.forTicket(ticket, queue, new Date());
     }
     const atCounter = ticket.status === 'CALLED' || ticket.status === 'SERVING';
     return {
@@ -95,6 +103,7 @@ export class TicketsService {
       status: ticket.status,
       ahead,
       counterName: atCounter ? (ticket.counter?.name ?? null) : null,
+      estimate,
     };
   }
 }

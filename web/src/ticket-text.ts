@@ -16,6 +16,19 @@ function aheadText(ahead: number): string {
   return `Mai sunt ${withDe(ahead)} persoane înaintea ta.`;
 }
 
+// A no-break space keeps "min" with its number on a narrow phone.
+const MIN = '\u00a0min';
+
+/** D-021: the estimated wait, always as an interval unless both ends are the same. */
+export function estimateText(estimate: NonNullable<PublicTicket['estimate']>): string {
+  const { lowMin, highMin } = estimate;
+  if (highMin === 0) return 'Timp estimat de așteptare: sub un minut';
+  if (lowMin === highMin) return `Timp estimat de așteptare: circa ${lowMin}${MIN}`;
+  return `Timp estimat de așteptare: ${lowMin}–${highMin}${MIN}`;
+}
+
+export const NO_ESTIMATE_TEXT = 'Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.';
+
 /** What the client should know now about their turn. */
 export function turnText(ticket: PublicTicket): string {
   switch (ticket.status) {

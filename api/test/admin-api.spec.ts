@@ -152,4 +152,23 @@ describe('admin configuration: services, counters, breaks (R-01)', () => {
     const shown = await agent.get('/api/admin/settings/kiosk-reset').expect(200);
     expect(shown.body).toEqual({ seconds: 30 });
   });
+  it('lets only an ADMIN set the estimate rule, default 14 days, 10 times, 25th–75th percentile, ± 50% (D-021)', async () => {
+    const rule = { windowDays: 28, minSamples: 5, lowPercentile: 10, highPercentile: 90, initialSpreadPercent: 25 };
+    const { agent: operator } = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+    await operator.put('/api/admin/settings/estimate').send(rule).expect(403);
+    const { agent } = await admin();
+
+    const shownDefault = await agent.get('/api/admin/settings/estimate').expect(200);
+    expect(shownDefault.body).toEqual({ windowDays: 14, minSamples: 10, lowPercentile: 25, highPercentile: 75, initialSpreadPercent: 50 });
+    await agent.put('/api/admin/settings/estimate').send({ ...rule, windowDays: 0 }).expect(400);
+    await agent.put('/api/admin/settings/estimate').send({ ...rule, minSamples: 0 }).expect(400);
+    await agent.put('/api/admin/settings/estimate').send({ ...rule, highPercentile: 101 }).expect(400);
+    await agent.put('/api/admin/settings/estimate').send({ ...rule, initialSpreadPercent: 100 }).expect(400);
+    const reversed = await agent.put('/api/admin/settings/estimate').send({ ...rule, lowPercentile: 75, highPercentile: 75 }).expect(400);
+    expect(reversed.body.message).toBe('Percentila de jos trebuie să fie mai mică decât cea de sus.');
+    await agent.put('/api/admin/settings/estimate').send(rule).expect(200);
+
+    const shown = await agent.get('/api/admin/settings/estimate').expect(200);
+    expect(shown.body).toEqual(rule);
+  });
 });

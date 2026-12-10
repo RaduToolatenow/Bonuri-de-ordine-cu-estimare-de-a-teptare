@@ -66,6 +66,8 @@ export interface PublicTicket {
   status: TicketStatus;
   ahead: number | null;
   counterName: string | null;
+  /** D-021: while WAITING; null when no open counter serves the service. */
+  estimate: { lowMin: number; highMin: number } | null;
 }
 
 export const ticket = (token: string) => request<PublicTicket>('GET', `/api/tickets/${encodeURIComponent(token)}`);

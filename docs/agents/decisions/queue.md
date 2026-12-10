@@ -30,7 +30,7 @@
 - **Rejected:** A guessed interleaving rule before the interview.
 - **Evidence:** api/src/queue/domain/position.ts (arrival order for the people ahead), api/src/queue/domain/next-ticket.ts (the call); tests position.spec.ts, next-ticket.spec.ts › picks the oldest waiting ticket among the services the counter serves.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-08
+- **Confirmed:** 2026-12-10
 
 ## D-015 · Console flow: call, start, finish
 - **Status:** approved
@@ -40,7 +40,7 @@
 - **Rejected:** Call → Finish without a start step (the walk to the counter and absent clients would count as service time).
 - **Evidence:** api/src/queue/domain/console-actions.ts applyAction, api/src/queue/absent-setting.ts; tests console-actions.spec.ts › allows each action only from its statuses, console-api.spec.ts › refuses absent after one call and allows it after a recall, then follows the admin setting.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-10
 
 ## D-016 · Transfer keeps the ticket's code and arrival time
 - **Status:** approved
@@ -50,7 +50,7 @@
 - **Rejected:** Going to the back of the new queue; renumbering on transfer (the client's code would change).
 - **Evidence:** api/prisma/migrations/20261208100000_ticket_issuing_service/migration.sql, api/src/queue/console.service.ts act; tests console-api.spec.ts › transfers a ticket to another service with its code and arrival time (D-016), tickets-api.spec.ts › numbers by the issuing service, so a ticket transferred into B leaves B its own numbers (D-016).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-08
+- **Confirmed:** 2026-12-10
 
 ## D-017 · Live events are bare signals
 - **Status:** approved
@@ -80,4 +80,13 @@
 - **Rejected:** Waiting for the interview; a third Pauze tab; showing past breaks; editing a break.
 - **Evidence:** api/src/admin/admin.controller.ts:105 (the list from `from`), web/src/CounterBreaks.tsx, web/src/bucharest-time.ts; tests admin-api.spec.ts › lists a counter's breaks that end at or after `from`, by start time (D-020), bucharest-time.test.tsx, CounterBreaks.test.tsx, e2e/admin.spec.ts › an admin adds a break to a counter in Bucharest time, sees it, and deletes it (D-020); screenshots docs/design/screens/DS-004-breaks*.png; on the live site the admin added and deleted a break (done by the user, 2026-12-10; PR #50).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-10
+
+## D-021 · The wait estimate simulates the queue with measured service times
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** A waiting ticket's estimate is an interval in whole minutes. Short and long service times are the 25th and 75th percentile of the service times (STARTED → FINISHED, D-015) of DONE tickets finished in the last 14 days, per service + counter + hour of day (Europe/Bucharest); a group with fewer than 10 times falls back to service + hour, then to the service, then to the service's initial duration ± 50%. The open counters, their current tickets and their breaks (D-020) are simulated in D-014 order, once with the short and once with the long times; the wait ends when a counter calls the ticket. No open counter serving the service gives no estimate. The five values are one admin setting, `estimate`.
+- **Why:** T-03, W-03 and W-04 ask for an estimate from measured times that counts the counters serving the service now, the breaks and the people ahead in other services, shown as an honest interval. The user chose the values on 2026-12-10.
+- **Rejected:** a single number when the interval is narrow; the mean ± 1 standard deviation; the last 50 times per group; no estimate before measured times exist.
+- **Evidence:** api/src/queue/domain/service-times.ts:42, api/src/queue/domain/wait-estimate.ts:59, api/src/queue/estimate.service.ts:18, api/src/queue/tickets.service.ts:97, api/src/queue/estimate-setting.ts, api/src/admin/admin.controller.ts:176, web/src/ticket-text.ts, web/src/TicketPage.tsx:79; tests service-times.spec.ts, wait-estimate.spec.ts, tickets-api.spec.ts › estimates the wait from the initial duration ± 50% before any service time is measured (D-021); › estimates from the service times of the last 14 days and ignores older ones (D-021); admin-api.spec.ts › lets only an ADMIN set the estimate rule (D-021); TicketPage.test.tsx › shows the estimated wait as an interval while waiting, and says so when there is none (D-021); screenshots docs/design/screens/DS-005*.png.
+- **Source:** user · confidence high

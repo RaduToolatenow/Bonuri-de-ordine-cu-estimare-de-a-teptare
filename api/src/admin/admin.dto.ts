@@ -100,3 +100,32 @@ export class KioskResetDto {
   @Max(300, { message: 'Cel mult 300 de secunde.' })
   seconds!: number;
 }
+
+/** D-021: the estimate rule. A window past 90 days or 100 times per group is past any real use. */
+export class EstimateRuleDto {
+  @IsInt({ message: 'Numărul de zile trebuie să fie întreg.' })
+  @Min(1, { message: 'Cel puțin o zi.' })
+  @Max(90, { message: 'Cel mult 90 de zile.' })
+  windowDays!: number;
+
+  @IsInt({ message: 'Numărul de durate trebuie să fie întreg.' })
+  @Min(1, { message: 'Este nevoie de cel puțin o durată.' })
+  @Max(100, { message: 'Cel mult 100 de durate.' })
+  minSamples!: number;
+
+  @IsInt({ message: 'Percentila trebuie să fie un număr întreg.' })
+  @Min(0, { message: 'Percentila este între 0 și 100.' })
+  @Max(100, { message: 'Percentila este între 0 și 100.' })
+  lowPercentile!: number;
+
+  @IsInt({ message: 'Percentila trebuie să fie un număr întreg.' })
+  @Min(0, { message: 'Percentila este între 0 și 100.' })
+  @Max(100, { message: 'Percentila este între 0 și 100.' })
+  highPercentile!: number;
+
+  // Below 100%, so the short time of the initial duration stays above zero.
+  @IsInt({ message: 'Procentul trebuie să fie întreg.' })
+  @Min(0, { message: 'Procentul este între 0 și 99.' })
+  @Max(99, { message: 'Procentul este între 0 și 99.' })
+  initialSpreadPercent!: number;
+}

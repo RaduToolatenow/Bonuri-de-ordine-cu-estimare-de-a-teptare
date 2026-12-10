@@ -78,6 +78,55 @@ describe('taking a ticket (R-02, D-012)', () => {
     expect(shown.body).not.toHaveProperty('id');
   });
 
+  const counter = (serviceId: string, active = true) =>
+    ctx.prisma.counter.create({ data: { name: `Ghișeul ${active ? 'deschis' : 'închis'}`, active, services: { create: [{ serviceId }] } } });
+
+  /** A served ticket of an old service day, `minutes` long, finished `daysAgo` days ago. */
+  const served = (serviceId: string, counterId: string, number: number, minutes: number, daysAgo: number) => {
+    const finishedAt = new Date(Date.now() - daysAgo * 24 * 60 * 60_000);
+    const startedAt = new Date(finishedAt.getTime() - minutes * 60_000);
+    return ctx.prisma.ticket.create({
+      data: { serviceId, issuingServiceId: serviceId, serviceDay: new Date('2026-01-01'), number, status: 'DONE', counterId, startedAt, finishedAt },
+    });
+  };
+
+  const takeTwo = async (serviceId: string) => {
+    await request(http()).post('/api/tickets').send({ serviceId });
+    const second = await request(http()).post('/api/tickets').send({ serviceId });
+    return request(http()).get(`/api/tickets/${second.body.publicToken}`).expect(200);
+  };
+
+  it('estimates the wait from the initial duration ± 50% before any service time is measured (D-021)', async () => {
+    const a = await ctx.prisma.service.create({ data: { letter: 'A', name: 'Serviciul A', initialDurationSec: 600 } });
+    await counter(a.id);
+
+    const shown = await takeTwo(a.id);
+
+    expect(shown.body).toMatchObject({ ahead: 1, estimate: { lowMin: 5, highMin: 15 } });
+  });
+
+  it('estimates from the service times of the last 14 days and ignores older ones (D-021)', async () => {
+    const a = await service('A');
+    const open = await counter(a.id);
+    for (let number = 1; number <= 10; number += 1) {
+      await served(a.id, open.id, number, 4, 1);
+      await served(a.id, open.id, 100 + number, 20, 20);
+    }
+
+    const shown = await takeTwo(a.id);
+
+    expect(shown.body.estimate).toEqual({ lowMin: 4, highMin: 4 });
+  });
+
+  it('gives no estimate when no open counter serves the service (D-021)', async () => {
+    const a = await service('A');
+    await counter(a.id, false);
+
+    const shown = await takeTwo(a.id);
+
+    expect(shown.body).toMatchObject({ ahead: 1, estimate: null });
+  });
+
   it('answers 404 to an unknown token and 400 to one that is not a token', async () => {
     await request(http()).get('/api/tickets/00000000-0000-4000-8000-000000000000').expect(404);
     await request(http()).get('/api/tickets/nu-e-token').expect(400);

@@ -60,6 +60,9 @@ The number of calls reads "chemat o dată", "chemat de 2 ori".
 **Display labels** (interface, DS-006): Bonuri chemate (the heading), Urmează (the next codes per
 service), Acum (the newest call), Liber (a counter with no ticket).
 
+**Estimate labels** (interface, DS-005, D-021): Timp estimat de așteptare: 8–15 min; circa 4 min when
+both ends are the same; sub un minut at 0; Nu putem estima timpul acum when no open counter serves the service.
+
 **Kiosk labels** (interface, DS-007): Alege serviciul (the heading), Bonul tău (the taken ticket),
 Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
 

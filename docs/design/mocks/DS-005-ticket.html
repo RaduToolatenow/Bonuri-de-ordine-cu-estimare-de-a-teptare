@@ -126,6 +126,15 @@
         border-radius: var(--radius);
       }
       .live-note { margin: 0; color: var(--color-muted); font-size: var(--font-size-small); }
+      /* D-021: the estimated wait, under the turn, only while waiting. */
+      .estimate {
+        margin: 0 0 var(--space-4);
+        font-weight: var(--font-weight-medium);
+        overflow-wrap: anywhere;
+        /* Balanced lines keep the interval and its unit together on a narrow phone. */
+        text-wrap: balance;
+      }
+      .estimate-none { color: var(--color-muted); font-weight: var(--font-weight-regular); }
     </style>
   </head>
   <body>
@@ -143,11 +152,13 @@
             <p class="ticket-status"><strong>În așteptare</strong></p>
           </div>
           <p class="turn" aria-live="polite">Mai sunt 2 persoane înaintea ta.</p>
+          <p class="estimate">Timp estimat de așteptare: 8–15 min</p>
           <p class="live-note">Pagina se actualizează singură.</p>
         </div>
       </section>
 
-      <!-- 2. Waiting, nobody ahead (and one ahead: "Mai este o persoană înaintea ta.") -->
+      <!-- 2. Waiting, nobody ahead (and one ahead: "Mai este o persoană înaintea ta.").
+           The estimate reads "sub un minut" at 0–0, "circa 4 min" when both ends are equal (D-021). -->
       <section>
         <p class="mock-label">2 · Urmează</p>
         <div class="card">
@@ -160,6 +171,7 @@
             <p class="ticket-status"><strong>În așteptare</strong></p>
           </div>
           <p class="turn" aria-live="polite">Nu mai este nimeni înaintea ta. Urmezi.</p>
+          <p class="estimate">Timp estimat de așteptare: sub un minut</p>
           <p class="live-note">Pagina se actualizează singură.</p>
         </div>
       </section>
@@ -259,6 +271,25 @@
             <p class="ticket-status"><strong>În așteptare</strong></p>
           </div>
           <p class="turn" aria-live="polite">Mai sunt 2 persoane înaintea ta.</p>
+          <p class="estimate">Timp estimat de așteptare: 8–15 min</p>
+        </div>
+      </section>
+
+      <!-- 13. No open counter serves the service: no estimate (D-021) -->
+      <section>
+        <p class="mock-label">13 · Fără estimare</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Bonul tău</h1>
+          <div class="ticket">
+            <p class="ticket-label">Bon</p>
+            <p class="ticket-code">A047</p>
+            <p class="ticket-service">Recoltare analize</p>
+            <p class="ticket-status"><strong>În așteptare</strong></p>
+          </div>
+          <p class="turn" aria-live="polite">Mai este o persoană înaintea ta.</p>
+          <p class="estimate estimate-none">Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.</p>
+          <p class="live-note">Pagina se actualizează singură.</p>
         </div>
       </section>
 

@@ -17,8 +17,7 @@
 
 ### C-001 · HTTP API under /api
 - **Status:** approved
-- **Interface:** HTTP routes under `/api`, JSON (D-018 added `GET /api/kiosk` and `/api/admin/settings/kiosk-reset`; D-020 added `GET /api/admin/counters/:id/breaks`), and one server-sent event stream, `GET /api/stream` (D-017); session cookie `sid`; documented in [API.md](../API.md).
+- **Interface:** HTTP routes under `/api`, JSON (D-018 added `GET /api/kiosk` and `/api/admin/settings/kiosk-reset`; D-020 added `GET /api/admin/counters/:id/breaks`; D-021 added `estimate` to `GET /api/tickets/:token` and `/api/admin/settings/estimate`), and one server-sent event stream, `GET /api/stream` (D-017); session cookie `sid`; documented in [API.md](../API.md).
 - **Consumers:** the React app in `web/` (same origin, D-001: `web/src/api.ts`, and `web/src/useLiveRefresh.ts` for the stream) and `scripts/smoke.sh`.
 - **Evidence:** api/src/auth/auth.controller.ts, api/src/users/users.controller.ts, api/src/health/health.controller.ts; tests in api/test/.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-12-09
