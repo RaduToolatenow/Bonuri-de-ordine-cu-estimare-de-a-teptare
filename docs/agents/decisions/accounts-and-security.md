@@ -59,6 +59,7 @@
 - **Rejected:** Keeping D-006 and relying only on strong passwords (no limit on guessing); a lower per-email limit (a staff member on several devices would lock themselves out sooner). Accepted trade-off: anyone who knows a staff email can lock that account out for 15 minutes at a time.
 - **Evidence:** api/src/auth/auth.service.ts refuseIfBlocked; tests api/test/auth.spec.ts › blocks an email after 20 failures spread over different IPs, even with the right password (D-022), › blocks the sixth attempt after 5 failures with 429, even with the right password (D-006), › answers a wrong password and an unknown email with the same 401 message. Live (2026-12-10 11:55 UTC, after #54): from one IP with a made-up email, after 5 failures (see D-023) one more wrong login answered 429 `Prea multe încercări. Mai încearcă peste 15 min.`, and another made-up email from the same IP still answered 401. The limit of 20 per email across IPs was not probed on live: Cloudflare refuses a forged CF-Connecting-IP (D-019), so it needs 20 real client addresses.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-023 · A rate limit checks and records an attempt in one step
 - **Status:** approved
@@ -68,3 +69,4 @@
 - **Rejected:** Counting and inserting without a lock (the race above); holding the lock during the password check (every login from one IP would wait about 1.6 s on the previous one); an in-memory lock (several instances, lost on restart).
 - **Evidence:** api/src/queue/ticket-limit.ts take, api/src/auth/auth.service.ts recordAttemptUnlessBlocked; tests api/test/tickets-api.spec.ts › never takes more tickets than the limit when requests arrive at once (D-023), api/test/auth.spec.ts › refuses parallel attempts past the limit before checking any password (D-023). Live (2026-12-10 11:55 UTC, after #54): 12 parallel wrong logins for a made-up email answered 5 × 401 and 7 × 429. The ticket limit was not probed on live, to keep test tickets out of the real queue.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
