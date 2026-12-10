@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-008 · Comutator de temă · mock</title>
+    <!-- The real tokens and font, so the mock and the app cannot drift (D-025, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <style>
+      /* Mock only: the page scaffolding and the frames that stand for whole screens. */
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-family);
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+      }
+      .mock-page { padding: var(--space-5) var(--space-3); }
+      .mock-page > h1 { margin: 0 0 var(--space-4); font-size: var(--font-size-title); }
+      .mock-label {
+        margin: 0 0 var(--space-2);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .mock-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-5);
+        margin-bottom: var(--space-6);
+      }
+      /* A frame stands for a whole screen; the switch sits in its corner as it will sit in the window's. */
+      .mock-screen {
+        position: relative;
+        width: 100%;
+        min-height: calc(var(--space-6) * 9);
+        padding: var(--space-4) var(--space-3) calc(var(--control-height) + var(--space-5));
+        background: var(--color-bg);
+        border: var(--border-width) dashed var(--color-border-strong);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .mock-screen .theme-switch { position: absolute; }
+      .mock-screens {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--content-width) + var(--space-6))), 1fr));
+        gap: var(--space-5);
+      }
+      .mock-screens .wide { grid-column: 1 / -1; }
+
+      /* Bits of the existing screens, enough to judge the switch against them. */
+      .card {
+        max-width: var(--content-width);
+        margin: 0 auto;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .brand {
+        margin: 0 0 var(--space-3);
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-small);
+      }
+      .card h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-display); line-height: var(--line-height-tight); }
+      .fake-input {
+        min-height: var(--control-height);
+        margin-bottom: var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        background: var(--color-surface);
+      }
+      .button {
+        display: block;
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border: 0;
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        margin-top: var(--space-2);
+      }
+      .service {
+        display: block;
+        width: 100%;
+        min-height: var(--control-height);
+        margin-bottom: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        color: var(--color-primary);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        text-align: left;
+      }
+      .display-head { display: flex; justify-content: space-between; align-items: baseline; }
+      .display-head h2 { margin: 0 0 var(--space-4); font-size: var(--font-size-title); }
+      .display-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+      .display-cell {
+        padding: var(--space-3);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+      }
+      .display-cell p { margin: 0; color: var(--color-muted); }
+      .display-cell strong {
+        display: block;
+        color: var(--color-primary);
+        font-size: var(--font-size-ticket-compact);
+        line-height: var(--line-height-tight);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---- DS-008: the theme switch, written as the app will write it (web/src/styles.css). ---- */
+      .theme-switch {
+        position: fixed;
+        right: var(--space-3);
+        bottom: var(--space-3);
+        display: inline-flex;
+        gap: var(--space-1);
+        margin: 0;
+        padding: var(--space-1);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .theme-switch legend {
+        /* The group keeps its name for screen readers; nobody needs to see it. */
+        position: absolute;
+        width: var(--border-width);
+        height: var(--border-width);
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .theme-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .theme-face {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--control-height);
+        min-width: var(--control-height);
+        justify-content: center;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+        transition: background-color var(--duration), color var(--duration);
+      }
+      .theme-face:hover { color: var(--color-text); }
+      .theme-option input:checked + .theme-face {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: var(--font-weight-bold);
+      }
+      .theme-option input:focus-visible + .theme-face,
+      .theme-option.focus .theme-face { box-shadow: var(--focus-ring); }
+      .theme-icon { font-size: var(--font-size-body); line-height: 1; }
+      /* Phone: icons only; each radio keeps its label as its accessible name. */
+      @media (max-width: 47.99rem) {
+        .theme-face { padding: var(--space-1); }
+        .theme-text {
+          position: absolute;
+          width: var(--border-width);
+          height: var(--border-width);
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+      }
+      /* Screens keep room at the bottom so the switch never covers their last line. */
+      .has-theme-switch { padding-bottom: calc(var(--control-height) + var(--space-5)); }
+      /* In the mock's own rows the switch is shown in place, not fixed. */
+      .mock-row .theme-switch { position: static; }
+    </style>
+  </head>
+  <body>
+    <main class="mock-page">
+      <h1>DS-008 · Comutator de temă</h1>
+
+      <p class="mock-label">1 · Cele trei alegeri (Auto e implicit: urmează dispozitivul)</p>
+      <div class="mock-row">
+        <fieldset class="theme-switch">
+          <legend>Tema</legend>
+          <label class="theme-option"><input type="radio" name="t1" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+          <label class="theme-option"><input type="radio" name="t1" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+          <label class="theme-option"><input type="radio" name="t1" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+        </fieldset>
+        <fieldset class="theme-switch">
+          <legend>Tema</legend>
+          <label class="theme-option"><input type="radio" name="t2" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+          <label class="theme-option"><input type="radio" name="t2" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+          <label class="theme-option"><input type="radio" name="t2" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+        </fieldset>
+        <fieldset class="theme-switch">
+          <legend>Tema</legend>
+          <label class="theme-option"><input type="radio" name="t3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+          <label class="theme-option"><input type="radio" name="t3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+          <label class="theme-option"><input type="radio" name="t3" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+        </fieldset>
+      </div>
+
+      <p class="mock-label">2 · Focus de la tastatură (săgețile mută alegerea)</p>
+      <div class="mock-row">
+        <fieldset class="theme-switch">
+          <legend>Tema</legend>
+          <label class="theme-option"><input type="radio" name="t4" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+          <label class="theme-option focus"><input type="radio" name="t4" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+          <label class="theme-option"><input type="radio" name="t4" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+        </fieldset>
+      </div>
+
+      <p class="mock-label">3 · Pe ecrane: colțul din dreapta jos, cu loc liber sub conținut</p>
+      <div class="mock-screens">
+        <section>
+          <p class="mock-label">Autentificare (DS-001)</p>
+          <div class="mock-screen">
+            <div class="card">
+              <p class="brand">Bonuri de ordine</p>
+              <h2>Autentificare</h2>
+              <div class="fake-input"></div>
+              <div class="fake-input"></div>
+              <span class="button">Intră în cont</span>
+            </div>
+            <fieldset class="theme-switch">
+              <legend>Tema</legend>
+              <label class="theme-option"><input type="radio" name="s1" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+              <label class="theme-option"><input type="radio" name="s1" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+              <label class="theme-option"><input type="radio" name="s1" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+            </fieldset>
+          </div>
+        </section>
+
+        <section>
+          <p class="mock-label">Ia un bon pe telefon (DS-007), listă lungă derulată până jos</p>
+          <div class="mock-screen">
+            <p class="brand">Bonuri de ordine</p>
+            <span class="service">Recoltare analize</span>
+            <span class="service">Programări consultații de specialitate și investigații imagistice</span>
+            <span class="service">Eliberare rezultate</span>
+            <span class="service">Internări</span>
+            <span class="service">Casierie</span>
+            <fieldset class="theme-switch">
+              <legend>Tema</legend>
+              <label class="theme-option"><input type="radio" name="s2" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+              <label class="theme-option"><input type="radio" name="s2" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+              <label class="theme-option"><input type="radio" name="s2" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="wide">
+          <p class="mock-label">Afișaj în sală (DS-006)</p>
+          <div class="mock-screen">
+            <div class="display-head">
+              <h2>Bonuri chemate</h2>
+              <p class="brand">Bonuri de ordine</p>
+            </div>
+            <div class="display-grid">
+              <div class="display-cell"><p>Ghișeul 1</p><strong>A047</strong></div>
+              <div class="display-cell"><p>Ghișeul 2</p><strong>B012</strong></div>
+              <div class="display-cell"><p>Ghișeul 3</p><strong>A048</strong></div>
+            </div>
+            <fieldset class="theme-switch">
+              <legend>Tema</legend>
+              <label class="theme-option"><input type="radio" name="s3" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+              <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+              <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+            </fieldset>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
