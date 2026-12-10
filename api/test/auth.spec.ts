@@ -79,6 +79,34 @@ describe('authentication', () => {
     }
   });
 
+  it('blocks an email after 20 failures spread over different IPs, even with the right password (D-022)', async () => {
+    ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, true);
+    try {
+      const login = (client: string, email: string, password: string) =>
+        request(http()).post('/api/auth/login').set('CF-Connecting-IP', client).send({ email, password });
+      for (let attempt = 1; attempt <= 20; attempt += 1) {
+        await login(`203.0.113.${attempt}`, OPERATOR, 'gresita-dar-lunga').expect(401);
+      }
+
+      const blocked = await login('203.0.113.21', OPERATOR, TEST_PASSWORD);
+      expect(blocked.status).toBe(429);
+      expect(blocked.body.message).toMatch(/Prea multe încercări/);
+      await login('203.0.113.21', 'altcineva@test.example', 'gresita-dar-lunga').expect(401);
+    } finally {
+      ctx.app.set(CLIENT_IP_FROM_CLOUDFLARE, false);
+    }
+  });
+
+  it('refuses parallel attempts past the limit before checking any password (D-023)', async () => {
+    const answers = await Promise.all(
+      Array.from({ length: 12 }, () => request(http()).post('/api/auth/login').send({ email: OPERATOR, password: 'gresita-dar-lunga' })),
+    );
+
+    expect(answers.filter((answer) => answer.status === 401)).toHaveLength(5);
+    expect(answers.filter((answer) => answer.status === 429)).toHaveLength(7);
+    expect(await ctx.prisma.loginFailure.count()).toBe(5);
+  });
+
   it('answers a malformed login body with 400, not 500', async () => {
     const res = await request(http()).post('/api/auth/login').send({ email: 'nu-e-email', role: 'ADMIN' });
 
