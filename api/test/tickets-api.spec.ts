@@ -153,6 +153,17 @@ describe('taking a ticket (R-02, D-012)', () => {
     expect(blocked.body.message).toMatch(/Prea multe bonuri/);
   });
 
+  it('never takes more tickets than the limit when requests arrive at once (D-023)', async () => {
+    const a = await service('A');
+    await ctx.prisma.setting.create({ data: { key: 'ticketRateLimit', value: { max: 3, windowMinutes: 10 } } });
+
+    const answers = await Promise.all(Array.from({ length: 12 }, () => request(http()).post('/api/tickets').send({ serviceId: a.id })));
+
+    expect(answers.filter((answer) => answer.status === 201)).toHaveLength(3);
+    expect(answers.filter((answer) => answer.status === 429)).toHaveLength(9);
+    expect(await ctx.prisma.ticketRequest.count()).toBe(3);
+  });
+
   it('counts tickets by the address Cloudflare names, whatever X-Forwarded-For says (D-019)', async () => {
     const a = await service('A');
     await ctx.prisma.setting.create({ data: { key: 'ticketRateLimit', value: { max: 2, windowMinutes: 10 } } });

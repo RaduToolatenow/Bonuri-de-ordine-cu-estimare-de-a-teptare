@@ -24,7 +24,7 @@ erDiagram
 | Table | Purpose |
 |---|---|
 | `users` | accounts: CLIENT, OPERATOR, SUPERVISOR, ADMIN (D-005); argon2id password hash |
-| `login_failures` | failed logins per email and IP, for the attempt limit (D-006) |
+| `login_failures` | failed logins per email and IP, for the attempt limit (D-022); a row is written before the password check and removed on success (D-023) |
 | `session` | express-session sessions (connect-pg-simple) |
 | `services` | what a client comes for: letter (A, B…), name, initial duration in seconds |
 | `counters` | the desks (ghișee) |
@@ -35,7 +35,7 @@ erDiagram
 | `tickets` | number per issuing service and day (a transfer changes `service_id`, never `issuing_service_id`, D-016), public token for the phone page, status, priority, urgency, counter, times |
 | `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03) |
 | `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012), `absentAfterCalls` (D-015); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
-| `ticket_requests` | tickets taken per IP, for the limit of D-012; rows older than the window are pruned |
+| `ticket_requests` | tickets taken per IP, for the limit of D-012, counted and written under a lock (D-023); rows older than the window are pruned |
 
 ## Rules held by the database
 - `tickets (issuing_service_id, service_day, number)` unique: no two tickets share a number on a day.

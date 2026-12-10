@@ -8,5 +8,7 @@
 <!-- graffino-agentic:end -->
 
 ## Index
+### [Accounts and security](decisions/accounts-and-security.md)
+- D-006 · Login attempt limit · _superseded-by D-022_
 
 ---

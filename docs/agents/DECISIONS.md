@@ -9,10 +9,11 @@
 ## Index
 ### [Accounts and security](decisions/accounts-and-security.md)
 - D-005 · Client accounts are optional
-- D-006 · Login attempt limit
 - D-007 · Security headers on every response
 - D-012 · Taking a ticket is public, limited per IP
 - D-019 · The client IP is Cloudflare's CF-Connecting-IP in production
+- D-022 · Login attempt limit, also per account
+- D-023 · A rate limit checks and records an attempt in one step
 
 ### [Design](decisions/design.md)
 - D-010 · Calm public-service visual style

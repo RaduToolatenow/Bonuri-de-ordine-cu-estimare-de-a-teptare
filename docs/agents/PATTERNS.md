@@ -9,6 +9,7 @@
 - PATTERN-001 · A mock links the app's tokens file, never copies values · candidate
 - PATTERN-002 · A configuration form shows the server's message, never its own copy of the rule · candidate
 - PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails · candidate
+- PATTERN-004 · A rate limit counts and records under an advisory lock · candidate
 
 ---
 
@@ -39,3 +40,11 @@
 - **Why:** The database is the only source of state (D-004): a dropped stream or a failed reload must never blank a screen people are watching.
 - **Source:** code · confidence medium
 - **Confirmed:** 2026-12-09
+
+## PATTERN-004 · A rate limit counts and records under an advisory lock
+- **Status:** candidate
+- **Use when:** A new limit counts rows per IP, per account or per other key (for example a limit on `GET /api/stream`, Q-010).
+- **How:** In one `prisma.$transaction`, first lock the key with `tx.$executeRaw` running `SELECT pg_advisory_xact_lock(hashtextextended('<kind>:<key>', 0))`, then prune, count, and insert the attempt row or throw 429. Do slow work (a password hash) after the commit, never under the lock. With several keys, take the locks in one fixed order.
+- **Example:** api/src/queue/ticket-limit.ts take, api/src/auth/auth.service.ts recordAttemptUnlessBlocked
+- **Why:** D-023: without the lock, requests arriving at once all see a count under the limit. An advisory lock does for a key what `SELECT … FOR UPDATE` does for a row (console.service.ts).
+- **Source:** code · confidence medium

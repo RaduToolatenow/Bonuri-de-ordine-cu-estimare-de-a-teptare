@@ -90,7 +90,7 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   priority after a tolerance, and a wait estimate shown as an honest interval, validated
   against timed field observations.
 - **Client:** not chosen yet (Q-001). Personal variables stay blank until the interview.
-- **Built so far:** health check, login with an attempt limit (D-006), four roles checked on
+- **Built so far:** health check, login with an attempt limit (D-022, D-023), four roles checked on
   the server (D-005), security headers (D-007), the full queue schema with its database rules
   (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-010),
   the login screen with the signed-in card (DS-001, DS-002), the admin configuration API,
@@ -113,7 +113,7 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 108 API + 87 web tests; needs PostgreSQL running
+npm test                      # 111 API + 87 web tests; needs PostgreSQL running
 npm run e2e                   # 10 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
