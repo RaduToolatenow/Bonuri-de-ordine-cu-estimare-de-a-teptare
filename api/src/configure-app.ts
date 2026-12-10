@@ -1,10 +1,12 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import connectPgSimple from 'connect-pg-simple';
+import { json, urlencoded } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import session from 'express-session';
 import { CLIENT_IP_FROM_CLOUDFLARE } from './client-ip';
 import { requireEnv } from './env';
+import { bodyErrors, ErrorMessagesFilter, validationErrors } from './error-messages';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
@@ -41,7 +43,10 @@ export function configureApp(app: NestExpressApplication) {
   app.use(securityHeaders(isProduction));
 
   app.setGlobalPrefix('api');
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  // The app creates the body parsers itself (bodyParser: false), so their errors get Romanian words (C-001).
+  app.use(json(), urlencoded({ extended: true }), bodyErrors);
+  app.useGlobalFilters(new ErrorMessagesFilter());
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, exceptionFactory: validationErrors }));
 
   const PgStore = connectPgSimple(session);
   const store = new PgStore({ conString: requireEnv('DATABASE_URL'), tableName: 'session' });

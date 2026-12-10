@@ -38,6 +38,9 @@ import {
   UpdateServiceDto,
 } from './admin.dto';
 
+/** A path id that is not a UUID answers 400 in Romanian (C-001). */
+const ID_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Id-ul nu este valid.') });
+
 /** R-01: the configuration. Only ADMIN writes it; the routes are thin over Prisma. */
 @Controller('admin')
 @UseGuards(SessionGuard)
@@ -67,7 +70,7 @@ export class AdminController {
   }
 
   @Patch('services/:id')
-  async updateService(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateServiceDto) {
+  async updateService(@Param('id', ID_PIPE) id: string, @Body() body: UpdateServiceDto) {
     await this.mustExist('service', id);
     return this.announce(await this.prisma.service.update({ where: { id }, data: body }));
   }
@@ -82,7 +85,7 @@ export class AdminController {
   }
 
   @Patch('counters/:id')
-  async updateCounter(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateCounterDto) {
+  async updateCounter(@Param('id', ID_PIPE) id: string, @Body() body: UpdateCounterDto) {
     await this.mustExist('counter', id);
     try {
       return this.announce(await this.prisma.counter.update({ where: { id }, data: body }));
@@ -92,7 +95,7 @@ export class AdminController {
   }
 
   @Put('counters/:id/services')
-  async setCounterServices(@Param('id', ParseUUIDPipe) id: string, @Body() body: CounterServicesDto) {
+  async setCounterServices(@Param('id', ID_PIPE) id: string, @Body() body: CounterServicesDto) {
     await this.mustExist('counter', id);
     const known = await this.prisma.service.count({ where: { id: { in: body.serviceIds } } });
     if (known !== body.serviceIds.length) {
@@ -106,7 +109,7 @@ export class AdminController {
   }
 
   @Get('counters/:id/breaks')
-  async breaks(@Param('id', ParseUUIDPipe) id: string, @Query() query: BreaksQueryDto) {
+  async breaks(@Param('id', ID_PIPE) id: string, @Query() query: BreaksQueryDto) {
     await this.mustExist('counter', id);
     return this.prisma.counterBreak.findMany({
       where: { counterId: id, endsAt: { gte: new Date(query.from) } },
@@ -116,7 +119,7 @@ export class AdminController {
   }
 
   @Post('counters/:id/breaks')
-  async addBreak(@Param('id', ParseUUIDPipe) id: string, @Body() body: BreakDto) {
+  async addBreak(@Param('id', ID_PIPE) id: string, @Body() body: BreakDto) {
     await this.mustExist('counter', id);
     try {
       return await this.prisma.counterBreak.create({
@@ -130,7 +133,7 @@ export class AdminController {
 
   @Delete('counters/:id/breaks/:breakId')
   @HttpCode(204)
-  async removeBreak(@Param('id', ParseUUIDPipe) id: string, @Param('breakId', ParseUUIDPipe) breakId: string): Promise<void> {
+  async removeBreak(@Param('id', ID_PIPE) id: string, @Param('breakId', ID_PIPE) breakId: string): Promise<void> {
     const removed = await this.prisma.counterBreak.deleteMany({ where: { id: breakId, counterId: id } });
     if (removed.count === 0) {
       throw new NotFoundException('Pauza nu există.');

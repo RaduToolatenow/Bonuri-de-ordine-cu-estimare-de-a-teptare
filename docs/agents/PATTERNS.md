@@ -10,6 +10,7 @@
 - PATTERN-002 · A configuration form shows the server's message, never its own copy of the rule · candidate
 - PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails · candidate
 - PATTERN-004 · A rate limit counts and records under an advisory lock · candidate
+- PATTERN-005 · Framework errors get their Romanian text in one place · candidate
 
 ---
 
@@ -47,4 +48,12 @@
 - **How:** In one `prisma.$transaction`, first lock the key with `tx.$executeRaw` running `SELECT pg_advisory_xact_lock(hashtextextended('<kind>:<key>', 0))`, then prune, count, and insert the attempt row or throw 429. Do slow work (a password hash) after the commit, never under the lock. With several keys, take the locks in one fixed order.
 - **Example:** api/src/queue/ticket-limit.ts take, api/src/auth/auth.service.ts recordAttemptUnlessBlocked
 - **Why:** D-023: without the lock, requests arriving at once all see a count under the limit. An advisory lock does for a key what `SELECT … FOR UPDATE` does for a row (console.service.ts).
+- **Source:** code · confidence medium
+
+## PATTERN-005 · Framework errors get their Romanian text in one place
+- **Status:** candidate
+- **Use when:** A new kind of error from Nest, Express or a library reaches the client with its own English text.
+- **How:** Give it a Romanian text where it is raised when the framework allows it (an `exceptionFactory` on a pipe, as `ID_PIPE` in admin.controller.ts and `TOKEN_PIPE` in tickets.controller.ts); otherwise add one case to `api/src/error-messages.ts` (`bodyErrors` for the body parsers, `ErrorMessagesFilter` for the rest). Leave every message the app sets itself untouched, and add a test in api/test/error-messages.spec.ts that checks the status and the Romanian text.
+- **Example:** api/src/error-messages.ts, api/test/error-messages.spec.ts
+- **Why:** C-001 promises a Romanian `message`, and AGENTS.md forbids raw errors reaching the client; one place keeps the words together and stops each controller from translating on its own.
 - **Source:** code · confidence medium
