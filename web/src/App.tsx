@@ -6,10 +6,21 @@ import { ConsolePage } from './ConsolePage';
 import { LoginPage } from './LoginPage';
 import { SignedInCard } from './SignedInCard';
 import { TakeTicketPage } from './TakeTicketPage';
+import { ThemeSwitch } from './ThemeSwitch';
 import { TicketPage } from './TicketPage';
 
-/** The public pages answer by address and need no session; every other address is the staff and client app. */
+/** Every screen, with the theme switch in its corner (DS-008, D-025). */
 export function App() {
+  return (
+    <>
+      <Screen />
+      <ThemeSwitch />
+    </>
+  );
+}
+
+/** The public pages answer by address and need no session; every other address is the staff and client app. */
+function Screen() {
   if (window.location.pathname === '/afisaj') return <DisplayPage />;
   if (window.location.pathname === '/chiosc') return <TakeTicketPage mode="kiosk" />;
   if (window.location.pathname === '/bon') return <TakeTicketPage mode="phone" />;

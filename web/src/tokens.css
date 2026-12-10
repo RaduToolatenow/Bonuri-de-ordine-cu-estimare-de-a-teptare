@@ -1,23 +1,24 @@
 /*
- * Design tokens (D-010). The only place token values live; components use these
+ * Design tokens (D-025). The only place token values live; components use these
  * variables and classes, never raw values or inline styles (CSP, D-007).
- * Light is the default; dark follows the device. Contrast table: docs/design/DESIGN.md.
+ * Each color is light-dark(<light>, <dark>): the device picks, unless the theme switch
+ * (DS-008) sets data-theme on <html>. Contrast table: docs/design/DESIGN.md.
  */
 :root {
   color-scheme: light dark;
 
-  --color-bg: #f5f8f7;
-  --color-surface: #ffffff;
-  --color-border: #d4dddb;
-  --color-border-strong: #6e7f7c;
-  --color-text: #11201e;
-  --color-muted: #4a5b58;
-  --color-primary: #0b6e68;
-  --color-on-primary: #ffffff;
-  --color-focus: #0b6e68;
-  --color-error: #b42318;
-  --color-success: #1c6b3c;
-  --color-warning: #7a4a00;
+  --color-bg: light-dark(#f5f8f7, #0d1615);
+  --color-surface: light-dark(#ffffff, #15211f);
+  --color-border: light-dark(#d4dddb, #2a3a37);
+  --color-border-strong: light-dark(#6e7f7c, #718783);
+  --color-text: light-dark(#11201e, #e7efed);
+  --color-muted: light-dark(#4a5b58, #a3b5b2);
+  --color-primary: light-dark(#0b6e68, #3cc8bc);
+  --color-on-primary: light-dark(#ffffff, #04201d);
+  --color-focus: light-dark(#0b6e68, #7adcd2);
+  --color-error: light-dark(#b42318, #ff8f85);
+  --color-success: light-dark(#1c6b3c, #72d99d);
+  --color-warning: light-dark(#7a4a00, #f0c36a);
 
   --font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-display: clamp(1.75rem, 4vw, 2.5rem);
@@ -45,28 +46,21 @@
   --border-width: 1px;
   /* An inner gap in the surface color, then the ring, so it shows on any background. */
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-focus);
-  --shadow-card: 0 1px 2px rgb(17 32 30 / 0.06), 0 4px 16px rgb(17 32 30 / 0.06);
+  /* light-dark() takes colors only, so the shadow's two colors are switched, not the shadow. */
+  --shadow-card: 0 1px 2px light-dark(rgb(17 32 30 / 0.06), rgb(0 0 0 / 0.4)),
+    0 4px 16px light-dark(rgb(17 32 30 / 0.06), rgb(0 0 0 / 0.3));
   --duration: 150ms;
   --content-width: 26rem;
   --content-width-wide: 48rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0d1615;
-    --color-surface: #15211f;
-    --color-border: #2a3a37;
-    --color-border-strong: #718783;
-    --color-text: #e7efed;
-    --color-muted: #a3b5b2;
-    --color-primary: #3cc8bc;
-    --color-on-primary: #04201d;
-    --color-focus: #7adcd2;
-    --color-error: #ff8f85;
-    --color-success: #72d99d;
-    --color-warning: #f0c36a;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
-  }
+/* The theme switch (DS-008): a forced theme, chosen on this device. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
