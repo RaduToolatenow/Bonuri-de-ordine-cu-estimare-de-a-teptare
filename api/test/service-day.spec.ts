@@ -1,4 +1,4 @@
-import { serviceDay } from '../src/queue/domain/service-day';
+import { bucharestHour, serviceDay } from '../src/queue/domain/service-day';
 
 // Ticket numbers restart each day in Europe/Bucharest (UTC+2 in winter, UTC+3 in summer).
 describe('serviceDay', () => {
@@ -13,5 +13,16 @@ describe('serviceDay', () => {
     ['2026-10-25T01:30:00Z', '2026-10-25', 'the night the clock goes back, 03:30 local'],
   ])('%s is the service day %s (%s)', (instant, day) => {
     expect(serviceDay(new Date(instant))).toBe(day);
+  });
+});
+
+// D-021: service times are grouped by the hour of day in Europe/Bucharest.
+describe('bucharestHour', () => {
+  it.each([
+    ['2026-12-07T08:30:00Z', 10, 'winter, UTC+2'],
+    ['2026-07-01T08:30:00Z', 11, 'summer, UTC+3'],
+    ['2026-12-07T22:10:00Z', 0, 'winter, just after midnight local'],
+  ])('%s is the hour %i (%s)', (instant, hour) => {
+    expect(bucharestHour(new Date(instant))).toBe(hour);
   });
 });

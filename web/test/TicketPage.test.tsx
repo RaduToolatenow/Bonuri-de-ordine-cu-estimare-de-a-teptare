@@ -9,10 +9,20 @@ const TOKEN = '6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b';
 const ROUTE = `GET /api/tickets/${TOKEN}`;
 
 /** A GET /api/tickets/:token answer (docs/API.md). */
-function publicTicket(status: string, extra: { ahead?: number | null; counterName?: string | null } = {}): FakeResponse {
+function publicTicket(
+  status: string,
+  extra: { ahead?: number | null; counterName?: string | null; estimate?: { lowMin: number; highMin: number } | null } = {},
+): FakeResponse {
   return {
     status: 200,
-    body: { code: 'A047', serviceName: 'Recoltare analize', status, ahead: extra.ahead ?? null, counterName: extra.counterName ?? null },
+    body: {
+      code: 'A047',
+      serviceName: 'Recoltare analize',
+      status,
+      ahead: extra.ahead ?? null,
+      counterName: extra.counterName ?? null,
+      estimate: extra.estimate ?? null,
+    },
   };
 }
 
@@ -42,6 +52,30 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
     expect(await screen.findByText('Nu mai este nimeni înaintea ta. Urmezi.')).toBeInTheDocument();
     await liveStream.send('changed');
     expect(await screen.findByText('Mai sunt 21 de persoane înaintea ta.')).toBeInTheDocument();
+  });
+
+  it('shows the estimated wait as an interval while waiting, and says so when there is none (D-021)', async () => {
+    fakeServer({
+      [ROUTE]: [
+        publicTicket('WAITING', { ahead: 2, estimate: { lowMin: 8, highMin: 15 } }),
+        publicTicket('WAITING', { ahead: 1, estimate: { lowMin: 4, highMin: 4 } }),
+        publicTicket('WAITING', { ahead: 0, estimate: { lowMin: 0, highMin: 0 } }),
+        publicTicket('WAITING', { ahead: 0, estimate: null }),
+        publicTicket('CALLED', { counterName: 'Ghișeul 1' }),
+      ],
+    });
+    renderTicket();
+
+    expect(await screen.findByText('Timp estimat de așteptare: 8–15 min')).toBeInTheDocument();
+    await liveStream.send('changed');
+    expect(await screen.findByText('Timp estimat de așteptare: circa 4 min')).toBeInTheDocument();
+    await liveStream.send('changed');
+    expect(await screen.findByText('Timp estimat de așteptare: sub un minut')).toBeInTheDocument();
+    await liveStream.send('changed');
+    expect(await screen.findByText('Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.')).toBeInTheDocument();
+    await liveStream.send('changed');
+    expect(await screen.findByText('Ești chemat la Ghișeul 1.')).toBeInTheDocument();
+    expect(screen.queryByText(/Timp estimat|Nu putem estima/)).not.toBeInTheDocument();
   });
 
   it('names the counter when the ticket is called, and while it is served', async () => {
