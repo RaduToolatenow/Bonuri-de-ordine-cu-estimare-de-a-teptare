@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asApiError, PublicTicket, ticket } from './api';
 import { ErrorMessage, Notice } from './Message';
-import { TICKET_STATUS_LABELS, turnText } from './ticket-text';
+import { estimateText, NO_ESTIMATE_TEXT, TICKET_STATUS_LABELS, turnText } from './ticket-text';
 import { useLiveRefresh } from './useLiveRefresh';
 
 type TicketView =
@@ -75,6 +75,12 @@ function TicketDetails({ ticket: shown, lost }: { ticket: PublicTicket; lost: bo
       <p className={shown.status === 'CALLED' ? 'turn turn-now' : 'turn'} aria-live="polite">
         {turnText(shown)}
       </p>
+      {shown.status === 'WAITING' &&
+        (shown.estimate ? (
+          <p className="estimate">{estimateText(shown.estimate)}</p>
+        ) : (
+          <p className="estimate estimate-none">{NO_ESTIMATE_TEXT}</p>
+        ))}
       {active && !lost && <p className="live-note">Pagina se actualizează singură.</p>}
     </>
   );

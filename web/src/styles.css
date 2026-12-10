@@ -553,6 +553,20 @@ body {
   font-size: var(--font-size-small);
 }
 
+/* D-021: the estimated wait, under the turn, only while waiting. */
+.estimate {
+  margin: 0 0 var(--space-4);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+  /* Balanced lines keep the interval and its unit together on a narrow phone. */
+  text-wrap: balance;
+}
+
+.estimate-none {
+  color: var(--color-muted);
+  font-weight: var(--font-weight-regular);
+}
+
 /* DS-006: the room display, full screen on a desktop or TV, readable across the room. */
 .display {
   display: grid;
