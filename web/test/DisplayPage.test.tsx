@@ -41,6 +41,15 @@ describe('DisplayPage (DS-006): the room display (R-03)', () => {
     expect(within(counterCard('Ghișeul 3')).getByText('Liber')).toBeInTheDocument();
   });
 
+  it('carries the theme switch in its header, so the room screen keeps no room for it at the bottom (DS-008)', async () => {
+    fakeServer({ [ROUTE]: [display(COUNTERS)] });
+    render(<DisplayPage />);
+
+    const header = screen.getByRole('heading', { name: 'Bonuri chemate' }).closest('header') as HTMLElement;
+    expect(within(header).getByRole('group', { name: 'Tema' })).toBeInTheDocument();
+    expect(await screen.findByText('A047')).toBeInTheDocument();
+  });
+
   it('marks only the newest call with Acum', async () => {
     fakeServer({ [ROUTE]: [display(COUNTERS)] });
     render(<DisplayPage />);
