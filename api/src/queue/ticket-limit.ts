@@ -33,14 +33,18 @@ export class TicketLimitService {
   async take(ip: string): Promise<void> {
     const { max, windowMinutes } = await this.get();
     const since = new Date(Date.now() - windowMinutes * 60_000);
-    await this.prisma.ticketRequest.deleteMany({ where: { createdAt: { lt: since } } });
-    const recent = await this.prisma.ticketRequest.count({ where: { ip, createdAt: { gte: since } } });
-    if (recent >= max) {
-      throw new HttpException(
-        { statusCode: HttpStatus.TOO_MANY_REQUESTS, message: `Prea multe bonuri luate de aici. Mai încearcă peste ${windowMinutes} min.`, error: 'Too Many Requests' },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-    await this.prisma.ticketRequest.create({ data: { ip } });
+    // D-023: count and record in one step, so requests from one IP arriving at once cannot all pass.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-ip:${ip}`}, 0))`;
+      await tx.ticketRequest.deleteMany({ where: { createdAt: { lt: since } } });
+      const recent = await tx.ticketRequest.count({ where: { ip, createdAt: { gte: since } } });
+      if (recent >= max) {
+        throw new HttpException(
+          { statusCode: HttpStatus.TOO_MANY_REQUESTS, message: `Prea multe bonuri luate de aici. Mai încearcă peste ${windowMinutes} min.`, error: 'Too Many Requests' },
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+      await tx.ticketRequest.create({ data: { ip } });
+    });
   }
 }
