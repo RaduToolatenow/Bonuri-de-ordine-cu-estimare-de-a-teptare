@@ -24,7 +24,7 @@ export function useTestDatabase(): void {
 export async function createTestApp() {
   useTestDatabase();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
   const sessionStore = configureApp(app);
   await app.init();
   const prisma = app.get(PrismaService);
