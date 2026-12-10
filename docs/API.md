@@ -16,7 +16,8 @@ rejected.
 - 200 the public user: `{ "id": "uuid", "email": "…", "fullName": "…", "role": "OPERATOR" }`,
   and a new `sid` cookie.
 - 400 invalid body. 401 `Email sau parolă greșite.` (same text for an unknown email).
-- 429 after 5 failures per email and IP, or 50 per IP, in 15 minutes (D-006).
+- 429 after 5 failures per email and IP, 50 per IP, or 20 per email from any IP, in 15 minutes (D-022).
+  Each attempt counts before the password is checked, so attempts arriving at once never pass the limit (D-023).
 
 ## POST /api/auth/logout
 Signed in. 204, the session is destroyed and the cookie cleared. 401 without a session.

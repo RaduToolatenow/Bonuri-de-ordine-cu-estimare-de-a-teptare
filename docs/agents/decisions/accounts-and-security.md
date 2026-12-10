@@ -13,14 +13,13 @@
 - **Confirmed:** 2026-12-09
 
 ## D-006 · Login attempt limit
-- **Status:** approved
+- **Status:** superseded-by D-022
 - **Date:** 2026-12-04
 - **Rule:** 5 failed logins per email and IP, or 50 per IP, within 15 minutes block login with 429 until the window has passed since the latest failure. An unknown email gets the same 401 message and takes as long as a wrong password. Failures are stored in the database.
 - **Why:** Lab 2's security checklist asks for a rate limit on login; it was the most common gap in the first projects.
 - **Rejected:** An in-memory limit (lost on restart); no limit.
 - **Evidence:** api/src/auth/auth.service.ts:33 refuseIfBlocked; tests api/test/auth.spec.ts › blocks the sixth attempt after 5 failures with 429, and › answers a wrong password and an unknown email with the same 401 message. Live (2026-12-09 15:52 UTC, after #48): with made-up emails, the 6th wrong login answered 429, both without and with a different forged X-Forwarded-For on each attempt. Before #48 it never blocked on live (D-019).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-05
 
 ## D-007 · Security headers on every response
 - **Status:** approved
@@ -51,3 +50,23 @@
 - **Evidence:** api/src/client-ip.ts, api/src/configure-app.ts (sets the rule in production), api/src/auth/auth.controller.ts:16, api/src/queue/tickets.controller.ts:31; tests client-ip.spec.ts › answers Cloudflare's CF-Connecting-IP in production; › ignores a forged X-Forwarded-For and True-Client-IP; auth.spec.ts › counts failures by the address Cloudflare names, so a forged X-Forwarded-For does not escape the limit (D-019); tickets-api.spec.ts › counts tickets by the address Cloudflare names, whatever X-Forwarded-For says (D-019). Live (2026-12-09 15:52 UTC, after #48): with made-up emails, the 6th wrong login answered 429, both without and with a different forged X-Forwarded-For on each attempt.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-09
+
+## D-022 · Login attempt limit, also per account
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** 5 failed logins per email and IP, 50 per IP, or 20 for one email from any IP, within 15 minutes block login with 429 until the window has passed since the latest failure that counts toward the limit reached. The per-email block applies to every IP and refuses a correct password too. An unknown email gets the same 401 message, the same 429 and takes as long as a wrong password. Failures are stored in the database.
+- **Why:** The live audit of 2026-12-10: both limits of D-006 include the IP, so someone with many IPs could keep guessing one account; the four account emails are public in the repo docs.
+- **Rejected:** Keeping D-006 and relying only on strong passwords (no limit on guessing); a lower per-email limit (a staff member on several devices would lock themselves out sooner). Accepted trade-off: anyone who knows a staff email can lock that account out for 15 minutes at a time.
+- **Evidence:** api/src/auth/auth.service.ts refuseIfBlocked; tests api/test/auth.spec.ts › blocks an email after 20 failures spread over different IPs, even with the right password (D-022), › blocks the sixth attempt after 5 failures with 429, even with the right password (D-006), › answers a wrong password and an unknown email with the same 401 message.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-023 · A rate limit checks and records an attempt in one step
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** A per-IP or per-account limit counts and records the attempt in one transaction, under a PostgreSQL advisory lock (`pg_advisory_xact_lock(hashtextextended(key, 0))`) on each limited key, before the slow or committing work. Tickets (D-012): lock `ticket-ip:<ip>`, count, then insert the `ticket_requests` row or refuse with 429. Login (D-022): lock `login-ip:<ip>`, then `login-email:<email>` (always in that order), count, then insert a `login_failures` row or refuse with 429, and commit; only then check the password, outside the lock, and delete the email-and-IP rows when it is right.
+- **Why:** The live audit of 2026-12-10: the code counted first and inserted after, so parallel requests from one IP all saw a count under the limit; for login the gap was the whole argon2 check, which also let a burst run many 64 MiB hashes at once.
+- **Rejected:** Counting and inserting without a lock (the race above); holding the lock during the password check (every login from one IP would wait about 1.6 s on the previous one); an in-memory lock (several instances, lost on restart).
+- **Evidence:** api/src/queue/ticket-limit.ts take, api/src/auth/auth.service.ts recordAttemptUnlessBlocked; tests api/test/tickets-api.spec.ts › never takes more tickets than the limit when requests arrive at once (D-023), api/test/auth.spec.ts › refuses parallel attempts past the limit before checking any password (D-023).
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10

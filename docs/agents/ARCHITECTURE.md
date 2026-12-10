@@ -24,7 +24,7 @@ Display / ticket page <─SSE──┘      │
 | App setup | `api/src/main.ts`, `api/src/configure-app.ts` | prefix `/api`, validation, security headers (D-007), sessions in PostgreSQL, serving `web/dist`; in production `trust proxy 1` and the D-019 client address rule (`api/src/client-ip.ts`: `clientIp`, used by the login and ticket limits) | PostgreSQL `session` |
 | Config | `api/src/env.ts` | `requireEnv`: a missing variable stops the app | |
 | Health | `api/src/health/` | `GET /api/health` runs `SELECT 1` | PrismaService |
-| Auth | `api/src/auth/` | login, logout, me, attempt limit (D-006), `SessionGuard` + `@Roles` | PrismaService |
+| Auth | `api/src/auth/` | login, logout, me, attempt limit (D-022, D-023), `SessionGuard` + `@Roles` | PrismaService |
 | Users | `api/src/users/` | public user shape, ADMIN list, seed accounts (D-005) | PrismaService |
 | Data | `api/src/prisma/`, `api/prisma/` | Prisma client, schema, migrations, seed | PostgreSQL |
 | Queue | `api/src/queue/` | public routes: active services, take a ticket (row lock on the service for the next number), the ticket page by token, with its wait estimate from `estimate.service.ts` and the rule in `estimate-setting.ts` (D-021); `ticket-limit.ts` (D-012); `GET /api/kiosk` and `kiosk-setting.ts` (D-018) | PrismaService |

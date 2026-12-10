@@ -10,7 +10,7 @@ export function verifyPassword(hash: string, password: string): Promise<boolean>
 
 let unknownUserHash: Promise<string> | undefined;
 
-/** A hash no password matches, checked for unknown emails so they take as long as a wrong password (D-006). */
+/** A hash no password matches, checked for unknown emails so they take as long as a wrong password (D-022). */
 export function hashForUnknownUser(): Promise<string> {
   unknownUserHash ??= hashPassword(crypto.randomUUID());
   return unknownUserHash;

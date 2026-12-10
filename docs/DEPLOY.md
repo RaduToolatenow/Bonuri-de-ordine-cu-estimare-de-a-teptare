@@ -28,7 +28,7 @@ the accounts; no secret is ever written in the repo.
    The app refuses to start if `DATABASE_URL` or `SESSION_SECRET` is missing.
 4. Deploy. Open `https://<service>.onrender.com/api/health`: `{"status":"ok","database":"ok"}`.
 5. Client address (D-019): Render sits behind Cloudflare, so in production the per-IP limits
-   (login D-006, tickets D-012) count Cloudflare's `CF-Connecting-IP`, not `X-Forwarded-For`.
+   (login D-022, tickets D-012) count Cloudflare's `CF-Connecting-IP`, not `X-Forwarded-For`.
    Nothing to set; if the app ever moves off Render, check this rule first.
 
 ## 3. Test accounts (from your PC, never from the build)

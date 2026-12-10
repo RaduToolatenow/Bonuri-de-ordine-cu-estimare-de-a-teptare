@@ -52,7 +52,7 @@ model User {
   @@map("users")
 }
 
-// D-006: failed logins counted per email and IP.
+// D-022: failed logins counted per email and IP, per IP and per email; D-023 records each attempt before the password check.
 model LoginFailure {
   id        BigInt   @id @default(autoincrement())
   email     String
