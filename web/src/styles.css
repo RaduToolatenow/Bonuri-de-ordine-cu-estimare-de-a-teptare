@@ -597,6 +597,18 @@ body {
   font-size: var(--font-size-title);
 }
 
+.display-header-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Its frame overlaps the header's height, so the header stays as tall as its heading. */
+.display-header .theme-switch {
+  position: static;
+  margin-block: calc(-1 * var(--space-1));
+}
+
 .display-header .notice {
   margin: 0;
   background: var(--color-surface);
@@ -959,8 +971,9 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-/* Every screen keeps room at the bottom, so the switch never covers its last line. */
-#root > main {
+/* Every screen keeps room at the bottom, so the switch never covers its last line. The
+   display has the switch in its header instead (DS-006). */
+#root > main:not(.display) {
   padding-bottom: calc(var(--control-height) + var(--space-5));
 }
 

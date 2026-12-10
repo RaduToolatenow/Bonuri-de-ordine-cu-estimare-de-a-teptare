@@ -78,5 +78,5 @@ designs:
     screenshots: [screens/DS-008.forced-dark.png, screens/DS-008.forced-dark.360.png, screens/DS-008.forced-light.png, screens/DS-008.forced-light.1280.png]
     mock_screenshots: [screens/DS-008-mock.light.png, screens/DS-008-mock.dark.png, screens/DS-008-mock.light.360.png, screens/DS-008-mock.dark.360.png]
     design_ref: mocks/DS-008-theme-switch.html
-    states: [auto, light, dark, keyboard focus, phone (icons only), over the login card, over a long list on the phone, on the room display]
-    status: implemented  # D-025; confirmed by the user and built, 2026-12-10
+    states: [auto, light, dark, keyboard focus, phone (icons only), over the login card, over a long list on the phone, in the room display's header]
+    status: implemented  # D-025; confirmed by the user and built, 2026-12-10; in the display's header (user's choice), 2026-12-10
