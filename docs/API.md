@@ -105,6 +105,7 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `POST /api/admin/counters` | `{ "name": "Ghișeul 1" }` | 201 the counter; 409 name already used |
 | `PATCH /api/admin/counters/:id` | any of `name`, `active` | 200 the counter |
 | `PUT /api/admin/counters/:id/services` | `{ "serviceIds": ["uuid"] }` | 200; 400 an unknown service |
+| `GET /api/admin/counters/:id/breaks?from=ISO` | | 200 the counter's breaks that end at or after `from`, by start (D-020; the screen sends today's Bucharest midnight); 400 without a valid `from`; 404 an unknown counter |
 | `POST /api/admin/counters/:id/breaks` | `{ "startsAt": "ISO", "endsAt": "ISO" }` | 201 the break; 400 when it ends before it starts |
 | `DELETE /api/admin/counters/:id/breaks/:breakId` | | 204; 404 |
 | `GET /api/admin/settings/ticket-rate-limit` | | 200 `{ "max": 30, "windowMinutes": 10 }` (D-012 default) |

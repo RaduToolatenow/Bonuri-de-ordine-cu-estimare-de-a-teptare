@@ -64,7 +64,8 @@ service), Acum (the newest call), Liber (a counter with no ticket).
 Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
 
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
-(its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis.
+(its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis; Pauze (a counter's breaks,
+D-020), with Ziua, De la, Până la, Adaugă pauza, and Șterge pauza to confirm a delete.
 
 **Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
 SUPERVISOR → Supervizor, ADMIN → Administrator.
