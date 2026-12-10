@@ -5,6 +5,14 @@ All routes are under `/api`, JSON in and out. Authentication is a session cookie
 `{ "statusCode": 4xx, "message": "…" }`; `message` is Romanian text for the user (a list of
 texts for a 400 validation error).
 
+Errors the framework raises answer in Romanian too (`api/src/error-messages.ts`):
+- 400 `Cererea nu poate fi citită.` for a body that is not valid JSON.
+- 400 `Cererea conține un câmp necunoscut.` in the list, for each field a route does not accept.
+- 400 `Id-ul nu este valid.` for an admin path id that is not a UUID.
+- 413 `Cererea este prea mare.` for a body over 100 KB.
+- 404 `Adresa nu există.` for an unknown `/api` route.
+- 500 `A apărut o eroare. Încearcă din nou.` for an unexpected error; the details go only to the server log.
+
 ## GET /api/health
 Public. Checks the database.
 - 200 `{ "status": "ok", "database": "ok" }`

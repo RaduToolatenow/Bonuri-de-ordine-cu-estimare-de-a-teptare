@@ -21,7 +21,7 @@ Display / ticket page <─SSE──┘      │
 ## Parts
 | Part | Path | Responsibility | Talks to |
 |---|---|---|---|
-| App setup | `api/src/main.ts`, `api/src/configure-app.ts` | prefix `/api`, validation, security headers (D-007), sessions in PostgreSQL, serving `web/dist`; in production `trust proxy 1` and the D-019 client address rule (`api/src/client-ip.ts`: `clientIp`, used by the login and ticket limits) | PostgreSQL `session` |
+| App setup | `api/src/main.ts`, `api/src/configure-app.ts` | prefix `/api`, the body parsers and validation with Romanian errors (`error-messages.ts`, C-001), security headers (D-007), sessions in PostgreSQL, serving `web/dist`; in production `trust proxy 1` and the D-019 client address rule (`api/src/client-ip.ts`: `clientIp`, used by the login and ticket limits) | PostgreSQL `session` |
 | Config | `api/src/env.ts` | `requireEnv`: a missing variable stops the app | |
 | Health | `api/src/health/` | `GET /api/health` runs `SELECT 1` | PrismaService |
 | Auth | `api/src/auth/` | login, logout, me, attempt limit (D-022, D-023), `SessionGuard` + `@Roles` | PrismaService |
