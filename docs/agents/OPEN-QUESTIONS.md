@@ -14,7 +14,7 @@
 - Q-003 · Which priority categories exist, and what is the interleaving rule? · _answered_
 - Q-004 · How late can a ticket with an appointment arrive and keep its priority? · _answered_
 - Q-005 · What is the absent rule?
-- Q-006 · How is the client notified on the phone?
+- Q-006 · How is the client notified on the phone? · _answered_
 - Q-007 · Do clients need an account? · _answered_
 - Q-008 · What error does the wait estimate have against the field times?
 - Q-009 · How does a transfer to a specific counter work?
@@ -56,9 +56,11 @@
 - **Known (2026-12-08):** the user chose: absent is allowed after N calls, N an admin setting with default 2 (the sheet's value), recorded in D-015. The reactivation window is still unknown.
 
 ## Q-006 · How is the client notified on the phone?
-- **Status:** open
+- **Status:** answered 2026-12-23
 - **Blocks:** the "3 ahead of you" and "your turn" notifications.
 - **Who answers:** the student (Web Push or an SMS mock, both allowed by the sheet)
+- **User answers (2026-12-23):** after the front desk interview (INTERVIEW.md, Notificări și echipament): Web Push, opted into with a button on the ticket page; "turn is near" once at 3 people ahead in the call order (an admin setting), and "your turn" on each call and recall. No SMS mock.
+- **Recorded as:** D-027
 
 ## Q-007 · Do clients need an account?
 - **Status:** answered 2026-12-04

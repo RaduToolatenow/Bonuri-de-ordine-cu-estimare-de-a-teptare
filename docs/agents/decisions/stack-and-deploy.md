@@ -20,7 +20,7 @@
 - **Rejected:** SQLite (not persistent on Render's disk), Redis for the queue (a second service).
 - **Evidence:** api/prisma/schema.prisma, api/prisma/migrations/20261204161359_init/migration.sql; pg-boss is added with the first job.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-07
+- **Confirmed:** 2026-12-23
 
 ## D-003 · Deploy on Render and Supabase
 - **Status:** approved
@@ -30,7 +30,7 @@
 - **Rejected:** AWS Lightsail or a VPS with Docker Compose and Caddy; Railway or Fly.io.
 - **Evidence:** user's answer in the setup session, 2026-12-04; docs/DEPLOY.md comes with the skeleton.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-04
+- **Confirmed:** 2026-12-23
 
 ## D-004 · Live updates by Server-Sent Events
 - **Status:** approved
