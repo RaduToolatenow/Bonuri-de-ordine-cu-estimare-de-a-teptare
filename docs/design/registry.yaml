@@ -87,7 +87,7 @@ designs:
     mock_screenshots: [screens/DS-009-mock.light.png, screens/DS-009-mock.dark.png, screens/DS-009-mock.light.360.png, screens/DS-009-mock.dark.360.png]
     design_ref: mocks/DS-009-priority-mark.html
     states: [closed, open, urgent chosen, saving, saved, refused by the server, no category, long text]
-    status: draft  # drawn 2026-12-23, waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-23
   - id: DS-010
     kind: screen
     name: Categorii (priority categories tab of the admin screen, D-026)
@@ -95,4 +95,4 @@ designs:
     mock_screenshots: [screens/DS-010-mock.light.png, screens/DS-010-mock.dark.png, screens/DS-010-mock.light.360.png, screens/DS-010-mock.dark.360.png]
     design_ref: mocks/DS-010-priority-categories.html
     states: [list and add, rename, no category, refused by the server, long text]
-    status: draft  # drawn 2026-12-23, waiting for the user's confirmation
+    status: approved  # confirmed by the user, 2026-12-23
