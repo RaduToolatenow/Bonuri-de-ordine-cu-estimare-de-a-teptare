@@ -1,6 +1,10 @@
+import { CallState } from '../src/queue/domain/call-order';
 import { inArrivalOrder, position, QueueTicket } from '../src/queue/domain/position';
 
 const at = (minute: number) => new Date(Date.UTC(2026, 11, 7, 8, minute));
+const NOW = at(59);
+// No priority marks and no call yet: arrival order (D-026 with nothing to interleave).
+const STATE: CallState = { rule: { normalPerPriority: 2, toleranceMin: 15 }, normalCallsSincePriority: {} };
 const ticket = (id: string, serviceId: string, number: number, minute: number, status: QueueTicket['status'] = 'WAITING'): QueueTicket => ({
   id,
   serviceId,
@@ -13,7 +17,7 @@ describe('position', () => {
   const mine = ticket('mine', 'A', 3, 10);
 
   it('is 0 when nobody is ahead', () => {
-    expect(position(mine, [mine])).toBe(0);
+    expect(position(mine, [mine], STATE, NOW)).toBe(0);
   });
 
   it('counts only waiting tickets of the same service that arrived earlier', () => {
@@ -27,14 +31,20 @@ describe('position', () => {
       ticket('ax', 'A', 8, 3, 'DONE'),
     ];
 
-    expect(position(mine, queue)).toBe(2);
+    expect(position(mine, queue, STATE, NOW)).toBe(2);
   });
 
   it('breaks a tie on the same instant by the ticket number', () => {
     const same = ticket('same', 'A', 2, 10);
 
-    expect(position(mine, [same, mine])).toBe(1);
-    expect(position(same, [same, mine])).toBe(0);
+    expect(position(mine, [same, mine], STATE, NOW)).toBe(1);
+    expect(position(same, [same, mine], STATE, NOW)).toBe(0);
+  });
+
+  it('counts a ticket that arrived later but is called first, such as an urgent one (D-026)', () => {
+    const queue = [ticket('a1', 'A', 1, 1), mine, { ...ticket('u', 'A', 4, 20), urgent: true }, ticket('a5', 'A', 5, 21)];
+
+    expect(position(mine, queue, STATE, NOW)).toBe(2);
   });
 });
 
