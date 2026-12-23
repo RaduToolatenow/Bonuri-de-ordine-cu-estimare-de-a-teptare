@@ -1,8 +1,9 @@
-import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 import { Request } from 'express';
 import { clientIp } from '../client-ip';
 import { KioskSettingService } from './kiosk-setting';
-import { TakeTicketDto } from './tickets.dto';
+import { PushConfig, PushNotifier } from './push-notifier.service';
+import { PushSubscriptionDto, TakeTicketDto } from './tickets.dto';
 import { PublicTicket, TakenTicket, TicketsService } from './tickets.service';
 
 const TOKEN_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Linkul bonului nu este valid.') });
@@ -13,6 +14,7 @@ export class TicketsController {
   constructor(
     private readonly tickets: TicketsService,
     private readonly kioskSetting: KioskSettingService,
+    private readonly notifier: PushNotifier,
   ) {}
 
   /** D-018: what the kiosk needs before anyone signs in. */
@@ -34,5 +36,17 @@ export class TicketsController {
   @Get('tickets/:token')
   show(@Param('token', TOKEN_PIPE) token: string): Promise<PublicTicket> {
     return this.tickets.byToken(token);
+  }
+
+  /** D-027: what the ticket page needs to subscribe, and the number it promises. */
+  @Get('push')
+  push(): Promise<PushConfig> {
+    return this.notifier.config();
+  }
+
+  @Put('tickets/:token/push')
+  @HttpCode(204)
+  subscribe(@Param('token', TOKEN_PIPE) token: string, @Body() body: PushSubscriptionDto): Promise<void> {
+    return this.notifier.subscribe(token, { endpoint: body.endpoint, p256dh: body.keys.p256dh, auth: body.keys.auth });
   }
 }

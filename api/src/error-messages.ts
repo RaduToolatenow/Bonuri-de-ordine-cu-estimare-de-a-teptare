@@ -30,12 +30,15 @@ export function bodyErrors(error: unknown, _request: Request, _response: Respons
   }
 }
 
+/** One field's messages, with those of a nested object such as a push subscription's keys. */
+function messagesOf(error: ValidationError): string[] {
+  const own = Object.entries(error.constraints ?? {}).map(([rule, message]) => (rule === 'whitelistValidation' ? UNKNOWN_FIELD : message));
+  return [...own, ...(error.children ?? []).flatMap(messagesOf)];
+}
+
 /** For the global ValidationPipe: the DTO messages as they are, an unknown field in Romanian. */
 export function validationErrors(errors: ValidationError[]): BadRequestException {
-  const messages = errors.flatMap((error) =>
-    Object.entries(error.constraints ?? {}).map(([rule, message]) => (rule === 'whitelistValidation' ? UNKNOWN_FIELD : message)),
-  );
-  return new BadRequestException(messages);
+  return new BadRequestException(errors.flatMap(messagesOf));
 }
 
 /** Answers every error the app's way; only an unknown route and an unexpected error get new words. */

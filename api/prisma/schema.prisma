@@ -192,6 +192,7 @@ model Ticket {
   counter          Counter?          @relation(fields: [counterId], references: [id])
   clientUser       User?             @relation(fields: [clientUserId], references: [id])
   events           TicketEvent[]
+  pushSubscription PushSubscription?
 
   @@unique([issuingServiceId, serviceDay, number])
   @@index([status, serviceId, createdAt])
@@ -243,4 +244,21 @@ model TicketRequest {
 
   @@index([ip, createdAt])
   @@map("ticket_requests")
+}
+
+// D-027: the browser push subscription of one ticket. The endpoint identifies a device, so the
+// row is deleted as soon as the ticket no longer waits or is called.
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  ticketId   String    @unique @map("ticket_id") @db.Uuid
+  endpoint   String
+  p256dh     String
+  auth       String
+  // When "turn is near" was sent; it is sent once per ticket.
+  nearSentAt DateTime? @map("near_sent_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@map("push_subscriptions")
 }

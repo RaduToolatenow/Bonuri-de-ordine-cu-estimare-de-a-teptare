@@ -78,5 +78,8 @@ D-020), with Ziua, De la, Până la, Adaugă pauza, and Șterge pauza to confirm
 Prioritate with Fără prioritate, Urgență and the categories; after a save "A012 este acum: Urgență.".
 Categorii (the admin tab); a category is Activă / Inactivă.
 
+**Notification labels** (interface, DS-005, D-027): Anunță-mă pe telefon (the button), Se pornesc
+notificările…; Rândul tău se apropie and E rândul tău (the two notifications).
+
 **Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
 SUPERVISOR → Supervizor, ADMIN → Administrator.

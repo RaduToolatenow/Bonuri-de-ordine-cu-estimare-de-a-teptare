@@ -49,6 +49,7 @@
 - **Example:** api/src/queue/ticket-limit.ts take, api/src/auth/auth.service.ts recordAttemptUnlessBlocked
 - **Why:** D-023: without the lock, requests arriving at once all see a count under the limit. An advisory lock does for a key what `SELECT … FOR UPDATE` does for a row (console.service.ts).
 - **Source:** code · confidence medium
+- **Confirmed:** 2026-12-23
 
 ## PATTERN-005 · Framework errors get their Romanian text in one place
 - **Status:** candidate

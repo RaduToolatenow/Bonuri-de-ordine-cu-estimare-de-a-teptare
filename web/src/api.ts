@@ -72,6 +72,21 @@ export interface PublicTicket {
 
 export const ticket = (token: string) => request<PublicTicket>('GET', `/api/tickets/${encodeURIComponent(token)}`);
 
+// Phone notifications (D-027): the server's key, and how many ahead trigger "turn is near".
+export interface PushConfig {
+  publicKey: string;
+  ahead: number;
+}
+
+export interface SavedPush {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+export const pushConfig = () => request<PushConfig>('GET', '/api/push');
+export const savePush = (token: string, subscription: SavedPush) =>
+  request<void>('PUT', `/api/tickets/${encodeURIComponent(token)}/push`, subscription);
+
 // Taking a ticket at the kiosk or on the phone (DS-007, R-02, D-018): public.
 
 export interface TakenTicket {
