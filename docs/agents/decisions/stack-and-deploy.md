@@ -48,9 +48,8 @@
 - **Rule:** `npm run lint` runs typescript-eslint's recommended rules plus no-explicit-any and no-console. CI fails on a lint error and on a high or critical finding in production dependencies (`npm audit --omit=dev --audit-level=high`). An accepted finding is explained in a decision.
 - **Why:** The clean code rules in AGENTS.md need a check that runs, not a promise; Lab 2 asks for npm audit in CI.
 - **Rejected:** Prettier (formatting is not a requirement); auditing dev dependencies (build tools never run in production).
-- **Evidence:** eslint.config.mjs, .github/workflows/ci.yml (lint and npm audit steps); package.json overrides effect to ^3.22.6 so the Prisma CLI's dependency has no high advisory.
+- **Evidence:** eslint.config.mjs, .github/workflows/ci.yml (lint and npm audit steps); package.json overrides effect to ^3.22.6 and mysql2 to ^3.24.7 (GHSA-f763-mv98-7rv9) so the Prisma CLI's dependencies have no high advisory.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-05
 
 ## D-011 · Web tests: Vitest with Testing Library, and Playwright end to end
 - **Status:** approved
