@@ -49,7 +49,14 @@ export async function createTestApp(replace: (builder: TestingModuleBuilder) => 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
 
 export async function clearDatabase(prisma: PrismaService): Promise<void> {
-  await prisma.$executeRawUnsafe(`TRUNCATE ${ALL_TABLES} CASCADE`);
+  try {
+    await prisma.$executeRawUnsafe(`TRUNCATE ${ALL_TABLES} CASCADE`);
+  } catch (error) {
+    // 40P01: the previous test's notification pass (D-027) can still be reading several tables;
+    // TRUNCATE locks them all, and Postgres may pick it as the deadlock victim. Once more is enough.
+    if (!String(error).includes('40P01')) throw error;
+    await prisma.$executeRawUnsafe(`TRUNCATE ${ALL_TABLES} CASCADE`);
+  }
 }
 
 export async function createUser(prisma: PrismaService, email: string, role: Role, password = TEST_PASSWORD) {

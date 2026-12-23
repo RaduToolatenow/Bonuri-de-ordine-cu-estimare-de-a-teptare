@@ -116,6 +116,8 @@ export class PushNotifier implements OnModuleInit, OnModuleDestroy {
   }
 
   private async pass(): Promise<void> {
+    // Most changes come with nobody subscribed: one cheap read, and nothing else.
+    if (!(await this.prisma.pushSubscription.findFirst({ select: { id: true } }))) return;
     const now = new Date();
     const day = dayColumn(now);
     await this.prisma.pushSubscription.deleteMany({
