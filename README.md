@@ -23,13 +23,15 @@ land on it after login), and live updates by SSE: the console, the phone page of
 takes a ticket at the kiosk (`/chiosc`, with a QR to the ticket page) or on the phone (`/bon`).
 The phone page shows the estimated wait as an interval (8–15 min), simulated from the open
 counters, their breaks and the measured service times. Every screen has a theme switch in its
-corner (Auto, Luminos, Întunecat), kept on the device. Sound and notifications come next.
+corner (Auto, Luminos, Întunecat), kept on the device. Tickets are called in lanes: urgent first,
+then appointments and priority categories, at most 1 after every 2 normal tickets (D-026); staff
+mark a ticket at the console and the admin manages the categories. Sound and notifications come next.
 
 ## Personal variables
 | Variable | Value |
 |---|---|
 | Institution, services, counters | not chosen yet (Q-001) |
-| Interleaving rule, priority categories | after the interview (Q-003) |
+| Interleaving rule, priority categories | 1 priority ticket after every 2 normal ones, urgent first, appointments tolerated 15 min (D-026, after the interview); categories set by the admin |
 | Field data for the estimate | after the 2-hour observation (FIELD.md) |
 
 ## Stack

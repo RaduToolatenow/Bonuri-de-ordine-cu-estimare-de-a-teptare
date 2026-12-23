@@ -33,7 +33,7 @@ erDiagram
 | `priority_categories` | configurable priority groups (R-06) |
 | `appointments` | a service and a time window; linked to the ticket when the client arrives |
 | `tickets` | number per issuing service and day (a transfer changes `service_id`, never `issuing_service_id`, D-016), public token for the phone page, status, priority, urgency, counter, times |
-| `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03) |
+| `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03); a CALLED event records its `lane` (URGENT, APPOINTMENT, CATEGORY, NORMAL), which the interleaving quota reads; `PRIORITY_SET` records a mark set at the console (D-026) |
 | `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012), `absentAfterCalls` (D-015); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
 | `ticket_requests` | tickets taken per IP, for the limit of D-012, counted and written under a lock (D-023); rows older than the window are pruned |
 
@@ -45,4 +45,5 @@ erDiagram
 - Every function the migrations define pins its `search_path` (the trigger function's is empty),
   so a caller cannot redirect its lookups (Supabase linter 0011).
 - CHECKs: positive service duration, one uppercase service letter, breaks and appointment
-  windows end after they start, positive ticket numbers, non-negative call count.
+  windows end after they start, positive ticket numbers, non-negative call count, and
+  `ticket_events_lane_only_on_called`: only a CALLED event has a lane (D-026).

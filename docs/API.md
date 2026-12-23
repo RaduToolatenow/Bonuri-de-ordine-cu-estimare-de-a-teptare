@@ -79,7 +79,7 @@ What the room display shows (R-03), codes only.
 - 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }] }`.
   `counters`: the open counters by name, each with its CALLED or SERVING ticket, or `null`.
   `services`: the active services by letter, each with its next 3 WAITING codes of today in
-  arrival order (D-014); a transferred ticket keeps its code and arrival time (D-016).
+  call order (D-026: urgent, then priority interleaved with normal tickets); a transferred ticket keeps its code and arrival time (D-016).
 
 ## Counters (staff)
 
@@ -97,12 +97,15 @@ A console ticket: `{ "id": "uuid", "code": "A001", "serviceName": "…", "status
 |---|---|---|
 | `PUT /api/console/counter` | `{ "counterId": "uuid" }` | 200 `{ "id", "name" }`, stored in the session; 400 a closed counter; 404 unknown |
 | `GET /api/console` | | 200 `{ "counter": { "id", "name" }, "current": console ticket or null, "waiting": 3 }` (today's WAITING tickets of its services) |
-| `POST /api/console/call` | | 200 the oldest WAITING ticket of today among the counter's services (D-014), now CALLED; 404 `Nu este niciun bon în așteptare.`; 409 a ticket is already active at the counter |
+| `POST /api/console/call` | | 200 the next WAITING ticket of today among the counter's services in call order (D-026), now CALLED, its CALLED event recording the lane; 404 `Nu este niciun bon în așteptare.`; 409 a ticket is already active at the counter |
 | `POST /api/console/recall` | | 200, one more call; only while CALLED |
 | `POST /api/console/start` | | 200, SERVING (the client is at the counter); only while CALLED |
 | `POST /api/console/finish` | | 200, DONE; only while SERVING |
 | `POST /api/console/absent` | | 200, ABSENT; only while CALLED and after `absentAfterCalls` calls (default 2) |
 | `POST /api/console/transfer` | `{ "serviceId": "uuid" }` | 200, WAITING in that service with the same code and arrival time (D-016); 400 unknown or closed service; 409 the same service |
+
+| `GET /api/console/priority-categories` | | 200 the active categories `[{ "id", "name" }]`, by name (D-026); needs no counter |
+| `PUT /api/console/tickets/:code/priority` | `{ "urgent": true, "priorityCategoryId": "uuid" or null }` | 200 `{ "code", "urgent", "priorityCategoryId" }` on a WAITING ticket of today, with a `PRIORITY_SET` event; not urgent and no category clears both; 400 a code that is not a letter and three digits, or `Categoria aleasă nu este disponibilă.`; 404 `Bonul A099 nu există azi.`; 409 `Bonul A002 nu mai este în așteptare.`; needs no counter |
 
 An action that does not fit the ticket's status, or no ticket at the counter, answers 409.
 Two counters calling at once never get the same ticket (T-02). Each action writes one
@@ -129,4 +132,11 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `GET /api/admin/settings/kiosk-reset` | | 200 `{ "seconds": 20 }` (D-018 default) |
 | `PUT /api/admin/settings/kiosk-reset` | `{ "seconds": 30 }` | 200; 400 outside 10–300 |
 | `GET /api/admin/settings/estimate` | | 200 `{ "windowDays": 14, "minSamples": 10, "lowPercentile": 25, "highPercentile": 75, "initialSpreadPercent": 50 }` (D-021 defaults) |
+| `GET /api/admin/priority-categories` | | 200 every category `[{ "id", "name", "active" }]`, by name (D-026) |
+| `POST /api/admin/priority-categories` | `{ "name": "Gravide" }` | 201 the category; 400 an empty name or over 60 characters; 409 `Categoria Gravide există deja.` |
+| `PATCH /api/admin/priority-categories/:id` | any of `name`, `active` | 200 the category; 404 `Categoria nu există.`; a ticket of an inactive category is called as a normal one |
+| `GET /api/admin/settings/interleave` | | 200 `{ "normalPerPriority": 2 }` (D-026 default) |
+| `PUT /api/admin/settings/interleave` | `{ "normalPerPriority": 3 }` | 200; 400 under 1 |
+| `GET /api/admin/settings/appointment-tolerance` | | 200 `{ "minutes": 15 }` (D-026 default) |
+| `PUT /api/admin/settings/appointment-tolerance` | `{ "minutes": 10 }` | 200; 400 under 1 |
 | `PUT /api/admin/settings/estimate` | the same shape | 200; 400 outside windowDays 1–90, minSamples 1–100, percentiles 0–100, initialSpreadPercent 0–99, or `Percentila de jos trebuie să fie mai mică decât cea de sus.` |

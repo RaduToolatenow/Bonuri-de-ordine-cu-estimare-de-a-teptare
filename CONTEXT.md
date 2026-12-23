@@ -35,6 +35,10 @@ _Avoid_: VIP
 **Interleaving** (noun) — the rule that mixes priority and normal tickets so normal ones never wait forever (RO: intercalare).
 _Avoid_: merging, sorting
 
+**Lane** (noun) — where a waiting ticket stands in the call order: urgent, appointment, category or normal (D-026). A code term; the interface never shows it.
+
+**Call order** (noun) — the order in which a service's waiting tickets will be called (D-026); the call, the position, the estimate and the display all read it.
+
 **Call** (verb) — to bring the next ticket to a counter (RO: a chema). **Recall** (verb) — to call the same ticket again (RO: a re-chema).
 
 **Absent** (adjective) — a ticket called twice without its client showing up; it loses its turn and can be reactivated within a window (RO: absent).
@@ -69,6 +73,10 @@ Gata (back to the services). The kiosk and the phone page speak to the client wi
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
 (its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis; Pauze (a counter's breaks,
 D-020), with Ziua, De la, Până la, Adaugă pauza, and Șterge pauza to confirm a delete.
+
+**Priority labels** (interface, DS-009, DS-010, D-026): Bon prioritar (the console panel), Codul bonului,
+Prioritate with Fără prioritate, Urgență and the categories; after a save "A012 este acum: Urgență.".
+Categorii (the admin tab); a category is Activă / Inactivă.
 
 **Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
 SUPERVISOR → Supervizor, ADMIN → Administrator.
