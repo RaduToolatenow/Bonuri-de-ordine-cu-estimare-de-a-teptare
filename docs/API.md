@@ -60,6 +60,24 @@ Body `{ "serviceId": "uuid" }`.
   short and long service times of the estimate rule.
 - 400 a token that is not a UUID. 404 unknown token.
 
+### GET /api/push
+What the ticket page needs to turn on phone notifications (D-027).
+- 200 `{ "publicKey": "<VAPID public key, base64url>", "ahead": 3 }`: `ahead` is the admin setting
+  `notifyAhead`, how many tickets ahead send "turn is near".
+
+### PUT /api/tickets/:token/push
+Saves the browser's push subscription for this ticket, replacing an earlier one (D-027).
+- Body `{ "endpoint": "https://fcm.googleapis.com/fcm/send/…", "keys": { "p256dh": "…", "auth": "…" } }`;
+  the endpoint must be https on the push service of Chrome (`fcm.googleapis.com`), Firefox
+  (`*.push.services.mozilla.com`), Safari (`web.push.apple.com`) or Edge (`*.notify.windows.com`).
+- 204. 400 `Linkul bonului nu este valid.`, `Adresa de notificare nu este validă.`,
+  `Cheile de notificare nu sunt valide.`; 404 `Bonul nu există.`; 409 `Bonul nu mai este în coadă.`
+  (only a WAITING or CALLED ticket).
+- Then the server sends, by Web Push: "Rândul tău se apropie" once, when `ahead` or fewer tickets are
+  ahead in the call order (D-026), at once if that is already true; and "E rândul tău" (`Bonul A001:
+  mergi la Ghișeul 1.`) on each call and recall. The subscription is deleted when the ticket is no
+  longer WAITING or CALLED, is from an earlier day, or the push service answers 404/410.
+
 ### GET /api/kiosk
 What the kiosk needs before anyone signs in (D-018).
 - 200 `{ "resetAfterSec": 20 }`: after how many seconds the kiosk goes back from a taken ticket to the services.
@@ -139,4 +157,6 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `PUT /api/admin/settings/interleave` | `{ "normalPerPriority": 3 }` | 200; 400 under 1 |
 | `GET /api/admin/settings/appointment-tolerance` | | 200 `{ "minutes": 15 }` (D-026 default) |
 | `PUT /api/admin/settings/appointment-tolerance` | `{ "minutes": 10 }` | 200; 400 under 1 |
+| `GET /api/admin/settings/notify-ahead` | | 200 `{ "count": 3 }` (D-027 default) |
+| `PUT /api/admin/settings/notify-ahead` | `{ "count": 2 }` | 200; 400 under 1 (`Anunțul vine când mai este cel puțin un bon înainte.`) |
 | `PUT /api/admin/settings/estimate` | the same shape | 200; 400 outside windowDays 1–90, minSamples 1–100, percentiles 0–100, initialSpreadPercent 0–99, or `Percentila de jos trebuie să fie mai mică decât cea de sus.` |

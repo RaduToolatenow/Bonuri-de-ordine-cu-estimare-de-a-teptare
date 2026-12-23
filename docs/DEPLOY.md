@@ -24,8 +24,12 @@ the accounts; no secret is ever written in the repo.
    | `SESSION_SECRET` | a long random value (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
    | `NODE_ENV` | `production` |
    | `NODE_VERSION` | `24` |
+   | `VAPID_PUBLIC_KEY` | from `npx web-push generate-vapid-keys`, run once on your PC (D-027) |
+   | `VAPID_PRIVATE_KEY` | the private key of the same pair; never in a file or a commit |
+   | `VAPID_SUBJECT` | the live site's address, `https://<service>.onrender.com` (never a personal email) |
 
-   The app refuses to start if `DATABASE_URL` or `SESSION_SECRET` is missing.
+   The app refuses to start if `DATABASE_URL`, `SESSION_SECRET` or a `VAPID_` variable is missing.
+   Keep the VAPID pair: a new pair makes every saved subscription stop working.
 4. Deploy. Open `https://<service>.onrender.com/api/health`: `{"status":"ok","database":"ok"}`.
 5. Client address (D-019): Render sits behind Cloudflare, so in production the per-IP limits
    (login D-022, tickets D-012) count Cloudflare's `CF-Connecting-IP`, not `X-Forwarded-For`.

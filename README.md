@@ -25,7 +25,9 @@ The phone page shows the estimated wait as an interval (8–15 min), simulated f
 counters, their breaks and the measured service times. Every screen has a theme switch in its
 corner (Auto, Luminos, Întunecat), kept on the device. Tickets are called in lanes: urgent first,
 then appointments and priority categories, at most 1 after every 2 normal tickets (D-026); staff
-mark a ticket at the console and the admin manages the categories. Sound and notifications come next.
+mark a ticket at the console and the admin manages the categories. On the ticket page a client can
+turn on phone notifications (Web Push, D-027): one when 3 tickets are ahead, one when called. Sound
+comes next.
 
 ## Personal variables
 | Variable | Value |

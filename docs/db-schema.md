@@ -19,6 +19,7 @@ erDiagram
   priority_categories |o--o{ tickets : ""
   counters |o--o{ tickets : "called at"
   tickets ||--o{ ticket_events : "history (D-009)"
+  tickets ||--o| push_subscriptions : "phone notifications (D-027)"
 ```
 
 | Table | Purpose |
@@ -34,7 +35,8 @@ erDiagram
 | `appointments` | a service and a time window; linked to the ticket when the client arrives |
 | `tickets` | number per issuing service and day (a transfer changes `service_id`, never `issuing_service_id`, D-016), public token for the phone page, status, priority, urgency, counter, times |
 | `ticket_events` | append-only history of every ticket change; measured durations come from here (D-009, T-03); a CALLED event records its `lane` (URGENT, APPOINTMENT, CATEGORY, NORMAL), which the interleaving quota reads; `PRIORITY_SET` records a mark set at the console (D-026) |
-| `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012), `absentAfterCalls` (D-015); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
+| `settings` | thresholds the admin changes (key → JSON): `ticketRateLimit` (D-012), `absentAfterCalls` (D-015), `notifyAhead` (D-027); the queue rules' values come after the interview (Q-003, Q-004, Q-005) |
+| `push_subscriptions` | one browser push subscription per ticket (endpoint, p256dh, auth) and when "turn is near" was sent (`near_sent_at`, once per ticket); deleted with the ticket, and by the notifier once the ticket is no longer WAITING or CALLED or is from an earlier day (D-027) |
 | `ticket_requests` | tickets taken per IP, for the limit of D-012, counted and written under a lock (D-023); rows older than the window are pruned |
 
 ## Rules held by the database
