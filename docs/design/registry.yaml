@@ -80,3 +80,19 @@ designs:
     design_ref: mocks/DS-008-theme-switch.html
     states: [auto, light, dark, keyboard focus, phone (icons only), over the login card, over a long list on the phone, in the room display's header]
     status: implemented  # D-025; confirmed by the user and built, 2026-12-10; in the display's header (user's choice), 2026-12-10
+  - id: DS-009
+    kind: screen
+    name: Bon prioritar (marking a ticket in the counter console, D-026)
+    source: web/src/PriorityForm.tsx
+    mock_screenshots: [screens/DS-009-mock.light.png, screens/DS-009-mock.dark.png, screens/DS-009-mock.light.360.png, screens/DS-009-mock.dark.360.png]
+    design_ref: mocks/DS-009-priority-mark.html
+    states: [closed, open, urgent chosen, saving, saved, refused by the server, no category, long text]
+    status: draft  # drawn 2026-12-23, waiting for the user's confirmation
+  - id: DS-010
+    kind: screen
+    name: Categorii (priority categories tab of the admin screen, D-026)
+    source: web/src/CategoriesTab.tsx
+    mock_screenshots: [screens/DS-010-mock.light.png, screens/DS-010-mock.dark.png, screens/DS-010-mock.light.360.png, screens/DS-010-mock.dark.360.png]
+    design_ref: mocks/DS-010-priority-categories.html
+    states: [list and add, rename, no category, refused by the server, long text]
+    status: draft  # drawn 2026-12-23, waiting for the user's confirmation
