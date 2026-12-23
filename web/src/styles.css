@@ -545,6 +545,12 @@ body {
     grid-template-columns: 1fr;
   }
 
+  /* Three tabs and the row buttons of DS-010 fit a 360 px phone only with narrower padding. */
+  .tab,
+  .row-actions .button {
+    padding-inline: var(--space-2);
+  }
+
   .row-actions {
     grid-auto-flow: row;
     grid-template-columns: 1fr 1fr;
