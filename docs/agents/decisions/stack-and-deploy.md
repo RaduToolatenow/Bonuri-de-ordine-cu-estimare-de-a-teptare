@@ -50,6 +50,7 @@
 - **Rejected:** Prettier (formatting is not a requirement); auditing dev dependencies (build tools never run in production).
 - **Evidence:** eslint.config.mjs, .github/workflows/ci.yml (lint and npm audit steps); package.json overrides effect to ^3.22.6 and mysql2 to ^3.24.7 (GHSA-f763-mv98-7rv9) so the Prisma CLI's dependencies have no high advisory.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-23
 
 ## D-011 · Web tests: Vitest with Testing Library, and Playwright end to end
 - **Status:** approved
