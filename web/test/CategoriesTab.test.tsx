@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminPage } from '../src/AdminPage';
@@ -21,7 +21,8 @@ async function openCategories(routes: Record<string, FakeResponse[]>) {
   const fetchMock = fakeServer({ 'GET /api/admin/services': [ok(ADMIN_SERVICES)], ...routes });
   render(<AdminPage user={ADMIN} onLoggedOut={vi.fn()} onConsole={vi.fn()} />);
   const user = userEvent.setup();
-  await user.click(screen.getByRole('tab', { name: 'Categorii' }));
+  // Synchronous, so the loading text is still there to be checked.
+  fireEvent.click(screen.getByRole('tab', { name: 'Categorii' }));
   return { fetchMock, user };
 }
 

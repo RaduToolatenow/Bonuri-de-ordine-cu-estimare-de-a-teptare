@@ -3,6 +3,7 @@ import type { ConsoleOverview, User } from './api';
 import { BUSY_LABELS, NO_OPEN_COUNTER, waitingText } from './console-text';
 import { CounterPicker } from './CounterPicker';
 import { ErrorMessage, Notice } from './Message';
+import { PriorityPanel } from './PriorityForm';
 import { ROLE_LABELS } from './roles';
 import { TicketPanel } from './TicketPanel';
 import { ConsoleMessage, useConsole } from './useConsole';
@@ -115,6 +116,7 @@ function CounterBody({ overview, busy, message, onAct }: CounterBodyProps) {
               {busy === 'call' ? BUSY_LABELS.call : 'Cheamă următorul'}
             </button>
           </div>
+          <PriorityPanel disabled={busy !== null} />
         </>
       )}
     </>

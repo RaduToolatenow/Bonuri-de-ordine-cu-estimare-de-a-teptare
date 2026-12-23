@@ -258,7 +258,8 @@ body {
 }
 
 .confirm,
-.transfer {
+.transfer,
+.priority {
   margin: 0 0 var(--space-4);
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border-strong);
@@ -274,13 +275,16 @@ body {
   grid-template-columns: 1fr;
 }
 
-.transfer label {
+.transfer label,
+.priority label {
   display: block;
   margin-bottom: var(--space-1);
   font-weight: var(--font-weight-medium);
 }
 
-.transfer select {
+.transfer select,
+.priority select,
+.priority input {
   width: 100%;
   min-height: var(--control-height);
   margin: 0 0 var(--space-3);
@@ -292,9 +296,35 @@ body {
   font: inherit;
 }
 
-.transfer select:focus-visible {
+.transfer select:focus-visible,
+.priority select:focus-visible,
+.priority input:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* DS-009 (D-026): the "Bon prioritar" panel, styled as the transfer panel. */
+.priority h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.priority input {
+  text-transform: uppercase;
+}
+
+.priority input::placeholder {
+  text-transform: none;
+}
+
+.priority .actions {
+  margin: 0;
+}
+
+.priority .notice,
+.priority .form-error {
+  margin: 0 0 var(--space-3);
 }
 
 /* DS-004: the admin screen. A wide card with two tabs; each row is a name with its actions. */
