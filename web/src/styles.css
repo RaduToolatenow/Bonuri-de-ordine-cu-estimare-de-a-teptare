@@ -603,6 +603,22 @@ body {
   font-weight: var(--font-weight-regular);
 }
 
+/* D-027: the opt-in to phone notifications, only while waiting (DS-005). */
+.push {
+  margin: 0 0 var(--space-4);
+}
+
+.push .notice,
+.push .form-error {
+  overflow-wrap: anywhere;
+}
+
+.push-note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
 /* DS-006: the room display, full screen on a desktop or TV, readable across the room. */
 .display {
   display: grid;

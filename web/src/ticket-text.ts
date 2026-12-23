@@ -27,6 +27,22 @@ export function estimateText(estimate: NonNullable<PublicTicket['estimate']>): s
   return `Timp estimat de așteptare: ${lowMin}–${highMin}${MIN}`;
 }
 
+// D-027: the phone notifications; `ahead` is the admin's number.
+function aheadClause(ahead: number): string {
+  return ahead === 1 ? 'mai este o persoană înaintea ta' : `mai sunt ${withDe(ahead)} persoane înaintea ta`;
+}
+
+export const pushNoteText = (ahead: number) => `Primești o notificare când ${aheadClause(ahead)} și când e rândul tău.`;
+export const pushOnText = (ahead: number) => `Te anunțăm pe telefon când ${aheadClause(ahead)} și când e rândul tău.`;
+export const PUSH_TEXT = {
+  button: 'Anunță-mă pe telefon',
+  starting: 'Se pornesc notificările…',
+  denied: 'Ai blocat notificările pentru această pagină. Le poți permite din setările browserului.',
+  unsupported: 'Browserul tău nu poate primi notificări de la această pagină. Ține pagina deschisă: se actualizează singură.',
+  iphone: 'Pe iPhone, adaugă pagina pe ecranul principal (Partajează → Adaugă pe ecranul principal) și deschide-o de acolo ca să primești notificări.',
+  failed: 'Nu am putut porni notificările. Încearcă din nou.',
+};
+
 export const NO_ESTIMATE_TEXT = 'Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.';
 
 /** What the client should know now about their turn. */

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asApiError, PublicTicket, ticket } from './api';
 import { ErrorMessage, Notice } from './Message';
+import { PushOptIn } from './PushOptIn';
 import { estimateText, NO_ESTIMATE_TEXT, TICKET_STATUS_LABELS, turnText } from './ticket-text';
 import { useLiveRefresh } from './useLiveRefresh';
 
@@ -53,13 +54,13 @@ export function TicketPage({ token }: { token: string }) {
             )}
           </>
         )}
-        {view.kind === 'ready' && <TicketDetails ticket={view.ticket} lost={lost} />}
+        {view.kind === 'ready' && <TicketDetails token={token} ticket={view.ticket} lost={lost} />}
       </div>
     </main>
   );
 }
 
-function TicketDetails({ ticket: shown, lost }: { ticket: PublicTicket; lost: boolean }) {
+function TicketDetails({ token, ticket: shown, lost }: { token: string; ticket: PublicTicket; lost: boolean }) {
   const active = shown.status === 'WAITING' || shown.status === 'CALLED';
   return (
     <>
@@ -81,6 +82,7 @@ function TicketDetails({ ticket: shown, lost }: { ticket: PublicTicket; lost: bo
         ) : (
           <p className="estimate estimate-none">{NO_ESTIMATE_TEXT}</p>
         ))}
+      {shown.status === 'WAITING' && <PushOptIn token={token} />}
       {active && !lost && <p className="live-note">Pagina se actualizează singură.</p>}
     </>
   );
