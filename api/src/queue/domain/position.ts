@@ -1,3 +1,5 @@
+import { CallState, serviceCallOrder } from './call-order';
+
 export type TicketStatus = 'WAITING' | 'CALLED' | 'SERVING' | 'DONE' | 'ABSENT' | 'CANCELLED';
 
 /** What the queue rules need to know about a ticket. */
@@ -7,6 +9,12 @@ export interface QueueTicket {
   number: number;
   createdAt: Date;
   status: TicketStatus;
+  /** D-026: marked urgent by staff. */
+  urgent?: boolean;
+  /** D-026: the ticket's priority category, only while that category is active. */
+  priorityCategoryId?: string | null;
+  /** D-026: when the ticket's appointment window starts. */
+  appointmentStart?: Date | null;
 }
 
 /** True when a arrived before b; the same instant is decided by the ticket number. */
@@ -15,18 +23,14 @@ export function arrivedBefore(a: QueueTicket, b: QueueTicket): boolean {
   return diff < 0 || (diff === 0 && a.number < b.number);
 }
 
-/**
- * How many people are ahead of a ticket: waiting tickets of the same service that arrived
- * earlier (D-014: arrival order until the priority rule is known).
- */
-export function position(ticket: QueueTicket, queue: QueueTicket[]): number {
-  return queue.filter(
-    (other) =>
-      other.id !== ticket.id && other.status === 'WAITING' && other.serviceId === ticket.serviceId && arrivedBefore(other, ticket),
-  ).length;
+/** How many people are ahead of a waiting ticket: those of its service called before it (D-026). */
+export function position(ticket: QueueTicket, queue: QueueTicket[], state: CallState, now: Date): number {
+  const order = serviceCallOrder(ticket.serviceId, queue, state, now);
+  const index = order.findIndex((other) => other.id === ticket.id);
+  return index === -1 ? order.length : index;
 }
 
-/** The waiting tickets, oldest first (D-014): the order the display lists them in. */
+/** The waiting tickets, oldest first: the order inside each lane of the call order (D-026). */
 export function inArrivalOrder<T extends QueueTicket>(queue: T[]): T[] {
   return queue
     .filter((ticket) => ticket.status === 'WAITING')

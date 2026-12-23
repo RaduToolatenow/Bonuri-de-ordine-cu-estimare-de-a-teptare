@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CallState } from './domain/call-order';
 import { QueueTicket } from './domain/position';
 import { ServiceTimeSample, serviceTimes } from './domain/service-times';
 import { EstimateCounter, waitEstimate, WaitEstimate } from './domain/wait-estimate';
@@ -15,7 +16,7 @@ export class EstimateService {
     private readonly setting: EstimateSettingService,
   ) {}
 
-  async forTicket(ticket: QueueTicket, waiting: QueueTicket[], now: Date): Promise<WaitEstimate | null> {
+  async forTicket(ticket: QueueTicket, waiting: QueueTicket[], state: CallState, now: Date): Promise<WaitEstimate | null> {
     const rule = await this.setting.get();
     const [counters, samples, services] = await Promise.all([
       this.openCounters(now),
@@ -23,7 +24,7 @@ export class EstimateService {
       this.prisma.service.findMany({ select: { id: true, initialDurationSec: true } }),
     ]);
     const initial = Object.fromEntries(services.map((service) => [service.id, service.initialDurationSec]));
-    return waitEstimate(ticket, waiting, counters, serviceTimes(samples, initial, rule), now);
+    return waitEstimate(ticket, waiting, counters, serviceTimes(samples, initial, rule), state, now);
   }
 
   private async openCounters(now: Date): Promise<EstimateCounter[]> {

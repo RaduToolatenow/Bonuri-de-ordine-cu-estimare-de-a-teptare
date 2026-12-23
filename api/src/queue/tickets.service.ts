@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CallStateService } from './call-state';
 import { position } from './domain/position';
 import { WaitEstimate } from './domain/wait-estimate';
 import { EstimateService } from './estimate.service';
@@ -42,6 +43,7 @@ export class TicketsService {
     private readonly limit: TicketLimitService,
     private readonly events: QueueEvents,
     private readonly estimates: EstimateService,
+    private readonly callState: CallStateService,
   ) {}
 
   activeServices() {
@@ -89,12 +91,10 @@ export class TicketsService {
     let estimate: WaitEstimate | null = null;
     if (ticket.status === 'WAITING') {
       // Every service's queue: people ahead in another service can share a counter (W-03).
-      const queue = await this.prisma.ticket.findMany({
-        where: { serviceDay: ticket.serviceDay, status: 'WAITING' },
-        select: { id: true, serviceId: true, number: true, createdAt: true, status: true },
-      });
-      ahead = position(ticket, queue);
-      estimate = await this.estimates.forTicket(ticket, queue, new Date());
+      const [queue, state] = await Promise.all([this.callState.waiting(ticket.serviceDay), this.callState.state(ticket.serviceDay)]);
+      const now = new Date();
+      ahead = position(ticket, queue, state, now);
+      estimate = await this.estimates.forTicket(ticket, queue, state, now);
     }
     const atCounter = ticket.status === 'CALLED' || ticket.status === 'SERVING';
     return {

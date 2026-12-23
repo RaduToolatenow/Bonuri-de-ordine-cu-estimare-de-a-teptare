@@ -5,6 +5,8 @@ import { isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { AbsentSettingService } from './absent-setting';
 import { applyAction, ConsoleAction } from './domain/console-actions';
+import { CallStateService } from './call-state';
+import { laneOf } from './domain/call-order';
 import { nextTicket } from './domain/next-ticket';
 import { QueueTicket } from './domain/position';
 import { serviceDay } from './domain/service-day';
@@ -62,6 +64,7 @@ export class ConsoleService {
     private readonly prisma: PrismaService,
     private readonly absentSetting: AbsentSettingService,
     private readonly events: QueueEvents,
+    private readonly callState: CallStateService,
   ) {}
 
   /** D-013: the counter must exist and be open. */
@@ -94,16 +97,23 @@ export class ConsoleService {
         if (await tx.ticket.count({ where: { counterId: counter.id, status: { in: ACTIVE } } })) {
           throw new ConflictException(BUSY);
         }
-        const next = nextTicket(counter.serviceIds, await this.lockWaiting(tx, counter.serviceIds));
+        const now = new Date();
+        const waiting = await this.lockWaiting(tx, counter.serviceIds);
+        // Read after the lock: a counter calling at the same moment has committed its lane (D-026).
+        const state = await this.callState.state(dayColumn(now), tx);
+        const next = nextTicket(counter.serviceIds, waiting, state, now);
         if (!next) {
           throw new NotFoundException('Nu este niciun bon în așteptare.');
         }
         const called = await tx.ticket.update({
           where: { id: next.id },
-          data: { status: 'CALLED', counterId: counter.id, callCount: 1, calledAt: new Date() },
+          data: { status: 'CALLED', counterId: counter.id, callCount: 1, calledAt: now },
           include: WITH_NAMES,
         });
-        await tx.ticketEvent.create({ data: { ticketId: next.id, kind: 'CALLED', counterId: counter.id, serviceId: next.serviceId, actorUserId } });
+        const lane = laneOf(next, state.rule, now);
+        await tx.ticketEvent.create({
+          data: { ticketId: next.id, kind: 'CALLED', counterId: counter.id, serviceId: next.serviceId, actorUserId, lane, at: now },
+        });
         return toConsoleTicket(called);
       });
       this.events.changed();
@@ -116,11 +126,15 @@ export class ConsoleService {
 
   private lockWaiting(tx: Tx, serviceIds: string[]): Promise<QueueTicket[]> {
     if (serviceIds.length === 0) return Promise.resolve([]);
+    // D-026: the marks the call order needs; a category counts only while active.
     return tx.$queryRaw<QueueTicket[]>`
-      SELECT id, service_id AS "serviceId", number, created_at AS "createdAt", status::text AS status
-      FROM tickets
-      WHERE status = 'WAITING' AND service_day = ${serviceDay(new Date())}::date AND service_id IN (${Prisma.join(serviceIds.map((id) => Prisma.sql`${id}::uuid`))})
-      FOR UPDATE`;
+      SELECT t.id, t.service_id AS "serviceId", t.number, t.created_at AS "createdAt", t.status::text AS status, t.urgent,
+        CASE WHEN c.active THEN t.priority_category_id END AS "priorityCategoryId", a.window_start AS "appointmentStart"
+      FROM tickets t
+      LEFT JOIN priority_categories c ON c.id = t.priority_category_id
+      LEFT JOIN appointments a ON a.id = t.appointment_id
+      WHERE t.status = 'WAITING' AND t.service_day = ${serviceDay(new Date())}::date AND t.service_id IN (${Prisma.join(serviceIds.map((id) => Prisma.sql`${id}::uuid`))})
+      FOR UPDATE OF t`;
   }
 
   /** D-015: recall, start, finish, absent or transfer the ticket at the counter. */

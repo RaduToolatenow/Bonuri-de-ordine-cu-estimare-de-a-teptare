@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { inArrivalOrder } from './domain/position';
+import { CallStateService, QUEUE_FIELDS, toQueueTicket } from './call-state';
+import { serviceCallOrder } from './domain/call-order';
 import { dayColumn, ticketCode } from './tickets.service';
 
 /** DS-006: how many codes the display lists under "Urmează" for each service; a layout size, not a queue rule. */
@@ -14,18 +15,28 @@ export interface DisplayState {
 
 @Injectable()
 export class DisplayService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly callState: CallStateService,
+  ) {}
 
   async state(): Promise<DisplayState> {
-    const [counters, services, waiting] = await Promise.all([
+    const now = new Date();
+    const day = dayColumn(now);
+    const [counters, services, rows, calls] = await Promise.all([
       this.prisma.counter.findMany({
         where: { active: true },
         orderBy: { name: 'asc' },
         include: { tickets: { where: { status: { in: ['CALLED', 'SERVING'] } }, include: { issuingService: true } } },
       }),
       this.prisma.service.findMany({ where: { active: true }, orderBy: { letter: 'asc' } }),
-      this.prisma.ticket.findMany({ where: { status: 'WAITING', serviceDay: dayColumn(new Date()) }, include: { issuingService: true } }),
+      this.prisma.ticket.findMany({
+        where: { status: 'WAITING', serviceDay: day },
+        select: { ...QUEUE_FIELDS, issuingService: { select: { letter: true } } },
+      }),
+      this.callState.state(day),
     ]);
+    const waiting = rows.map((row) => ({ ...toQueueTicket(row), code: ticketCode(row.issuingService.letter, row.number) }));
     return {
       counters: counters.map((counter) => {
         // tickets_one_active_per_counter: at most one CALLED or SERVING ticket per counter.
@@ -38,9 +49,10 @@ export class DisplayService {
       services: services.map((service) => ({
         letter: service.letter,
         name: service.name,
-        next: inArrivalOrder(waiting.filter((ticket) => ticket.serviceId === service.id))
+        // D-026: in the order the counters will call them.
+        next: serviceCallOrder(service.id, waiting, calls, now)
           .slice(0, NEXT_ON_DISPLAY)
-          .map((ticket) => ticketCode(ticket.issuingService.letter, ticket.number)),
+          .map((ticket) => ticket.code),
       })),
     };
   }

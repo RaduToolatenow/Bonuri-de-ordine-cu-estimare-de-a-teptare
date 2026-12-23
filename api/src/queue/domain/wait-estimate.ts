@@ -1,4 +1,6 @@
-import { arrivedBefore, inArrivalOrder, QueueTicket } from './position';
+import { afterCall, CallState, laneOf } from './call-order';
+import { nextTicket } from './next-ticket';
+import { QueueTicket } from './position';
 import { ServiceTimeOf } from './service-times';
 
 /** An open counter as the estimate sees it (D-021). */
@@ -34,19 +36,26 @@ function freeAt(counter: EstimateCounter, durationMs: DurationMs, now: number): 
   return afterBreaks(Math.max(now, start + durationMs(counter.current.serviceId, counter.id, start)), counter.breaks);
 }
 
-/** D-014 replayed: each counter, when free, calls the oldest ticket ahead among its services. */
-function simulate(ticket: QueueTicket, queue: QueueTicket[], counters: EstimateCounter[], durationMs: DurationMs, now: number): number {
-  const waiting = inArrivalOrder(queue).filter((other) => other.id === ticket.id || arrivedBefore(other, ticket));
+/**
+ * D-026 replayed: each counter, when free, calls its next ticket in the call order at that
+ * moment; every waiting ticket of the open counters' services takes part, since one that
+ * arrived later can be called first.
+ */
+function simulate(ticket: QueueTicket, queue: QueueTicket[], counters: EstimateCounter[], durationMs: DurationMs, state: CallState, now: number): number {
+  const served = new Set(counters.flatMap((counter) => counter.serviceIds));
+  const waiting = queue.filter((other) => other.status === 'WAITING' && served.has(other.serviceId));
   const clocks = counters.map((counter) => ({ counter, at: freeAt(counter, durationMs, now) }));
+  let calls = state;
   for (;;) {
     let next: { clock: (typeof clocks)[number]; taken: QueueTicket } | null = null;
     for (const clock of clocks) {
-      const taken = waiting.find((other) => clock.counter.serviceIds.includes(other.serviceId));
+      const taken = nextTicket(clock.counter.serviceIds, waiting, calls, new Date(clock.at));
       if (taken && (!next || clock.at < next.clock.at)) next = { clock, taken };
     }
     // The caller checked that a counter serves the ticket, so it is always reached.
     if (!next || next.taken.id === ticket.id) return (next?.clock.at ?? now) - now;
     waiting.splice(waiting.indexOf(next.taken), 1);
+    calls = afterCall(calls, next.taken.serviceId, laneOf(next.taken, calls.rule, new Date(next.clock.at)));
     const end = next.clock.at + durationMs(next.taken.serviceId, next.clock.counter.id, next.clock.at);
     next.clock.at = afterBreaks(end, next.clock.counter.breaks);
   }
@@ -61,12 +70,13 @@ export function waitEstimate(
   queue: QueueTicket[],
   counters: EstimateCounter[],
   timeOf: ServiceTimeOf,
+  state: CallState,
   now: Date,
 ): WaitEstimate | null {
   if (!counters.some((counter) => counter.serviceIds.includes(ticket.serviceId))) return null;
   const sorted = counters.map((counter) => ({ ...counter, breaks: [...counter.breaks].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime()) }));
   const run = (end: keyof ReturnType<ServiceTimeOf>) =>
-    simulate(ticket, queue, sorted, (serviceId, counterId, at) => timeOf(serviceId, counterId, new Date(at))[end] * 1000, now.getTime());
+    simulate(ticket, queue, sorted, (serviceId, counterId, at) => timeOf(serviceId, counterId, new Date(at))[end] * 1000, state, now.getTime());
   const short = run('shortSec');
   const long = run('longSec');
   return { lowMin: Math.floor(Math.min(short, long) / 60_000), highMin: Math.ceil(Math.max(short, long) / 60_000) };
