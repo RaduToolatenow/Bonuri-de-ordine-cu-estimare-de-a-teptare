@@ -146,7 +146,7 @@ describe('App: the theme switch is on every screen (DS-008, D-025)', () => {
     fakeServer(routes);
     render(<App />);
 
-    expect(await screen.findByRole('group', { name: 'Tema' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('group', { name: 'Tema' })).toHaveLength(1);
     for (const name of ['Auto', 'Luminos', 'Întunecat']) {
       expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     }

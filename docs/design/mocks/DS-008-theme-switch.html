@@ -186,6 +186,10 @@
       }
       /* Screens keep room at the bottom so the switch never covers their last line. */
       .has-theme-switch { padding-bottom: calc(var(--control-height) + var(--space-5)); }
+      /* The display carries it in its header (DS-006); its frame overlaps the header's height. */
+      .display-head-end { display: flex; align-items: center; gap: var(--space-4); }
+      .display-head .brand { margin: 0; }
+      .mock-screen .display-head .theme-switch { position: static; margin-block: calc(-1 * var(--space-1)); }
       /* In the mock's own rows the switch is shown in place, not fixed. */
       .mock-row .theme-switch { position: static; }
     </style>
@@ -226,7 +230,7 @@
         </fieldset>
       </div>
 
-      <p class="mock-label">3 · Pe ecrane: colțul din dreapta jos, cu loc liber sub conținut</p>
+      <p class="mock-label">3 · Pe ecrane: colțul din dreapta jos, cu loc liber sub conținut; pe afișaj, în antet</p>
       <div class="mock-screens">
         <section>
           <p class="mock-label">Autentificare (DS-001)</p>
@@ -266,23 +270,25 @@
         </section>
 
         <section class="wide">
-          <p class="mock-label">Afișaj în sală (DS-006)</p>
+          <p class="mock-label">Afișaj în sală (DS-006): în antet, ca un ecran de 1280×720 să rămână fără derulare</p>
           <div class="mock-screen">
             <div class="display-head">
               <h2>Bonuri chemate</h2>
-              <p class="brand">Bonuri de ordine</p>
+              <div class="display-head-end">
+                <p class="brand">Bonuri de ordine</p>
+                <fieldset class="theme-switch">
+                  <legend>Tema</legend>
+                  <label class="theme-option"><input type="radio" name="s3" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
+                  <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
+                  <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
+                </fieldset>
+              </div>
             </div>
             <div class="display-grid">
               <div class="display-cell"><p>Ghișeul 1</p><strong>A047</strong></div>
               <div class="display-cell"><p>Ghișeul 2</p><strong>B012</strong></div>
               <div class="display-cell"><p>Ghișeul 3</p><strong>A048</strong></div>
             </div>
-            <fieldset class="theme-switch">
-              <legend>Tema</legend>
-              <label class="theme-option"><input type="radio" name="s3" checked /><span class="theme-face"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-text">Auto</span></span></label>
-              <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-text">Luminos</span></span></label>
-              <label class="theme-option"><input type="radio" name="s3" /><span class="theme-face"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-text">Întunecat</span></span></label>
-            </fieldset>
           </div>
         </section>
       </div>

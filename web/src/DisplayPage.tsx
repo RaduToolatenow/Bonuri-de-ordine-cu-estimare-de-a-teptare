@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { display, DisplayState } from './api';
 import { STATUS_LABELS } from './console-text';
+import { ThemeSwitch } from './ThemeSwitch';
 import { useLiveRefresh } from './useLiveRefresh';
 
 /** DS-006: with more open counters than this, codes use --font-size-ticket-compact so all fit on the screen. */
@@ -35,13 +36,16 @@ export function DisplayPage() {
     <main className="display">
       <header className="display-header">
         <h1>Bonuri chemate</h1>
-        {lost ? (
-          <p className="notice" role="status">
-            <span aria-hidden="true">ℹ</span> Reconectare… Ce vedeți poate fi vechi.
-          </p>
-        ) : (
-          <p className="brand">Bonuri de ordine</p>
-        )}
+        <div className="display-header-end">
+          {lost ? (
+            <p className="notice" role="status">
+              <span aria-hidden="true">ℹ</span> Reconectare… Ce vedeți poate fi vechi.
+            </p>
+          ) : (
+            <p className="brand">Bonuri de ordine</p>
+          )}
+          <ThemeSwitch />
+        </div>
       </header>
       {view.kind === 'loading' && <p className="display-empty">Se încarcă…</p>}
       {view.kind === 'failed' && (

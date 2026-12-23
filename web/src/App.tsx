@@ -9,8 +9,12 @@ import { TakeTicketPage } from './TakeTicketPage';
 import { ThemeSwitch } from './ThemeSwitch';
 import { TicketPage } from './TicketPage';
 
-/** Every screen, with the theme switch in its corner (DS-008, D-025). */
+/**
+ * Every screen, with the theme switch in its corner (DS-008, D-025). The room display carries
+ * it in its header instead, so a 1280x720 screen keeps its full height for the queue.
+ */
 export function App() {
+  if (window.location.pathname === '/afisaj') return <DisplayPage />;
   return (
     <>
       <Screen />
@@ -21,7 +25,6 @@ export function App() {
 
 /** The public pages answer by address and need no session; every other address is the staff and client app. */
 function Screen() {
-  if (window.location.pathname === '/afisaj') return <DisplayPage />;
   if (window.location.pathname === '/chiosc') return <TakeTicketPage mode="kiosk" />;
   if (window.location.pathname === '/bon') return <TakeTicketPage mode="phone" />;
   const ticketToken = /^\/bon\/([^/]+)$/.exec(window.location.pathname)?.[1];

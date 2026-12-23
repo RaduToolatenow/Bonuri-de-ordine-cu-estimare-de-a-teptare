@@ -189,6 +189,8 @@ A new color pair is checked the same way before it is used.
   bottom-right corner of every screen; the chosen one is filled with `--color-primary`. On a
   phone only the icons show, each keeping its label for screen readers. Every screen's `main`
   keeps `--control-height` + `--space-5` free at the bottom, so its last line can scroll clear of the switch.
+  The room display (DS-006) carries it in its header instead, after the brand, its frame
+  overlapping the header's height by `--space-1`, so 6 counters still fit on 1280×720.
 - **Footer actions** (DS-003): below a separator, two equal buttons; a missing left button
   leaves its space empty.
 
