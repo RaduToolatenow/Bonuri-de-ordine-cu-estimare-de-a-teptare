@@ -36,6 +36,15 @@ enum TicketEventKind {
   STARTED
   FINISHED
   CANCELLED
+  PRIORITY_SET
+}
+
+// D-026: the lane a ticket was called from, on its CALLED event; the interleaving quota reads it.
+enum PriorityLane {
+  URGENT
+  APPOINTMENT
+  CATEGORY
+  NORMAL
 }
 
 model User {
@@ -200,6 +209,8 @@ model TicketEvent {
   counterId   String?         @map("counter_id") @db.Uuid
   serviceId   String?         @map("service_id") @db.Uuid
   actorUserId String?         @map("actor_user_id") @db.Uuid
+  // D-026: set on CALLED events only; null on older rows, which count as normal calls.
+  lane        PriorityLane?
   at          DateTime        @default(now()) @db.Timestamptz(3)
 
   ticket    Ticket   @relation(fields: [ticketId], references: [id])

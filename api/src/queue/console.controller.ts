@@ -1,11 +1,12 @@
-import { Body, Controller, Get, HttpCode, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { AuthenticatedRequest, Roles, SessionGuard } from '../auth/session.guard';
 import { Role } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
-import { PickCounterDto, TransferDto } from './console.dto';
+import { PickCounterDto, PriorityMarkDto, TicketCodeDto, TransferDto } from './console.dto';
 import { ConsoleOverview, ConsoleService, ConsoleTicket } from './console.service';
 import { sessionCounter } from './counter-session';
 import { ConsoleAction } from './domain/console-actions';
+import { PriorityMark, PriorityMarksService } from './priority-marks.service';
 
 /** R-05: the counter console; staff act only on the session's counter (D-013). */
 @Controller('console')
@@ -15,6 +16,7 @@ export class ConsoleController {
   constructor(
     private readonly console: ConsoleService,
     private readonly prisma: PrismaService,
+    private readonly marks: PriorityMarksService,
   ) {}
 
   @Put('counter')
@@ -63,6 +65,18 @@ export class ConsoleController {
   @HttpCode(200)
   transfer(@Body() body: TransferDto, @Req() request: AuthenticatedRequest): Promise<ConsoleTicket> {
     return this.act(request, 'transfer', body.serviceId);
+  }
+
+  /** D-026: the categories staff can give a ticket. */
+  @Get('priority-categories')
+  priorityCategories() {
+    return this.marks.activeCategories();
+  }
+
+  /** D-026: needs no counter; a supervisor can mark from anywhere. */
+  @Put('tickets/:code/priority')
+  markPriority(@Param() params: TicketCodeDto, @Body() body: PriorityMarkDto, @Req() request: AuthenticatedRequest): Promise<PriorityMark> {
+    return this.marks.mark(params.code, body.urgent, body.priorityCategoryId ?? null, request.user.id);
   }
 
   private counter(request: AuthenticatedRequest) {

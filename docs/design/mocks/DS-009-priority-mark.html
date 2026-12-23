@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-009 · Bon prioritar (consola) · mock</title>
+    <!-- The real tokens and font, so the mock and the app cannot drift (D-010, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <style>
+      /* Mock only: the screen's own styles, written as the app will write them. */
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-family);
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+        font-variant-numeric: tabular-nums;
+      }
+      .mock-label {
+        margin: 0 0 var(--space-2);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .mock-states {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--content-width)), 1fr));
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-3);
+      }
+
+      /* Shared with DS-001 / DS-002 (styles.css). */
+      .card {
+        width: 100%;
+        max-width: var(--content-width);
+        margin: 0 auto;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .brand {
+        margin: 0 0 var(--space-4);
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-small);
+      }
+      .card h1 {
+        margin: 0 0 var(--space-1);
+        font-size: var(--font-size-title);
+        line-height: var(--line-height-tight);
+        font-weight: var(--font-weight-bold);
+        overflow-wrap: anywhere;
+      }
+      .form-error {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-error);
+        border-radius: var(--radius);
+        color: var(--color-error);
+        font-weight: var(--font-weight-medium);
+      }
+      .button {
+        width: 100%;
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border: 0;
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+        transition: filter var(--duration);
+      }
+      .button:hover { filter: brightness(1.08); }
+      .button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .button:disabled { cursor: progress; filter: saturate(0.6); }
+      .button-secondary {
+        background: var(--color-surface);
+        color: var(--color-primary);
+        border: var(--border-width) solid var(--color-border-strong);
+      }
+
+      /* DS-003 only. */
+      .subtitle {
+        margin: 0 0 var(--space-4);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        overflow-wrap: anywhere;
+      }
+      .waiting {
+        margin: 0 0 var(--space-4);
+        font-weight: var(--font-weight-medium);
+      }
+      .notice {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        color: var(--color-text);
+      }
+      .counter-list {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-4);
+        padding: 0;
+        list-style: none;
+      }
+      .counter-list .button { text-align: left; overflow-wrap: anywhere; }
+      .ticket {
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius);
+      }
+      .ticket-label {
+        margin: 0;
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .ticket-code {
+        margin: 0;
+        color: var(--color-primary);
+        font-size: var(--font-size-display);
+        line-height: var(--line-height-tight);
+        font-weight: var(--font-weight-bold);
+      }
+      .ticket-service {
+        margin: 0 0 var(--space-2);
+        font-weight: var(--font-weight-medium);
+        overflow-wrap: anywhere;
+      }
+      .ticket-status {
+        margin: 0;
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+      }
+      .ticket-status strong { color: var(--color-text); font-weight: var(--font-weight-bold); }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-4);
+      }
+      .actions .wide { grid-column: 1 / -1; }
+      .actions .button,
+      .footer-actions .button { padding-inline: var(--space-2); }
+      .confirm .actions { grid-template-columns: 1fr; }
+      .button-danger {
+        background: var(--color-surface);
+        color: var(--color-error);
+        border: var(--border-width) solid var(--color-error);
+      }
+      .confirm,
+      .transfer {
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+      }
+      .confirm p { margin: 0 0 var(--space-3); font-weight: var(--font-weight-medium); }
+      .transfer label {
+        display: block;
+        margin-bottom: var(--space-1);
+        font-weight: var(--font-weight-medium);
+      }
+      .transfer select {
+        width: 100%;
+        min-height: var(--control-height);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        font: inherit;
+      }
+      .transfer select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2);
+        padding-top: var(--space-3);
+        border-top: var(--border-width) solid var(--color-border);
+      }
+          /* DS-009 only: the "Bon prioritar" panel, styled as the transfer panel (D-026). */
+      .priority {
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+      }
+      .priority h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
+      .priority label { display: block; margin-bottom: var(--space-1); font-weight: var(--font-weight-medium); }
+      .priority input,
+      .priority select {
+        width: 100%;
+        min-height: var(--control-height);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius);
+        font: inherit;
+      }
+      .priority input { text-transform: uppercase; }
+      .priority input::placeholder { text-transform: none; }
+      .priority input:focus-visible,
+      .priority select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .priority .actions { margin: 0; }
+      .priority .notice,
+      .priority .form-error { margin: 0 0 var(--space-3); }
+      .form-error {
+        display: flex;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: var(--border-width) solid var(--color-error);
+        border-radius: var(--radius);
+        color: var(--color-error);
+        font-weight: var(--font-weight-medium);
+      }
+      .mock-note { margin: 0 0 var(--space-2); color: var(--color-muted); font-size: var(--font-size-small); }
+    </style>
+  </head>
+  <body>
+    <main class="mock-states">
+      <section>
+        <p class="mock-label">1 · Fără bon: butonul Bon prioritar, sub Cheamă</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <div class="actions">
+            <button class="button button-secondary wide" type="button">Bon prioritar</button>
+          </div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">2 · Panoul deschis</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <label for="code-2">Codul bonului</label>
+            <input id="code-2" value="" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-2">Prioritate</label>
+            <select id="lane-2">
+              <option>Fără prioritate</option>
+              <option>Urgență</option>
+              <option>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Copii mici</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">3 · Urgență aleasă pentru A012</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <label for="code-3">Codul bonului</label>
+            <input id="code-3" value="A012" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-3">Prioritate</label>
+            <select id="lane-3">
+              <option>Fără prioritate</option>
+              <option selected>Urgență</option>
+              <option>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Copii mici</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">4 · Se salvează</p>
+        <div class="card" aria-busy="true">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <label for="code-4">Codul bonului</label>
+            <input id="code-4" value="A012" placeholder="de exemplu A012" autocomplete="off" maxlength="4" disabled />
+            <label for="lane-4">Prioritate</label>
+            <select id="lane-4" disabled>
+              <option>Fără prioritate</option>
+              <option selected>Urgență</option>
+              <option>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Copii mici</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit" disabled>Se salvează…</button>
+              <button class="button button-secondary" type="button" disabled>Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">5 · Salvat: mesajul rămâne, câmpul se golește pentru următorul bon</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <p class="notice" role="status">A012 este acum: Urgență.</p>
+            <label for="code-5">Codul bonului</label>
+            <input id="code-5" value="" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-5">Prioritate</label>
+            <select id="lane-5">
+              <option>Fără prioritate</option>
+              <option>Urgență</option>
+              <option>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Copii mici</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">6 · Refuzat de server (mesajul serverului, textul tastat rămâne)</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <p class="form-error" role="alert">Bonul A099 nu există azi.</p>
+            <label for="code-6">Codul bonului</label>
+            <input id="code-6" value="A099" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-6">Prioritate</label>
+            <select id="lane-6">
+              <option>Fără prioritate</option>
+              <option>Urgență</option>
+              <option selected>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Copii mici</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">7 · Nicio categorie configurată: doar Fără prioritate și Urgență</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <label for="code-7">Codul bonului</label>
+            <input id="code-7" value="" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-7">Prioritate</label>
+            <select id="lane-7">
+              <option>Fără prioritate</option>
+              <option>Urgență</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">8 · Text lung</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 12 · Recepție etajul întâi, aripa nouă</h1>
+          <p class="subtitle">Maria-Alexandra Constantinescu-Dumitrescu · Supervizor</p>
+          <p class="waiting">24 de bonuri în așteptare</p>
+          <div class="actions">
+            <button class="button wide" type="button">Cheamă următorul</button>
+          </div>
+          <form class="priority">
+            <h2>Bon prioritar</h2>
+            <label for="code-8">Codul bonului</label>
+            <input id="code-8" value="C128" placeholder="de exemplu A012" autocomplete="off" maxlength="4" />
+            <label for="lane-8">Prioritate</label>
+            <select id="lane-8">
+              <option>Fără prioritate</option>
+              <option>Urgență</option>
+              <option>Gravide</option>
+              <option>Persoane cu dizabilități</option>
+              <option>Persoane cu mobilitate redusă temporar, însoțite de un aparținător</option>
+              <option>Persoane în vârstă</option>
+            </select>
+            <div class="actions">
+              <button class="button" type="submit">Salvează</button>
+              <button class="button button-secondary" type="button">Închide</button>
+            </div>
+          </form>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

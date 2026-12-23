@@ -21,7 +21,7 @@
 - **Example:** docs/design/mocks/DS-001-login.html
 - **Why:** The mock and the app read the same values, so a confirmed mock cannot drift from what gets built (D-010).
 - **Source:** code · confidence medium
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-23
 
 ## PATTERN-002 · A configuration form shows the server's message, never its own copy of the rule
 - **Status:** candidate
@@ -30,7 +30,7 @@
 - **Example:** web/src/ServicesTab.tsx, web/src/CountersTab.tsx
 - **Why:** One rule, one place (AGENTS.md → Clean code): the DTO messages in `api/src/admin/admin.dto.ts` stay the only source of the limits and their wording.
 - **Source:** code · confidence medium
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-23
 
 
 ## PATTERN-003 · A live screen reloads through useLiveRefresh and keeps its last state when a reload fails
@@ -40,7 +40,7 @@
 - **Example:** web/src/TicketPage.tsx, web/src/DisplayPage.tsx, web/src/TakeTicketPage.tsx, web/test/fake-server.ts
 - **Why:** The database is the only source of state (D-004): a dropped stream or a failed reload must never blank a screen people are watching.
 - **Source:** code · confidence medium
-- **Confirmed:** 2026-12-09
+- **Confirmed:** 2026-12-23
 
 ## PATTERN-004 · A rate limit counts and records under an advisory lock
 - **Status:** candidate
@@ -57,3 +57,4 @@
 - **Example:** api/src/error-messages.ts, api/test/error-messages.spec.ts
 - **Why:** C-001 promises a Romanian `message`, and AGENTS.md forbids raw errors reaching the client; one place keeps the words together and stops each controller from translating on its own.
 - **Source:** code · confidence medium
+- **Confirmed:** 2026-12-23

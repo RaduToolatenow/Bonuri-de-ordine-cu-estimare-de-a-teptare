@@ -165,3 +165,27 @@ export const addBreak = (id: string, interval: Omit<CounterBreak, 'id'>) =>
   request<CounterBreak>('POST', `/api/admin/counters/${id}/breaks`, interval);
 export const removeBreak = (id: string, breakId: string) =>
   request<void>('DELETE', `/api/admin/counters/${id}/breaks/${breakId}`);
+
+// Priorities (D-026): staff mark a waiting ticket; the admin manages the categories.
+
+export interface PriorityCategory {
+  id: string;
+  name: string;
+}
+
+export interface AdminPriorityCategory extends PriorityCategory {
+  active: boolean;
+}
+
+export interface PriorityMark {
+  urgent: boolean;
+  priorityCategoryId: string | null;
+}
+
+export const priorityCategories = () => request<PriorityCategory[]>('GET', '/api/console/priority-categories');
+export const markPriority = (code: string, mark: PriorityMark) =>
+  request<PriorityMark & { code: string }>('PUT', `/api/console/tickets/${encodeURIComponent(code)}/priority`, mark);
+export const adminPriorityCategories = () => request<AdminPriorityCategory[]>('GET', '/api/admin/priority-categories');
+export const createPriorityCategory = (name: string) => request<AdminPriorityCategory>('POST', '/api/admin/priority-categories', { name });
+export const updatePriorityCategory = (id: string, change: Partial<Pick<AdminPriorityCategory, 'name' | 'active'>>) =>
+  request<AdminPriorityCategory>('PATCH', `/api/admin/priority-categories/${id}`, change);

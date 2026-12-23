@@ -101,7 +101,11 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   page (`/bon/<token>`, DS-005) and the room display (`/afisaj`, DS-006) follow. Taking a
   ticket at the kiosk (`/chiosc`, with a QR) or on the phone (`/bon`), DS-007, D-018. The phone page shows the
   wait estimate as an interval (D-021). Every screen has a theme switch (DS-008, D-025): Auto
-  follows the device, Luminos and Întunecat force a theme, kept in `localStorage`. No sound or notifications yet.
+  follows the device, Luminos and Întunecat force a theme, kept in `localStorage`. The call order (D-026):
+  urgent tickets first, then on-time appointments and priority categories, at most 1 after every 2 normal
+  calls per service, with a 15-minute tolerance for late appointments; staff mark a waiting ticket at the
+  console (DS-009) and the admin manages the categories (DS-010). Appointments cannot be created yet.
+  No sound or notifications yet.
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -114,8 +118,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 122 API + 99 web tests; needs PostgreSQL running
-npm run e2e                   # 12 Playwright tests on the built app; needs npm run db:seed
+npm test                      # 155 API + 111 web tests; needs PostgreSQL running
+npm run e2e                   # 13 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

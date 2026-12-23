@@ -22,24 +22,31 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
 import { EstimateRule, EstimateSettingService } from '../queue/estimate-setting';
 import { KioskReset, KioskSettingService } from '../queue/kiosk-setting';
+import { AppointmentTolerance, Interleave, PrioritySettingsService } from '../queue/priority-settings';
 import { QueueEvents } from '../queue/queue-events';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
   AbsentAfterCallsDto,
+  AppointmentToleranceDto,
   BreakDto,
   BreaksQueryDto,
   CounterDto,
   CounterServicesDto,
   CreateServiceDto,
   EstimateRuleDto,
+  InterleaveDto,
   KioskResetDto,
+  PriorityCategoryDto,
   TicketRateLimitDto,
   UpdateCounterDto,
+  UpdatePriorityCategoryDto,
   UpdateServiceDto,
 } from './admin.dto';
 
 /** A path id that is not a UUID answers 400 in Romanian (C-001). */
 const ID_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Id-ul nu este valid.') });
+
+const MISSING = { service: 'Serviciul nu există.', counter: 'Ghișeul nu există.', category: 'Categoria nu există.' } as const;
 
 /** R-01: the configuration. Only ADMIN writes it; the routes are thin over Prisma. */
 @Controller('admin')
@@ -52,6 +59,7 @@ export class AdminController {
     private readonly absentSetting: AbsentSettingService,
     private readonly kioskSetting: KioskSettingService,
     private readonly estimateSetting: EstimateSettingService,
+    private readonly prioritySettings: PrioritySettingsService,
     private readonly events: QueueEvents,
   ) {}
 
@@ -183,19 +191,64 @@ export class AdminController {
     return this.estimateSetting.set(body);
   }
 
+  @Get('priority-categories')
+  priorityCategories() {
+    return this.prisma.priorityCategory.findMany({ orderBy: { name: 'asc' } });
+  }
+
+  @Post('priority-categories')
+  async createPriorityCategory(@Body() body: PriorityCategoryDto) {
+    try {
+      return this.announce(await this.prisma.priorityCategory.create({ data: body }));
+    } catch (error) {
+      throw isUniqueViolation(error) ? new ConflictException(`Categoria ${body.name} există deja.`) : error;
+    }
+  }
+
+  @Patch('priority-categories/:id')
+  async updatePriorityCategory(@Param('id', ID_PIPE) id: string, @Body() body: UpdatePriorityCategoryDto) {
+    await this.mustExist('category', id);
+    try {
+      return this.announce(await this.prisma.priorityCategory.update({ where: { id }, data: body }));
+    } catch (error) {
+      throw isUniqueViolation(error) ? new ConflictException(`Categoria ${body.name} există deja.`) : error;
+    }
+  }
+
+  @Get('settings/interleave')
+  getInterleave(): Promise<Interleave> {
+    return this.prioritySettings.interleave();
+  }
+
+  @Put('settings/interleave')
+  async setInterleave(@Body() body: InterleaveDto): Promise<Interleave> {
+    return this.announce(await this.prioritySettings.setInterleave(body));
+  }
+
+  @Get('settings/appointment-tolerance')
+  getAppointmentTolerance(): Promise<AppointmentTolerance> {
+    return this.prioritySettings.tolerance();
+  }
+
+  @Put('settings/appointment-tolerance')
+  async setAppointmentTolerance(@Body() body: AppointmentToleranceDto): Promise<AppointmentTolerance> {
+    return this.announce(await this.prioritySettings.setTolerance(body));
+  }
+
   /** D-017: open screens reload after a change to services or counters. */
   private announce<T>(saved: T): T {
     this.events.changed();
     return saved;
   }
 
-  private async mustExist(kind: 'service' | 'counter', id: string): Promise<void> {
-    const found =
-      kind === 'service'
-        ? await this.prisma.service.count({ where: { id } })
-        : await this.prisma.counter.count({ where: { id } });
-    if (!found) {
-      throw new NotFoundException(kind === 'service' ? 'Serviciul nu există.' : 'Ghișeul nu există.');
+  private async mustExist(kind: 'service' | 'counter' | 'category', id: string): Promise<void> {
+    const counts = {
+      service: () => this.prisma.service.count({ where: { id } }),
+      counter: () => this.prisma.counter.count({ where: { id } }),
+      category: () => this.prisma.priorityCategory.count({ where: { id } }),
+    };
+    if (!(await counts[kind]())) {
+      throw new NotFoundException(MISSING[kind]);
     }
   }
 }

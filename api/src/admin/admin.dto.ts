@@ -129,3 +129,35 @@ export class EstimateRuleDto {
   @Max(99, { message: 'Procentul este între 0 și 99.' })
   initialSpreadPercent!: number;
 }
+
+/** D-026: a priority category, such as pregnant women; the name holds at least one letter or digit. */
+export class PriorityCategoryDto {
+  @IsString()
+  @Matches(/\S/, { message: 'Scrie numele categoriei.' })
+  @MaxLength(60, { message: 'Numele are cel mult 60 de caractere.' })
+  name!: string;
+}
+
+export class UpdatePriorityCategoryDto {
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/, { message: 'Scrie numele categoriei.' })
+  @MaxLength(60, { message: 'Numele are cel mult 60 de caractere.' })
+  name?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+}
+
+export class InterleaveDto {
+  @IsInt({ message: 'Numărul de bonuri normale este un număr întreg.' })
+  @Min(1, { message: 'Între două bonuri prioritare vine cel puțin un bon normal.' })
+  normalPerPriority!: number;
+}
+
+export class AppointmentToleranceDto {
+  @IsInt({ message: 'Toleranța este un număr de minute.' })
+  @Min(1, { message: 'Toleranța este de cel puțin un minut.' })
+  minutes!: number;
+}

@@ -22,13 +22,13 @@
 ### [Queue](decisions/queue.md)
 - D-009 · The ticket history is append-only
 - D-013 · The operator picks the counter for the session
-- D-014 · Calling order is arrival order until the priority rule is known
 - D-015 · Console flow: call, start, finish
 - D-016 · Transfer keeps the ticket's code and arrival time
 - D-017 · Live events are bare signals
 - D-018 · Taking a ticket at the kiosk and on the phone
 - D-020 · Breaks are one-off intervals per counter until the interview
 - D-021 · The wait estimate simulates the queue with measured service times
+- D-026 · Calling order: lanes with interleaving and appointment tolerance
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite
