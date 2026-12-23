@@ -14,4 +14,7 @@
 ### [Design](decisions/design.md)
 - D-010 · Calm public-service visual style · _superseded-by D-025_
 
+### [Queue](decisions/queue.md)
+- D-014 · Calling order is arrival order until the priority rule is known · _superseded-by D-026_
+
 ---

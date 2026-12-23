@@ -11,8 +11,8 @@
 ## Index
 - Q-001 · Which real institution is the client, and who is interviewed?
 - Q-002 · Which services does the institution offer, and how long does each take?
-- Q-003 · Which priority categories exist, and what is the interleaving rule?
-- Q-004 · How late can a ticket with an appointment arrive and keep its priority?
+- Q-003 · Which priority categories exist, and what is the interleaving rule? · _answered_
+- Q-004 · How late can a ticket with an appointment arrive and keep its priority? · _answered_
 - Q-005 · What is the absent rule?
 - Q-006 · How is the client notified on the phone?
 - Q-007 · Do clients need an account? · _answered_
@@ -35,14 +35,18 @@
 - **Who answers:** the person at the counter (interview) and the 2-hour field observation
 
 ## Q-003 · Which priority categories exist, and what is the interleaving rule?
-- **Status:** open
+- **Status:** answered 2026-12-23
 - **Blocks:** the call order (`nextTicket`) and its tests, the core of the twist.
 - **Who answers:** the person at the counter; the student then picks a rule that never starves normal tickets (for example one priority after every 2 normal tickets, or priority growing with waiting time)
+- **User answers (2026-12-23):** after the front desk interview (INTERVIEW.md, Priorități și programări): urgent tickets go first, outside the quota; then on-time appointments, then priority categories, at most 1 after every 2 normal calls (an admin setting); the quota is counted per service. The admin manages the category list; staff mark a ticket's category or urgency at the console.
+- **Recorded as:** D-026
 
 ## Q-004 · How late can a ticket with an appointment arrive and keep its priority?
-- **Status:** open
+- **Status:** answered 2026-12-23
 - **Blocks:** the appointment tolerance and the job that drops late appointments to the normal queue.
 - **Who answers:** the person at the counter
+- **User answers (2026-12-23):** 15 minutes after the window starts (an admin setting); a later ticket is a normal ticket. An appointment taken before its window waits as a normal ticket and becomes priority when its window starts.
+- **Recorded as:** D-026
 
 ## Q-005 · What is the absent rule?
 - **Status:** open
