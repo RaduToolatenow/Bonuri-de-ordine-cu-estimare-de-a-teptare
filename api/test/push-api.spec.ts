@@ -121,10 +121,10 @@ describe('phone notifications by Web Push (D-027, R-08)', () => {
       const put = (body: object) => request(http()).put(`/api/tickets/${token}/push`).send(body).expect(400);
 
       for (const endpoint of ['http://fcm.googleapis.com/fcm/send/x', 'https://evil.example/push', 'https://127.0.0.1/push', 'nu-este-o-adresa']) {
-        expect((await put({ endpoint, keys: KEYS })).body.message).toBe('Adresa de notificare nu este validă.');
+        expect((await put({ endpoint, keys: KEYS })).body.message).toEqual(['Adresa de notificare nu este validă.']);
       }
-      expect((await put({ endpoint: endpointOf('x'), keys: { p256dh: 'nu e cheie!', auth: KEYS.auth } })).body.message).toBe('Cheile de notificare nu sunt valide.');
-      expect((await put({ endpoint: endpointOf('x') })).body.message).toBe('Cheile de notificare nu sunt valide.');
+      expect((await put({ endpoint: endpointOf('x'), keys: { p256dh: 'nu e cheie!', auth: KEYS.auth } })).body.message).toEqual(['Cheile de notificare nu sunt valide.']);
+      expect((await put({ endpoint: endpointOf('x') })).body.message).toEqual(['Cheile de notificare nu sunt valide.']);
       expect(await ctx.prisma.pushSubscription.count()).toBe(0);
     });
 
@@ -277,7 +277,7 @@ describe('phone notifications by Web Push (D-027, R-08)', () => {
       expect((await admin.put('/api/admin/settings/notify-ahead').send({ count: 5 }).expect(200)).body).toEqual({ count: 5 });
       expect((await request(http()).get('/api/push').expect(200)).body.ahead).toBe(5);
       const refused = await admin.put('/api/admin/settings/notify-ahead').send({ count: 0 }).expect(400);
-      expect(refused.body.message).toBe('Anunțul vine când mai este cel puțin un bon înainte.');
+      expect(refused.body.message).toEqual(['Anunțul vine când mai este cel puțin un bon înainte.']);
       await operator.put('/api/admin/settings/notify-ahead').send({ count: 2 }).expect(403);
     });
   });

@@ -10,6 +10,7 @@ import { laneOf } from './domain/call-order';
 import { nextTicket } from './domain/next-ticket';
 import { QueueTicket } from './domain/position';
 import { serviceDay } from './domain/service-day';
+import { PushNotifier } from './push-notifier.service';
 import { QueueEvents } from './queue-events';
 import { SessionCounter } from './counter-session';
 import { dayColumn, ticketCode } from './tickets.service';
@@ -65,6 +66,7 @@ export class ConsoleService {
     private readonly absentSetting: AbsentSettingService,
     private readonly events: QueueEvents,
     private readonly callState: CallStateService,
+    private readonly notifier: PushNotifier,
   ) {}
 
   /** D-013: the counter must exist and be open. */
@@ -117,6 +119,7 @@ export class ConsoleService {
         return toConsoleTicket(called);
       });
       this.events.changed();
+      void this.notifier.turn(outcome.id);
       return outcome;
     } catch (error) {
       // The index tickets_one_active_per_counter: the same counter called twice at once.
@@ -165,6 +168,7 @@ export class ConsoleService {
       return toConsoleTicket(await tx.ticket.findUniqueOrThrow({ where: { id: ticket.id }, include: WITH_NAMES }));
     });
     this.events.changed();
+    if (action === 'recall') void this.notifier.turn(outcome.id);
     return outcome;
   }
 

@@ -22,6 +22,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
 import { EstimateRule, EstimateSettingService } from '../queue/estimate-setting';
 import { KioskReset, KioskSettingService } from '../queue/kiosk-setting';
+import { NotifyAhead, NotifySettingService } from '../queue/notify-setting';
 import { AppointmentTolerance, Interleave, PrioritySettingsService } from '../queue/priority-settings';
 import { QueueEvents } from '../queue/queue-events';
 import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
@@ -36,6 +37,7 @@ import {
   EstimateRuleDto,
   InterleaveDto,
   KioskResetDto,
+  NotifyAheadDto,
   PriorityCategoryDto,
   TicketRateLimitDto,
   UpdateCounterDto,
@@ -60,6 +62,7 @@ export class AdminController {
     private readonly kioskSetting: KioskSettingService,
     private readonly estimateSetting: EstimateSettingService,
     private readonly prioritySettings: PrioritySettingsService,
+    private readonly notifySetting: NotifySettingService,
     private readonly events: QueueEvents,
   ) {}
 
@@ -233,6 +236,17 @@ export class AdminController {
   @Put('settings/appointment-tolerance')
   async setAppointmentTolerance(@Body() body: AppointmentToleranceDto): Promise<AppointmentTolerance> {
     return this.announce(await this.prioritySettings.setTolerance(body));
+  }
+
+  @Get('settings/notify-ahead')
+  getNotifyAhead(): Promise<NotifyAhead> {
+    return this.notifySetting.get();
+  }
+
+  /** D-027: announced, so a ticket now within the new number hears at once. */
+  @Put('settings/notify-ahead')
+  async setNotifyAhead(@Body() body: NotifyAheadDto): Promise<NotifyAhead> {
+    return this.announce(await this.notifySetting.set(body));
   }
 
   /** D-017: open screens reload after a change to services or counters. */

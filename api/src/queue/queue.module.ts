@@ -8,8 +8,11 @@ import { DisplayService } from './display.service';
 import { EstimateSettingService } from './estimate-setting';
 import { EstimateService } from './estimate.service';
 import { KioskSettingService } from './kiosk-setting';
+import { NotifySettingService } from './notify-setting';
 import { PriorityMarksService } from './priority-marks.service';
 import { PrioritySettingsService } from './priority-settings';
+import { PushNotifier } from './push-notifier.service';
+import { PushSender } from './push-sender';
 import { QueueEvents } from './queue-events';
 import { StreamConnections } from './stream-connections';
 import { StreamController } from './stream.controller';
@@ -19,7 +22,7 @@ import { TicketsService } from './tickets.service';
 
 @Module({
   controllers: [TicketsController, ConsoleController, DisplayController, StreamController],
-  providers: [TicketsService, TicketLimitService, ConsoleService, AbsentSettingService, KioskSettingService, EstimateSettingService, EstimateService, DisplayService, QueueEvents, StreamConnections, PrioritySettingsService, CallStateService, PriorityMarksService],
-  exports: [TicketLimitService, AbsentSettingService, KioskSettingService, EstimateSettingService, PrioritySettingsService, QueueEvents],
+  providers: [TicketsService, TicketLimitService, ConsoleService, AbsentSettingService, KioskSettingService, EstimateSettingService, EstimateService, DisplayService, QueueEvents, StreamConnections, PrioritySettingsService, CallStateService, PriorityMarksService, PushSender, PushNotifier, NotifySettingService],
+  exports: [TicketLimitService, AbsentSettingService, KioskSettingService, EstimateSettingService, PrioritySettingsService, NotifySettingService, QueueEvents],
 })
 export class QueueModule {}

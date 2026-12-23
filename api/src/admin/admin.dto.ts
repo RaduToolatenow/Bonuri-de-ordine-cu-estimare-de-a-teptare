@@ -156,6 +156,12 @@ export class InterleaveDto {
   normalPerPriority!: number;
 }
 
+export class NotifyAheadDto {
+  @IsInt({ message: 'Numărul de bonuri este un număr întreg.' })
+  @Min(1, { message: 'Anunțul vine când mai este cel puțin un bon înainte.' })
+  count!: number;
+}
+
 export class AppointmentToleranceDto {
   @IsInt({ message: 'Toleranța este un număr de minute.' })
   @Min(1, { message: 'Toleranța este de cel puțin un minut.' })
