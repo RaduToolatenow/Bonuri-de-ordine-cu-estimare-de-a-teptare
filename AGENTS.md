@@ -119,7 +119,7 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 178 API + 122 web tests; needs PostgreSQL running
+npm test                      # 182 API + 122 web tests; needs PostgreSQL running
 npm run e2e                   # 13 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
