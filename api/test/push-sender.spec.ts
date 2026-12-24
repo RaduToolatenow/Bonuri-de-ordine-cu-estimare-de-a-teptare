@@ -82,4 +82,24 @@ describe('PushSender (D-027)', () => {
     delete process.env.VAPID_PRIVATE_KEY;
     expect(() => new PushSender()).toThrow('Missing environment variable VAPID_PRIVATE_KEY');
   });
+
+  it('refuses to start with a public key that is not a VAPID key, such as a random hex value', () => {
+    process.env.VAPID_PUBLIC_KEY = '2037ffb3351d8c0ba409a0d015c7e6a1';
+    expect(() => new PushSender()).toThrow('VAPID_PUBLIC_KEY is not a VAPID public key');
+  });
+
+  it('refuses to start with a private key that is not a VAPID key', () => {
+    process.env.VAPID_PRIVATE_KEY = 'nu-este-o-cheie';
+    expect(() => new PushSender()).toThrow('VAPID_PRIVATE_KEY is not a VAPID private key');
+  });
+
+  it('refuses to start when the two keys are not one pair', () => {
+    process.env.VAPID_PRIVATE_KEY = generateVAPIDKeys().privateKey;
+    expect(() => new PushSender()).toThrow('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not one pair');
+  });
+
+  it('refuses to start with a subject that is not an https address or a mailto', () => {
+    process.env.VAPID_SUBJECT = 'bonuri';
+    expect(() => new PushSender()).toThrow('VAPID_SUBJECT is not an https: or mailto: address');
+  });
 });
