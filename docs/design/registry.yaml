@@ -33,7 +33,7 @@ designs:
     mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
     design_ref: mocks/DS-003-console.html
     states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
-    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user and built 2026-12-25; the supervisor's Rapoarte button (D-029, mock 19-20) drawn 2026-12-25, draft until the user confirms it
+    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user and built 2026-12-25; the supervisor's Rapoarte button (D-029, mock 19-20) confirmed by the user 2026-12-25
   - id: DS-004
     kind: screen
     name: Administrare (admin screen)
@@ -42,7 +42,7 @@ designs:
     mock_screenshots: [screens/DS-004-mock.light.png, screens/DS-004-mock.dark.png, screens/DS-004-mock.light.360.png, screens/DS-004-mock.dark.360.png]
     design_ref: mocks/DS-004-admin.html
     states: [services, edit a service, counters, categories tab (DS-010), a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin, a counter's breaks, delete a break, break refused by the server, no break, breaks failed to load]
-    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10; the Rapoarte button (D-029, mock 17) drawn 2026-12-25, draft until the user confirms it
+    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10; the Rapoarte button (D-029, mock 17) confirmed by the user 2026-12-25
   - id: DS-005
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
@@ -113,4 +113,4 @@ designs:
     mock_screenshots: [screens/DS-012-mock.light.png, screens/DS-012-mock.dark.png, screens/DS-012-mock.light.360.png, screens/DS-012-mock.dark.360.png]
     design_ref: mocks/DS-012-reports.html
     states: [today, several days (admin), no ticket in the period, loading, refused by the server, loading failed, two equal peak hours and long text]
-    status: draft  # drawn 2026-12-25, draft until the user confirms it
+    status: approved  # confirmed by the user 2026-12-25
