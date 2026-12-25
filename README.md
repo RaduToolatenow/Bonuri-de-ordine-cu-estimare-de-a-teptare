@@ -25,7 +25,8 @@ The phone page shows the estimated wait as an interval (8–15 min), simulated f
 counters, their breaks and the measured service times. Every screen has a theme switch in its
 corner (Auto, Luminos, Întunecat), kept on the device. Tickets are called in lanes: urgent first,
 then appointments and priority categories, at most 1 after every 2 normal tickets (D-026); staff
-mark a ticket at the console and the admin manages the categories. On the ticket page a client can
+mark a ticket at the console and the admin manages the categories. Staff book appointments; the client
+types the code at the kiosk or on the phone to take the ticket (D-028). On the ticket page a client can
 turn on phone notifications (Web Push, D-027): one when 3 tickets are ahead, one when called. The
 room display plays a chime on each call and recall (D-030).
 
@@ -55,7 +56,7 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # API (184) and web (127) tests; needs the database running
+npm test                      # API (205) and web (144) tests; needs the database running
 npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```

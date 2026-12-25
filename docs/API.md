@@ -52,12 +52,21 @@ Body `{ "serviceId": "uuid" }`.
 - 400 unknown or inactive service. 409 when the service used all 999 numbers of the day.
 - 429 `Prea multe bonuri luate de aici. Mai încearcă peste 10 min.` after the IP limit (D-012).
 
+### POST /api/tickets/appointment
+Takes the ticket of an appointment (D-028). Body `{ "code": "3F7 A9C" }`; spaces and small letters are fine.
+- 201 `{ "code": "A004", "publicToken": "uuid", "serviceName": "Recoltare analize", "late": false }`. `late` is true when
+  the client came after `appointmentTolerance` and lost the priority (D-026).
+- 400 a code that is not 6 letters and digits, an appointment on another day (the message says which), or a
+  service closed now. 404 unknown code. 409 a ticket was already taken for it.
+- 429 the IP limit of `POST /api/tickets`; wrong codes count too (D-012).
+
 ### GET /api/tickets/:token
-- 200 `{ "code": "A003", "serviceName": "Recoltare analize", "status": "WAITING", "ahead": 2, "counterName": null, "estimate": { "lowMin": 8, "highMin": 15 } }`.
+- 200 `{ "code": "A003", "serviceName": "Recoltare analize", "status": "WAITING", "ahead": 2, "counterName": null, "estimate": { "lowMin": 8, "highMin": 15 }, "late": false }`.
   `ahead` is set only while WAITING; `counterName` only while CALLED or SERVING. No personal data.
   `estimate` (D-021) is set only while WAITING, and is `null` when no open counter serves the service: the
   wait in whole minutes, simulated over the open counters, their current tickets and breaks, with the
   short and long service times of the estimate rule.
+  `late` (D-028) is true only while WAITING, when a late appointment lost its priority and staff gave it no other.
 - 400 a token that is not a UUID. 404 unknown token.
 
 ### GET /api/push
@@ -105,6 +114,17 @@ What the room display shows (R-03), codes only.
 
 ### GET /api/counters
 OPERATOR, SUPERVISOR, ADMIN. 200 `[{ "id": "uuid", "name": "Ghișeul 1", "active": true, "serviceIds": ["uuid"] }]`.
+
+## Appointments (staff; R-06, D-028)
+OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. No name or other personal data is stored.
+
+An appointment: `{ "id": "uuid", "code": "3F7A9C", "windowStart": "ISO", "windowEnd": "ISO", "service": { "letter", "name" }, "ticketCode": "A012" or null }`.
+
+| Route | Body | Answers |
+|---|---|---|
+| `GET /api/appointments?day=2027-01-08` | | 200 the appointments of that day in Europe/Bucharest, by start time; 400 a bad day |
+| `POST /api/appointments` | `{ "serviceId": "uuid", "windowStart": "ISO", "windowEnd": "ISO" }` | 201 the appointment with its new code; 400 an unknown or closed service, a window that ends before it starts or is not within one day |
+| `DELETE /api/appointments/:id` | | 204; 404 unknown; 409 once the client took the ticket |
 
 ## Counter console (staff; R-05, D-013, D-015)
 OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. Every route except

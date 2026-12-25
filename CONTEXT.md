@@ -70,6 +70,10 @@ both ends are the same; sub un minut at 0; Nu putem estima timpul acum when no o
 **Kiosk labels** (interface, DS-007): Alege serviciul (the heading), Bonul tău (the taken ticket),
 Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
 
+**Appointment labels** (interface, DS-011, DS-007, D-028): Programări (the staff screen), Adaugă programarea,
+A venit / Nu a venit încă; Am programare (the client's button), Codul programării (6 characters, shown
+as 3F7 A9C), Ia bonul. A late client reads "Ai venit după ora programării, așa că intri la rând cu ceilalți."
+
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
 (its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis; Pauze (a counter's breaks,
 D-020), with Ziua, De la, Până la, Adaugă pauza, and Șterge pauza to confirm a delete.
