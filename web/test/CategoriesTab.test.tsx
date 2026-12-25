@@ -19,7 +19,7 @@ function bodyOf(fetchMock: ReturnType<typeof fakeServer>, key: string): unknown 
 
 async function openCategories(routes: Record<string, FakeResponse[]>) {
   const fetchMock = fakeServer({ 'GET /api/admin/services': [ok(ADMIN_SERVICES)], ...routes });
-  render(<AdminPage user={ADMIN} onLoggedOut={vi.fn()} onConsole={vi.fn()} />);
+  render(<AdminPage user={ADMIN} onLoggedOut={vi.fn()} onConsole={vi.fn()} onReports={vi.fn()} />);
   const user = userEvent.setup();
   // Synchronous, so the loading text is still there to be checked.
   fireEvent.click(screen.getByRole('tab', { name: 'Categorii' }));

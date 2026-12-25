@@ -78,6 +78,7 @@ export const liveStream = {
 };
 
 export const OPERATOR = { id: 'u1', email: 'operator@bonuri.test', fullName: 'Cont test operator', role: 'OPERATOR' } as const;
+export const SUPERVISOR = { id: 'u2', email: 'supervizor@bonuri.test', fullName: 'Cont test supervizor', role: 'SUPERVISOR' } as const;
 export const ADMIN = { id: 'u3', email: 'admin@bonuri.test', fullName: 'Cont test admin', role: 'ADMIN' } as const;
 export const CLIENT = { id: 'u4', email: 'client@bonuri.test', fullName: 'Cont test client', role: 'CLIENT' } as const;
 export const NO_SESSION: FakeResponse = { status: 401, body: { statusCode: 401, message: 'Autentifică-te.' } };

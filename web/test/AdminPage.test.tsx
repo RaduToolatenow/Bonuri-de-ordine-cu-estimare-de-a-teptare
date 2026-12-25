@@ -10,7 +10,7 @@ const COUNTERS_GET = 'GET /api/counters';
 const ok = (body: unknown): FakeResponse => ({ status: 200, body });
 
 function renderAdmin(props: { onLoggedOut?: () => void; onConsole?: () => void } = {}) {
-  render(<AdminPage user={ADMIN} onLoggedOut={props.onLoggedOut ?? vi.fn()} onConsole={props.onConsole ?? vi.fn()} />);
+  render(<AdminPage user={ADMIN} onLoggedOut={props.onLoggedOut ?? vi.fn()} onConsole={props.onConsole ?? vi.fn()} onReports={vi.fn()} />);
   return userEvent.setup();
 }
 

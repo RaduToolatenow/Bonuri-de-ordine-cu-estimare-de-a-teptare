@@ -25,7 +25,7 @@ function server(breaks: FakeResponse[], more: Record<string, FakeResponse[]> = {
 
 /** Opens Ghișee, then the breaks of Ghișeul 1; answers the panel. */
 async function openBreaks() {
-  render(<AdminPage user={ADMIN} onLoggedOut={vi.fn()} onConsole={vi.fn()} />);
+  render(<AdminPage user={ADMIN} onLoggedOut={vi.fn()} onConsole={vi.fn()} onReports={vi.fn()} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole('tab', { name: 'Ghișee' }));
   const row = (await screen.findByText('Ghișeul 1')).closest('li') as HTMLElement;

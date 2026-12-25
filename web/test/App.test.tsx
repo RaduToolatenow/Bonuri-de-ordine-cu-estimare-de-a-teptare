@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { bucharestDay } from '../src/bucharest-time';
-import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR, overview } from './fake-server';
+import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR, overview, SUPERVISOR } from './fake-server';
 
 describe('App: the public pages, by address, need no session', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
@@ -121,6 +121,44 @@ describe('App: login form, console or signed-in card, from the session', () => {
     await user.click(screen.getByRole('button', { name: 'Consola ghișeului' }));
 
     expect(await screen.findByRole('heading', { name: 'Ghișeul 1' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a supervisor from the console', SUPERVISOR, 'Consola ghișeului', 'Ghișeul 1'],
+    ['an admin from the admin screen', ADMIN, 'Administrare', 'Administrare'],
+  ])('takes %s to Rapoarte and back (DS-012)', async (_who, account, back, heading) => {
+    const today = bucharestDay(new Date());
+    const report = { from: today, to: today, totals: { taken: 0, absent: 0, neverCalled: 0 }, peakHours: [], services: [], counters: [], hours: [] };
+    fakeServer({
+      'GET /api/auth/me': [{ status: 200, body: account }],
+      'GET /api/admin/services': [{ status: 200, body: ADMIN_SERVICES }],
+      'GET /api/console': [overview(null, 0)],
+      [`GET /api/reports?from=${today}&to=${today}`]: [{ status: 200, body: report }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole('button', { name: 'Rapoarte' }));
+    expect(await screen.findByRole('heading', { name: 'Rapoarte' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: back }));
+
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+  });
+
+  it('offers Rapoarte neither to an operator nor on the console of an admin (D-029)', async () => {
+    for (const account of [OPERATOR, ADMIN]) {
+      fakeServer({
+        'GET /api/auth/me': [{ status: 200, body: account }],
+        'GET /api/admin/services': [{ status: 200, body: ADMIN_SERVICES }],
+        'GET /api/console': [overview(null, 0)],
+      });
+      const { unmount } = render(<App />);
+      if (account === ADMIN) await userEvent.click(await screen.findByRole('button', { name: 'Consola ghișeului' }));
+
+      expect(await screen.findByRole('button', { name: 'Programări' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Rapoarte' })).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('logs in to the card, then logs out back to the form', async () => {
