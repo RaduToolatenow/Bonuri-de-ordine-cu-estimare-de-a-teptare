@@ -140,3 +140,4 @@
 - **Rejected:** a spoken announcement (depends on a Romanian voice installed on the TV's computer); an audio file (one more asset, no gain).
 - **Evidence:** web/src/useCallChime.ts, web/src/DisplayPage.tsx (Pornește sunetul), api/src/queue/display.service.ts (lastCallAt); tests display-api.spec.ts › moves lastCallAt on a call and on a recall, not when the ticket is started or finished (D-030); DisplayPage.test.tsx › chimes once on a new call or recall, not on the first load and not on an unchanged reload; › shows Pornește sunetul only while the browser blocks audio; a tap turns it on and chimes once; mock docs/design/mocks/DS-006-display.html; screenshots docs/design/screens/DS-006-sound-off*.png. Not heard on a real TV yet.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-25
