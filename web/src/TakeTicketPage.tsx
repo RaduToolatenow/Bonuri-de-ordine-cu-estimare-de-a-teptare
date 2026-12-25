@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { asApiError, kioskSettings, Service, services, takeTicket } from './api';
+import { asApiError, kioskSettings, Service, services, TakenTicket as Ticket, takeTicket } from './api';
+import { AppointmentCodeForm } from './AppointmentCodeForm';
 import { withDe } from './console-text';
 import { ErrorMessage, Notice } from './Message';
 import { QrCode } from './QrCode';
@@ -31,6 +32,8 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
   const [taking, setTaking] = useState<Service | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [taken, setTaken] = useState<Taken | null>(null);
+  const [typingCode, setTypingCode] = useState(false);
+  const closeCode = useCallback(() => setTypingCode(false), []);
 
   const load = useCallback(async () => {
     try {
@@ -55,14 +58,18 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
     return () => clearTimeout(timer);
   }, [taken, resetAfterSec]);
 
+  function show(ticket: Ticket, serviceName: string) {
+    // The address becomes the ticket's own, so a reload or a bookmark keeps the ticket page.
+    if (mode === 'phone') window.history.replaceState(null, '', `/bon/${ticket.publicToken}`);
+    setTypingCode(false);
+    setTaken({ code: ticket.code, serviceName, token: ticket.publicToken });
+  }
+
   async function take(service: Service) {
     setTaking(service);
     setError(null);
     try {
-      const ticket = await takeTicket(service.id);
-      // The address becomes the ticket's own, so a reload or a bookmark keeps the ticket page.
-      if (mode === 'phone') window.history.replaceState(null, '', `/bon/${ticket.publicToken}`);
-      setTaken({ code: ticket.code, serviceName: service.name, token: ticket.publicToken });
+      show(await takeTicket(service.id), service.name);
     } catch (caught) {
       setError(asApiError(caught).message);
     } finally {
@@ -73,6 +80,13 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
   if (taken && mode === 'phone') return <TicketPage token={taken.token} />;
   if (taken && resetAfterSec !== null) {
     return <TakenTicket taken={taken} resetAfterSec={resetAfterSec} onDone={() => setTaken(null)} />;
+  }
+  if (typingCode) {
+    return <AppointmentCodeForm resetAfterSec={resetAfterSec} onTaken={(ticket) => show(ticket, ticket.serviceName)} onBack={closeCode} />;
+  }
+  function openCode() {
+    setError(null);
+    setTypingCode(true);
   }
   return (
     <main className="take" aria-busy={view.kind === 'loading' || taking !== null}>
@@ -88,8 +102,24 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
       {error && <ErrorMessage text={error} />}
       {view.kind === 'loading' && <p className="take-empty">Se încarcă…</p>}
       {view.kind === 'failed' && <ErrorMessage text={LOAD_FAILED} />}
+      {view.kind === 'ready' && view.services.length > 0 && <AppointmentButton disabled={taking !== null} onClick={openCode} />}
       {view.kind === 'ready' && <ServiceList services={view.services} disabled={taking !== null} onTake={take} />}
     </main>
+  );
+}
+
+/** D-028: the way in for a client with an appointment, above the services. */
+function AppointmentButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  return (
+    <button className="service-button" type="button" disabled={disabled} onClick={onClick}>
+      <span className="service-letter" aria-hidden="true">
+        ◷
+      </span>
+      <span className="appointment-text">
+        <span className="service-name">Am programare</span>
+        <span className="appointment-hint">Scrii codul primit și iei bonul</span>
+      </span>
+    </button>
   );
 }
 

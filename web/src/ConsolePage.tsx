@@ -11,36 +11,36 @@ import { ConsoleMessage, useConsole } from './useConsole';
 interface ConsolePageProps {
   user: User;
   onLoggedOut: () => void;
+  /** To the appointments (DS-011). */
+  onAppointments: () => void;
   /** Given only to an admin: back to the admin screen (DS-004). */
   onAdmin?: () => void;
 }
 
 /** DS-003: the counter console. Staff pick a counter, then call and serve tickets (R-05). */
-export function ConsolePage({ user, onLoggedOut, onAdmin }: ConsolePageProps) {
+export function ConsolePage({ user, onLoggedOut, onAppointments, onAdmin }: ConsolePageProps) {
   const { view, busy, message, load, act, leave, retry, changeCounter } = useConsole(onLoggedOut);
   const disabled = busy !== null;
 
-  // An admin's Administrare takes the empty left slot, or a full row of its own under the others.
-  const adminButton = (wide: boolean) =>
-    onAdmin && (
-      <button
-        className={wide ? 'button button-secondary wide' : 'button button-secondary'}
-        type="button"
-        onClick={onAdmin}
-        disabled={disabled}
-      >
-        Administrare
-      </button>
-    );
-  const footer = (left?: ReactNode) => (
-    <div className="footer-actions">
-      {left ?? adminButton(false) ?? <span />}
-      <button className="button button-secondary" type="button" onClick={leave} disabled={disabled}>
-        {busy === 'logout' ? 'Se închide sesiunea…' : 'Ieși din cont'}
-      </button>
-      {left && adminButton(true)}
-    </div>
+  const screenButton = ({ label, open }: { label: string; open: () => void }, wide: boolean) => (
+    <button key={label} className={wide ? 'button button-secondary wide' : 'button button-secondary'} type="button" onClick={open} disabled={disabled}>
+      {label}
+    </button>
   );
+  // The first screen takes an empty left slot; the others go under, two per row, a lone last one full width.
+  const screens = [{ label: 'Programări', open: onAppointments }, ...(onAdmin ? [{ label: 'Administrare', open: onAdmin }] : [])];
+  const footer = (left?: ReactNode) => {
+    const under = left ? screens : screens.slice(1);
+    return (
+      <div className="footer-actions">
+        {left ?? screenButton(screens[0], false)}
+        <button className="button button-secondary" type="button" onClick={leave} disabled={disabled}>
+          {busy === 'logout' ? 'Se închide sesiunea…' : 'Ieși din cont'}
+        </button>
+        {under.map((screen, i) => screenButton(screen, under.length % 2 === 1 && i === under.length - 1))}
+      </div>
+    );
+  };
 
   let title = 'Consola ghișeului';
   let body: ReactNode;

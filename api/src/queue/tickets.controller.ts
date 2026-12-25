@@ -1,10 +1,11 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 import { Request } from 'express';
 import { clientIp } from '../client-ip';
+import { AppointmentCodeDto } from './appointments.dto';
 import { KioskSettingService } from './kiosk-setting';
 import { PushConfig, PushNotifier } from './push-notifier.service';
 import { PushSubscriptionDto, TakeTicketDto } from './tickets.dto';
-import { PublicTicket, TakenTicket, TicketsService } from './tickets.service';
+import { AppointmentTicket, PublicTicket, TakenTicket, TicketsService } from './tickets.service';
 
 const TOKEN_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Linkul bonului nu este valid.') });
 
@@ -31,6 +32,12 @@ export class TicketsController {
   @Post('tickets')
   take(@Body() body: TakeTicketDto, @Req() request: Request): Promise<TakenTicket> {
     return this.tickets.take(body.serviceId, clientIp(request));
+  }
+
+  /** D-028: the ticket of an appointment, for the code staff gave the client. */
+  @Post('tickets/appointment')
+  takeForAppointment(@Body() body: AppointmentCodeDto, @Req() request: Request): Promise<AppointmentTicket> {
+    return this.tickets.takeForAppointment(body.code, clientIp(request));
   }
 
   @Get('tickets/:token')

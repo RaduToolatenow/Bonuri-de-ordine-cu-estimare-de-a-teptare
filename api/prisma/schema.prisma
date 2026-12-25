@@ -150,6 +150,8 @@ model PriorityCategory {
 
 model Appointment {
   id          String   @id @default(uuid()) @db.Uuid
+  // D-028: what the client types to take the ticket; the database makes it.
+  code        String   @unique @default(dbgenerated("upper(substr((gen_random_uuid())::text, 1, 6))")) @db.VarChar(6)
   serviceId   String   @map("service_id") @db.Uuid
   windowStart DateTime @map("window_start") @db.Timestamptz(3)
   windowEnd   DateTime @map("window_end") @db.Timestamptz(3)
