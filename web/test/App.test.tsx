@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
-import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR } from './fake-server';
+import { bucharestDay } from '../src/bucharest-time';
+import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR, overview } from './fake-server';
 
 describe('App: the public pages, by address, need no session', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
@@ -98,6 +99,28 @@ describe('App: login form, console or signed-in card, from the session', () => {
 
     await user.click(screen.getByRole('button', { name: 'Administrare' }));
     expect(await screen.findByRole('heading', { name: 'Administrare' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['an operator', OPERATOR],
+    ['an admin', ADMIN],
+  ])('takes %s from the console to Programări and back (DS-011)', async (_who, account) => {
+    fakeServer({
+      'GET /api/auth/me': [{ status: 200, body: account }],
+      'GET /api/admin/services': [{ status: 200, body: ADMIN_SERVICES }],
+      'GET /api/console': [overview(null, 0)],
+      'GET /api/services': [{ status: 200, body: [] }],
+      [`GET /api/appointments?day=${bucharestDay(new Date())}`]: [{ status: 200, body: [] }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    if (account === ADMIN) await user.click(await screen.findByRole('button', { name: 'Consola ghișeului' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Programări' }));
+    expect(await screen.findByRole('heading', { name: 'Programări' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Consola ghișeului' }));
+
+    expect(await screen.findByRole('heading', { name: 'Ghișeul 1' })).toBeInTheDocument();
   });
 
   it('logs in to the card, then logs out back to the form', async () => {

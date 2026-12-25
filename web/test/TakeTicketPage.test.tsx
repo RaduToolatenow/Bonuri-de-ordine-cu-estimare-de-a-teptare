@@ -148,3 +148,81 @@ describe('TakeTicketPage (DS-007): taking a ticket on the phone (R-02, D-018)', 
     expect(fetchMock.mock.calls.map(([input]) => String(input))).not.toContain('/api/kiosk');
   });
 });
+
+describe('TakeTicketPage: a client with an appointment (D-028)', () => {
+  afterEach(() => window.history.pushState({}, '', '/'));
+
+  const CLAIM = 'POST /api/tickets/appointment';
+  const CLAIMED: FakeResponse = { status: 201, body: { code: 'A048', publicToken: TOKEN, serviceName: 'Consultație' } };
+  const openForm = async () => userEvent.click(await screen.findByRole('button', { name: /Am programare/ }));
+  const typeCode = async (code: string) => {
+    await userEvent.type(screen.getByLabelText(/Codul programării/), code);
+    await userEvent.click(screen.getByRole('button', { name: 'Ia bonul' }));
+  };
+
+  it('takes the ticket for a typed code and shows it on the kiosk like any other', async () => {
+    const fetchMock = fakeServer({ 'GET /api/services': [services()], 'GET /api/kiosk': [kiosk()], [CLAIM]: [CLAIMED] });
+    render(<TakeTicketPage mode="kiosk" />);
+    await openForm();
+    expect(screen.getByRole('heading', { name: 'Scrie codul programării' })).toBeInTheDocument();
+
+    await typeCode('3f7 a9c');
+
+    expect(await screen.findByText('A048')).toBeInTheDocument();
+    expect(screen.getByText('Consultație')).toBeInTheDocument();
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ code: '3f7 a9c' });
+    await userEvent.click(screen.getByRole('button', { name: 'Gata' }));
+    expect(screen.getByRole('heading', { name: 'Alege serviciul' })).toBeInTheDocument();
+  });
+
+  it('opens the ticket page on the phone', async () => {
+    const page = { code: 'A048', serviceName: 'Consultație', status: 'WAITING', ahead: 0, counterName: null, estimate: null };
+    fakeServer({ 'GET /api/services': [services()], [CLAIM]: [CLAIMED], [`GET /api/tickets/${TOKEN}`]: [{ status: 200, body: page }] });
+    render(<TakeTicketPage mode="phone" />);
+    await openForm();
+    expect(screen.queryByText(/revine singur/)).not.toBeInTheDocument();
+
+    await typeCode('3F7A9C');
+
+    expect(await screen.findByText('A048')).toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/bon/${TOKEN}`);
+  });
+
+  it("shows the server's message for a refused code and keeps it typed; Înapoi la servicii goes back", async () => {
+    const refusal = 'Nu am găsit programarea. Verifică codul sau întreabă la ghișeu.';
+    fakeServer({ 'GET /api/services': [services()], 'GET /api/kiosk': [kiosk()], [CLAIM]: [{ status: 404, body: { message: refusal } }] });
+    render(<TakeTicketPage mode="kiosk" />);
+    await openForm();
+
+    await typeCode('3F7A9D');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(refusal);
+    expect(screen.getByLabelText(/Codul programării/)).toHaveValue('3F7A9D');
+    await userEvent.click(screen.getByRole('button', { name: 'Înapoi la servicii' }));
+    expect(serviceButton('Recoltare analize')).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('goes back to the services on its own when nobody types for the seconds the admin set', async () => {
+    fakeServer({ 'GET /api/services': [services()], 'GET /api/kiosk': [kiosk(1)] });
+    render(<TakeTicketPage mode="kiosk" />);
+    await openForm();
+    expect(screen.getByText('Ecranul revine singur la servicii după 1 secunde fără atingere.')).toBeInTheDocument();
+
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await userEvent.type(screen.getByLabelText(/Codul programării/), '3');
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(screen.getByLabelText(/Codul programării/)).toBeInTheDocument();
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Alege serviciul' })).toBeInTheDocument(), { timeout: 2000 });
+  });
+
+  it('is not offered when no service is active', async () => {
+    fakeServer({ 'GET /api/services': [services([])], 'GET /api/kiosk': [kiosk()] });
+    render(<TakeTicketPage mode="kiosk" />);
+    await screen.findByText('Acum nu se dau bonuri. Întreabă la ghișeu.');
+
+    expect(screen.queryByRole('button', { name: /Am programare/ })).not.toBeInTheDocument();
+  });
+});

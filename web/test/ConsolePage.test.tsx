@@ -19,7 +19,7 @@ import {
 const CONSOLE = 'GET /api/console';
 
 function renderConsole(onLoggedOut = vi.fn()) {
-  render(<ConsolePage user={OPERATOR} onLoggedOut={onLoggedOut} />);
+  render(<ConsolePage user={OPERATOR} onLoggedOut={onLoggedOut} onAppointments={vi.fn()} />);
   return userEvent.setup();
 }
 
