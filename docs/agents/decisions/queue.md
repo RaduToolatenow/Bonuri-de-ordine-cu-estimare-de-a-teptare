@@ -135,9 +135,8 @@
 ## D-030 · The display chimes on each call and recall
 - **Status:** approved
 - **Date:** 2026-12-25
-- **Rule:** The room display plays a two-tone chime, made in the browser with Web Audio, on each call and recall; calls that arrive together give one chime, and the first load gives none. While the browser blocks audio, the display shows Pornește sunetul; one tap turns the sound on. No spoken announcement.
+- **Rule:** The room display plays a two-tone chime, made in the browser with Web Audio, on each call and recall; calls that arrive together give one chime, and the first load gives none. While the browser blocks audio, the display shows Pornește sunetul; one tap turns the sound on and plays the chime once. No spoken announcement.
 - **Why:** R-03 asks for a sound or an announcement; browsers block audio until someone taps the page. The user chose the chime alone on 2026-12-25.
 - **Rejected:** a spoken announcement (depends on a Romanian voice installed on the TV's computer); an audio file (one more asset, no gain).
-- **Evidence:** not built yet; branch feat/display-sound. Mock: docs/design/mocks/DS-006-display.html.
+- **Evidence:** web/src/useCallChime.ts, web/src/DisplayPage.tsx (Pornește sunetul), api/src/queue/display.service.ts (lastCallAt); tests display-api.spec.ts › moves lastCallAt on a call and on a recall, not when the ticket is started or finished (D-030); DisplayPage.test.tsx › chimes once on a new call or recall, not on the first load and not on an unchanged reload; › shows Pornește sunetul only while the browser blocks audio; a tap turns it on and chimes once; mock docs/design/mocks/DS-006-display.html; screenshots docs/design/screens/DS-006-sound-off*.png. Not heard on a real TV yet.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-25

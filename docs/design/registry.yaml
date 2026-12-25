@@ -56,12 +56,12 @@ designs:
     kind: screen
     name: Afișaj (room display, /afisaj)
     source: web/src/DisplayPage.tsx
-    screenshots: [screens/DS-006.light.png, screens/DS-006.dark.png, screens/DS-006.light.1280.png, screens/DS-006.dark.1280.png, screens/DS-006-compact.light.png, screens/DS-006-compact.dark.png, screens/DS-006-compact.light.1280.png, screens/DS-006-compact.dark.1280.png]
+    screenshots: [screens/DS-006.light.png, screens/DS-006.dark.png, screens/DS-006.light.1280.png, screens/DS-006.dark.1280.png, screens/DS-006-compact.light.png, screens/DS-006-compact.dark.png, screens/DS-006-compact.light.1280.png, screens/DS-006-compact.dark.1280.png, screens/DS-006-sound-off.light.png, screens/DS-006-sound-off.dark.png, screens/DS-006-sound-off.light.1280.png, screens/DS-006-sound-off.dark.1280.png, screens/DS-006-sound-off-compact.light.png, screens/DS-006-sound-off-compact.dark.png, screens/DS-006-sound-off-compact.light.1280.png, screens/DS-006-sound-off-compact.dark.1280.png]
     mock_screenshots: [screens/DS-006-mock.light.png, screens/DS-006-mock.dark.png, screens/DS-006-mock.light.1280.png, screens/DS-006-mock.dark.1280.png]
     design_ref: mocks/DS-006-display.html
-    states: [counters and next per service, more than 4 counters (compact) and long names, reconnecting, no open counter, loading and failed load]
+    states: [counters and next per service, more than 4 counters (compact) and long names, reconnecting, no open counter, loading and failed load, sound blocked, sound blocked with 6 counters, sound blocked while reconnecting (D-030)]
     # Fits 6 counters on 1280x720 and 8 on 1920x1080 (compact); the display is a desktop or TV page only.
-    status: implemented  # confirmed by the user, with the token --font-size-ticket-compact, and built, 2026-12-08; sound states (D-030, mock 6-9) confirmed by the user 2026-12-25
+    status: implemented  # confirmed by the user, with the token --font-size-ticket-compact, and built, 2026-12-08; sound states (D-030, mock 6-9) confirmed by the user and built 2026-12-25
   - id: DS-007
     kind: screen
     name: Ia un bon (kiosk /chiosc and phone /bon)
