@@ -68,6 +68,20 @@ export function formatDay(day: string): string {
   return noon ? DAY_WORDS.format(new Date(noon)) : '';
 }
 
+const DATE = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, day: 'numeric', month: 'long' });
+const DATE_WITH_YEAR = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, day: 'numeric', month: 'long', year: 'numeric' });
+
+/** A period of days as a title: "Vineri, 8 ianuarie" for one, "4 ianuarie – 8 ianuarie 2027" for more. */
+export function formatPeriod(from: string, to: string): string {
+  if (from === to) {
+    const day = formatDay(from);
+    return day.charAt(0).toUpperCase() + day.slice(1);
+  }
+  const noon = (day: string) => new Date(`${day}T12:00:00Z`);
+  const start = from.slice(0, 4) === to.slice(0, 4) ? DATE : DATE_WITH_YEAR;
+  return `${start.format(noon(from))} – ${DATE_WITH_YEAR.format(noon(to))}`;
+}
+
 /** A break as the admin reads it: "Azi, joi 10 decembrie · 12:00–12:30". */
 export function formatBreak(startsAt: string, endsAt: string, now: Date): string {
   const start = new Date(startsAt);
