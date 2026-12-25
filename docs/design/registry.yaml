@@ -51,7 +51,7 @@ designs:
     mock_screenshots: [screens/DS-005-mock.light.png, screens/DS-005-mock.dark.png, screens/DS-005-mock.light.360.png, screens/DS-005-mock.dark.360.png]
     design_ref: mocks/DS-005-ticket.html
     states: [waiting with estimate, next, no estimate (D-021), called, serving, done, absent, cancelled, reconnecting, loading, unknown ticket, loading failed, long text, notifications off, notifications starting, notifications on, notifications blocked, browser without notifications, iPhone hint, notifications error (D-027), late appointment (D-028)]
-    status: implemented  # confirmed and built 2026-12-08 and 2026-12-10; the notification states (D-027) confirmed and built 2026-12-23; late appointment (mock 21) drawn 2026-12-25, draft until the user confirms it
+    status: implemented  # confirmed and built 2026-12-08 and 2026-12-10; the notification states (D-027) confirmed and built 2026-12-23; late appointment (mock 21) confirmed by the user 2026-12-25
   - id: DS-006
     kind: screen
     name: Afișaj (room display, /afisaj)
@@ -70,7 +70,7 @@ designs:
     mock_screenshots: [screens/DS-007-mock.light.png, screens/DS-007-mock.dark.png, screens/DS-007-mock.light.360.png, screens/DS-007-mock.dark.360.png]
     design_ref: mocks/DS-007-take-ticket.html
     states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load, list with Am programare, appointment code, taking by code, unknown code, appointment on another day, code already used, late appointment (D-028)]
-    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09; Am programare and the code form (D-028, mock 9-14) confirmed by the user and built 2026-12-25; late appointment (mock 15) drawn 2026-12-25, draft until the user confirms it
+    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09; Am programare and the code form (D-028, mock 9-14) confirmed by the user and built 2026-12-25; late appointment (mock 15) confirmed by the user 2026-12-25
   - id: DS-008
     kind: component
     name: Comutator de temă (theme switch, on every screen)
