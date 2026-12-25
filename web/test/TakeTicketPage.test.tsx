@@ -153,7 +153,7 @@ describe('TakeTicketPage: a client with an appointment (D-028)', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
 
   const CLAIM = 'POST /api/tickets/appointment';
-  const CLAIMED: FakeResponse = { status: 201, body: { code: 'A048', publicToken: TOKEN, serviceName: 'Consultație' } };
+  const CLAIMED: FakeResponse = { status: 201, body: { code: 'A048', publicToken: TOKEN, serviceName: 'Consultație', late: false } };
   const openForm = async () => userEvent.click(await screen.findByRole('button', { name: /Am programare/ }));
   const typeCode = async (code: string) => {
     await userEvent.type(screen.getByLabelText(/Codul programării/), code);
@@ -174,6 +174,18 @@ describe('TakeTicketPage: a client with an appointment (D-028)', () => {
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ code: '3f7 a9c' });
     await userEvent.click(screen.getByRole('button', { name: 'Gata' }));
     expect(screen.getByRole('heading', { name: 'Alege serviciul' })).toBeInTheDocument();
+  });
+
+  it.each([true, false])('tells the client on the kiosk only when they came late (late: %s)', async (late) => {
+    const claimed = { status: 201, body: { code: 'A048', publicToken: TOKEN, serviceName: 'Consultație', late } };
+    fakeServer({ 'GET /api/services': [services()], 'GET /api/kiosk': [kiosk()], [CLAIM]: [claimed] });
+    render(<TakeTicketPage mode="kiosk" />);
+    await openForm();
+
+    await typeCode('3F7A9C');
+
+    expect(await screen.findByText('A048')).toBeInTheDocument();
+    expect(screen.queryAllByText(/Ai venit după ora programării, așa că intri la rând cu ceilalți\./)).toHaveLength(late ? 1 : 0);
   });
 
   it('opens the ticket page on the phone', async () => {

@@ -124,7 +124,7 @@ describe('Appointments: booked by staff, claimed with a code (D-028)', () => {
 
       const { body } = await claim(` ${code.slice(0, 3).toLowerCase()} ${code.slice(3)}`).expect(201);
 
-      expect(body).toEqual({ code: 'A001', publicToken: expect.any(String), serviceName: 'Serviciul A' });
+      expect(body).toEqual({ code: 'A001', publicToken: expect.any(String), serviceName: 'Serviciul A', late: false });
       const ticket = await ctx.prisma.ticket.findUniqueOrThrow({ where: { publicToken: body.publicToken }, include: { events: true } });
       expect(ticket).toMatchObject({ appointmentId: id, status: 'WAITING', serviceId: a.id });
       expect(ticket.events.map((event) => event.kind)).toEqual(['CREATED']);
@@ -179,6 +179,32 @@ describe('Appointments: booked by staff, claimed with a code (D-028)', () => {
         ]).toContainEqual([claimed.status, removed.status]);
       }
       expect(await ctx.prisma.ticket.count({ where: { appointmentId: null } })).toBe(0);
+    });
+
+    it('tells a client who came after the tolerance, on the kiosk answer and on the ticket page while waiting', async () => {
+      const a = await service('A');
+      const agent = await operator();
+      const page = async (token: string) => (await request(http()).get(`/api/tickets/${token}`).expect(200)).body;
+      const late = (await claim((await book(agent, a.id, -20)).code).expect(201)).body;
+      const onTime = (await claim((await book(agent, a.id, -5)).code).expect(201)).body;
+
+      expect([late.late, onTime.late]).toEqual([true, false]);
+      expect((await page(late.publicToken)).late).toBe(true);
+      expect((await page(onTime.publicToken)).late).toBe(false);
+
+      await agent.put(`/api/console/tickets/${late.code}/priority`).send({ urgent: true, priorityCategoryId: null }).expect(200);
+      expect((await page(late.publicToken)).late).toBe(false);
+      await agent.put(`/api/console/tickets/${late.code}/priority`).send({ urgent: false, priorityCategoryId: null }).expect(200);
+      await ctx.prisma.ticket.updateMany({ data: { status: 'ABSENT' } });
+      expect((await page(late.publicToken)).late).toBe(false);
+    });
+
+    it('decides who is late by the tolerance the admin set', async () => {
+      const a = await service('A');
+      await ctx.prisma.setting.create({ data: { key: 'appointmentTolerance', value: { minutes: 30 } } });
+      const { code } = await book(await operator(), a.id, -20);
+
+      expect((await claim(code).expect(201)).body.late).toBe(false);
     });
 
     it('counts wrong codes toward the ticket limit per IP (D-012)', async () => {
