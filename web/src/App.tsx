@@ -5,6 +5,7 @@ import { AdminPage } from './AdminPage';
 import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
 import { LoginPage } from './LoginPage';
+import { ReportsPage } from './ReportsPage';
 import { SignedInCard } from './SignedInCard';
 import { TakeTicketPage } from './TakeTicketPage';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -37,14 +38,15 @@ function Screen() {
 /**
  * The session decides the screen: the login form (DS-001), the admin screen for an admin
  * (DS-004), the counter console for other staff (DS-003), or the signed-in card for a client
- * (DS-002). From the console, staff open the appointments (DS-011), and an admin the admin screen.
+ * (DS-002). From the console, staff open the appointments (DS-011), and an admin the admin screen;
+ * a supervisor opens the reports (DS-012) from the console, an admin from the admin screen.
  * The server checks every role again.
  */
 function SessionApp() {
   // undefined: still asking the server; null: nobody is signed in.
   const [user, setUser] = useState<User | null | undefined>(undefined);
   // Where staff went from their first screen; null: the admin screen for an admin, else the console.
-  const [opened, setOpened] = useState<'console' | 'appointments' | null>(null);
+  const [opened, setOpened] = useState<'console' | 'appointments' | 'reports' | null>(null);
 
   useEffect(() => {
     me().then(setUser, () => setUser(null));
@@ -61,9 +63,14 @@ function SessionApp() {
   if (opened === 'appointments') {
     return <AppointmentsPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} />;
   }
+  const openReports = () => setOpened('reports');
+  if (opened === 'reports') return <ReportsPage user={user} onLoggedOut={loggedOut} onBack={() => setOpened(null)} />;
   if (user.role === 'ADMIN' && opened === null) {
-    return <AdminPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} />;
+    return <AdminPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} onReports={openReports} />;
   }
   const onAdmin = user.role === 'ADMIN' ? () => setOpened(null) : undefined;
-  return <ConsolePage user={user} onLoggedOut={loggedOut} onAppointments={() => setOpened('appointments')} onAdmin={onAdmin} />;
+  const onReports = user.role === 'SUPERVISOR' ? openReports : undefined;
+  return (
+    <ConsolePage user={user} onLoggedOut={loggedOut} onAppointments={() => setOpened('appointments')} onReports={onReports} onAdmin={onAdmin} />
+  );
 }

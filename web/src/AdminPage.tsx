@@ -1,11 +1,11 @@
 import { KeyboardEvent, useRef, useState } from 'react';
-import { logout, User } from './api';
+import type { User } from './api';
 import { CategoriesTab } from './CategoriesTab';
 import { CountersTab } from './CountersTab';
 import { ErrorMessage } from './Message';
 import { ROLE_LABELS } from './roles';
 import { ServicesTab } from './ServicesTab';
-import { LOGOUT_FAILED } from './SignedInCard';
+import { useLogout } from './useLogout';
 
 const TABS = [
   { id: 'services', label: 'Servicii' },
@@ -18,25 +18,14 @@ interface AdminPageProps {
   user: User;
   onLoggedOut: () => void;
   onConsole: () => void;
+  /** To the reports (DS-012). */
+  onReports: () => void;
 }
 
 /** DS-004: an admin sets up the services, the counters (R-01) and the priority categories (DS-010); the server checks the role. */
-export function AdminPage({ user, onLoggedOut, onConsole }: AdminPageProps) {
+export function AdminPage({ user, onLoggedOut, onConsole, onReports }: AdminPageProps) {
   const [tab, setTab] = useState<TabId>('services');
-  const [leaving, setLeaving] = useState(false);
-  const [logoutError, setLogoutError] = useState<string | null>(null);
-
-  async function leave() {
-    setLeaving(true);
-    setLogoutError(null);
-    try {
-      await logout();
-      onLoggedOut();
-    } catch {
-      setLogoutError(LOGOUT_FAILED);
-      setLeaving(false);
-    }
-  }
+  const { leaving, logoutError, leave } = useLogout(onLoggedOut);
 
   return (
     <main className="page-center">
@@ -59,6 +48,9 @@ export function AdminPage({ user, onLoggedOut, onConsole }: AdminPageProps) {
           </button>
           <button className="button button-secondary" type="button" onClick={leave} disabled={leaving}>
             {leaving ? 'Se închide sesiunea…' : 'Ieși din cont'}
+          </button>
+          <button className="button button-secondary wide" type="button" onClick={onReports} disabled={leaving}>
+            Rapoarte
           </button>
         </div>
       </div>

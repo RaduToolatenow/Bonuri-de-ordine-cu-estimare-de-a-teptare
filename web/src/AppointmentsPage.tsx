@@ -1,11 +1,11 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { addAppointment, Appointment, appointments, asApiError, logout, removeAppointment, Service, services, User } from './api';
+import { addAppointment, Appointment, appointments, asApiError, removeAppointment, Service, services, User } from './api';
 import { Loaded, LoadStatus, serviceLabel, useSave } from './admin-shared';
 import { bucharestDay, bucharestToIso, formatDay, formatTimes } from './bucharest-time';
 import { ErrorMessage, Notice } from './Message';
 import { ROLE_LABELS } from './roles';
-import { LOGOUT_FAILED } from './SignedInCard';
 import { useLiveRefresh } from './useLiveRefresh';
+import { useLogout } from './useLogout';
 
 interface DayData {
   appointments: Appointment[];
@@ -55,21 +55,8 @@ interface AppointmentsPageProps {
 export function AppointmentsPage({ user, onLoggedOut, onConsole }: AppointmentsPageProps) {
   const [day, setDay] = useState(() => bucharestDay(new Date()));
   const [added, setAdded] = useState<Appointment | null>(null);
-  const [leaving, setLeaving] = useState(false);
-  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const { leaving, logoutError, leave } = useLogout(onLoggedOut);
   const { state, lost, load, retry } = useDay(day);
-
-  async function leave() {
-    setLeaving(true);
-    setLogoutError(null);
-    try {
-      await logout();
-      onLoggedOut();
-    } catch {
-      setLogoutError(LOGOUT_FAILED);
-      setLeaving(false);
-    }
-  }
 
   function pickDay(next: string) {
     setAdded(null);

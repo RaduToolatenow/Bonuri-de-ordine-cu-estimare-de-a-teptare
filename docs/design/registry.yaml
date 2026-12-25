@@ -29,11 +29,11 @@ designs:
     kind: screen
     name: Consola ghișeului (counter console)
     source: web/src/ConsolePage.tsx
-    screenshots: [screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.light.360.png, screens/DS-003.dark.360.png, screens/DS-003-pick.light.png, screens/DS-003-pick.dark.png, screens/DS-003-pick.light.360.png, screens/DS-003-pick.dark.360.png]
+    screenshots: [screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.light.360.png, screens/DS-003.dark.360.png, screens/DS-003-pick.light.png, screens/DS-003-pick.dark.png, screens/DS-003-pick.light.360.png, screens/DS-003-pick.dark.360.png, screens/DS-003-supervisor.light.png, screens/DS-003-supervisor.dark.png, screens/DS-003-supervisor.light.360.png, screens/DS-003-supervisor.dark.360.png]
     mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
     design_ref: mocks/DS-003-console.html
     states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
-    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user and built 2026-12-25
+    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user and built 2026-12-25; the supervisor's Rapoarte button (D-029, mock 19-20) confirmed by the user and built 2026-12-25
   - id: DS-004
     kind: screen
     name: Administrare (admin screen)
@@ -42,7 +42,7 @@ designs:
     mock_screenshots: [screens/DS-004-mock.light.png, screens/DS-004-mock.dark.png, screens/DS-004-mock.light.360.png, screens/DS-004-mock.dark.360.png]
     design_ref: mocks/DS-004-admin.html
     states: [services, edit a service, counters, categories tab (DS-010), a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin, a counter's breaks, delete a break, break refused by the server, no break, breaks failed to load]
-    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10
+    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10; the Rapoarte button (D-029, mock 17) confirmed by the user and built 2026-12-25
   - id: DS-005
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
@@ -106,4 +106,13 @@ designs:
     mock_screenshots: [screens/DS-011-mock.light.png, screens/DS-011-mock.dark.png, screens/DS-011-mock.light.360.png, screens/DS-011-mock.dark.360.png]
     design_ref: mocks/DS-011-appointments.html
     states: [the day's appointments, added with its code, confirm delete, no appointment, refused by the server, adding, loading, loading failed, reconnecting and long text]
+    status: implemented  # confirmed by the user and built, 2026-12-25
+  - id: DS-012
+    kind: screen
+    name: Rapoarte (reports, for supervisor and admin, D-029)
+    source: web/src/ReportsPage.tsx
+    screenshots: [screens/DS-012.light.png, screens/DS-012.dark.png, screens/DS-012.light.360.png, screens/DS-012.dark.360.png, screens/DS-012-period.light.png, screens/DS-012-period.dark.png, screens/DS-012-period.light.360.png, screens/DS-012-period.dark.360.png, screens/DS-012-empty.light.png, screens/DS-012-empty.dark.png, screens/DS-012-empty.light.360.png, screens/DS-012-empty.dark.360.png, screens/DS-012-refused.light.png, screens/DS-012-refused.dark.png, screens/DS-012-refused.light.360.png, screens/DS-012-refused.dark.360.png]
+    mock_screenshots: [screens/DS-012-mock.light.png, screens/DS-012-mock.dark.png, screens/DS-012-mock.light.360.png, screens/DS-012-mock.dark.360.png]
+    design_ref: mocks/DS-012-reports.html
+    states: [today, several days (admin), no ticket in the period, loading, refused by the server, loading failed, two equal peak hours and long text]
     status: implemented  # confirmed by the user and built, 2026-12-25

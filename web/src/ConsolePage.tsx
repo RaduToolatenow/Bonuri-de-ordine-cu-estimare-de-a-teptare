@@ -13,12 +13,14 @@ interface ConsolePageProps {
   onLoggedOut: () => void;
   /** To the appointments (DS-011). */
   onAppointments: () => void;
+  /** Given only to a supervisor: to the reports (DS-012); an admin opens them from the admin screen. */
+  onReports?: () => void;
   /** Given only to an admin: back to the admin screen (DS-004). */
   onAdmin?: () => void;
 }
 
 /** DS-003: the counter console. Staff pick a counter, then call and serve tickets (R-05). */
-export function ConsolePage({ user, onLoggedOut, onAppointments, onAdmin }: ConsolePageProps) {
+export function ConsolePage({ user, onLoggedOut, onAppointments, onReports, onAdmin }: ConsolePageProps) {
   const { view, busy, message, load, act, leave, retry, changeCounter } = useConsole(onLoggedOut);
   const disabled = busy !== null;
 
@@ -28,7 +30,11 @@ export function ConsolePage({ user, onLoggedOut, onAppointments, onAdmin }: Cons
     </button>
   );
   // The first screen takes an empty left slot; the others go under, two per row, a lone last one full width.
-  const screens = [{ label: 'Programări', open: onAppointments }, ...(onAdmin ? [{ label: 'Administrare', open: onAdmin }] : [])];
+  const screens = [
+    { label: 'Programări', open: onAppointments },
+    ...(onReports ? [{ label: 'Rapoarte', open: onReports }] : []),
+    ...(onAdmin ? [{ label: 'Administrare', open: onAdmin }] : []),
+  ];
   const footer = (left?: ReactNode) => {
     const under = left ? screens : screens.slice(1);
     return (

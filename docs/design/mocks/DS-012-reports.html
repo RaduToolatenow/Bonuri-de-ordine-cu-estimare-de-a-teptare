@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-012 · Rapoarte · mock</title>
+    <!-- The real tokens, font and screen styles, so the mock and the app cannot drift (PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <link rel="stylesheet" href="../../../web/src/styles.css" />
+    <style>
+      /* Mock only. */
+      .mock-label { margin: 0; padding: var(--space-2) var(--space-3); background: var(--color-border); color: var(--color-muted); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+      .page-center { min-height: 0; }
+
+      /* DS-012: new, to be added to styles.css. */
+      .report-period { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); margin-bottom: var(--space-4); }
+      .report-period .button, .report-period .form-error { grid-column: 1 / -1; }
+      .report-title { margin: 0 0 var(--space-3); font-size: var(--font-size-title); line-height: var(--line-height-tight); font-weight: var(--font-weight-bold); }
+      .report-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
+      .report-totals dt { color: var(--color-muted); font-size: var(--font-size-small); }
+      .report-totals dd { margin: 0; font-size: var(--font-size-title); line-height: var(--line-height-tight); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+      .report-hour { white-space: nowrap; }
+      .report-table { width: 100%; margin: 0 0 var(--space-4); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .report-table caption { padding-bottom: var(--space-2); text-align: left; font-weight: var(--font-weight-bold); }
+      .report-table th, .report-table td { padding: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); text-align: right; vertical-align: top; }
+      .report-table th:first-child { padding-left: 0; text-align: left; }
+      .report-table td:last-child, .report-table thead th:last-child { padding-right: 0; }
+      .report-table thead th { color: var(--color-muted); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); vertical-align: bottom; }
+      .report-table tbody th { font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
+      .report-table td { white-space: nowrap; }
+      .report-peak { margin-left: var(--space-1); padding: 0 var(--space-2); border: var(--border-width) solid var(--color-primary); border-radius: var(--radius); color: var(--color-primary); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
+      .report-note { margin: 0 0 var(--space-4); color: var(--color-muted); font-size: var(--font-size-small); }
+      /* On a phone each row is a block: its name, then every value next to its column's name. */
+      @media (max-width: 47.99rem) {
+        .report-period { grid-template-columns: minmax(0, 1fr); }
+        .report-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .report-totals div:nth-child(-n + 2) { grid-column: 1 / -1; }
+        .report-table, .report-table tbody, .report-table tr, .report-table tbody th { display: block; }
+        .report-table caption { display: block; }
+        .report-table thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .report-table tr { padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-border); }
+        .report-table tbody th, .report-table td { padding: 0; border: 0; }
+        .report-table td { display: flex; justify-content: space-between; gap: var(--space-3); }
+        .report-table td::before { content: attr(data-label); color: var(--color-muted); }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="mock-label">1 · Azi, la deschidere (supervizor)</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test supervizor · Supervizor</p>
+        <form class="report-period">
+          <div class="field"><label for="f1">De la</label><input id="f1" type="date" value="2027-01-08" /></div>
+          <div class="field"><label for="t1">Până la</label><input id="t1" type="date" value="2027-01-08" /></div>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+          <h2 class="report-title">Vineri, 8 ianuarie</h2>
+          <dl class="report-totals"><div><dt>Bonuri luate</dt><dd>30</dd></div><div><dt>Ora de vârf</dt><dd>09:00–10:00</dd></div><div><dt>Absenți</dt><dd>2</dd></div><div><dt>Nechemați</dt><dd>0</dd></div></dl>
+          <table class="report-table">
+            <caption>Pe servicii</caption>
+            <thead><tr><th scope="col">Serviciul</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th><th scope="col">Absenți</th><th scope="col">Nechemați</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · Recoltare analize</th><td data-label="Luate">18</td><td data-label="Așteptare medie">9 min</td><td data-label="Servire medie">4 min</td><td data-label="Absenți">2</td><td data-label="Nechemați">0</td></tr>
+              <tr><th scope="row">B · Consultație</th><td data-label="Luate">9</td><td data-label="Așteptare medie">14 min</td><td data-label="Servire medie">12 min</td><td data-label="Absenți">0</td><td data-label="Nechemați">0</td></tr>
+              <tr><th scope="row">C · Eliberare documente</th><td data-label="Luate">3</td><td data-label="Așteptare medie">6 min</td><td data-label="Servire medie">—</td><td data-label="Absenți">0</td><td data-label="Nechemați">0</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ghișee</caption>
+            <thead><tr><th scope="col">Ghișeul</th><th scope="col">Chemate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ghișeul 1</th><td data-label="Chemate">17</td><td data-label="Așteptare medie">8 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">Ghișeul 2</th><td data-label="Chemate">9</td><td data-label="Așteptare medie">13 min</td><td data-label="Servire medie">11 min</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ore</caption>
+            <thead><tr><th scope="col">Ora</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">08:00–09:00</th><td data-label="Luate">5</td><td data-label="Așteptare medie">4 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">09:00–10:00 <span class="report-peak">Vârf</span></th><td data-label="Luate">11</td><td data-label="Așteptare medie">12 min</td><td data-label="Servire medie">6 min</td></tr>
+              <tr><th scope="row">10:00–11:00</th><td data-label="Luate">8</td><td data-label="Așteptare medie">11 min</td><td data-label="Servire medie">7 min</td></tr>
+              <tr><th scope="row">11:00–12:00</th><td data-label="Luate">6</td><td data-label="Așteptare medie">7 min</td><td data-label="Servire medie">—</td></tr>
+            </tbody>
+          </table>
+          <p class="report-note">Absenți: chemați, dar nu au venit. Nechemați: încă așteptau la sfârșitul zilei. Bonurile de azi care așteaptă nu sunt numărate încă. „—” înseamnă că nu există încă măsurători.</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">2 · Mai multe zile (administrator)</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test admin · Administrator</p>
+        <form class="report-period">
+          <div class="field"><label for="f2">De la</label><input id="f2" type="date" value="2027-01-04" /></div>
+          <div class="field"><label for="t2">Până la</label><input id="t2" type="date" value="2027-01-08" /></div>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+          <h2 class="report-title">4 ianuarie – 8 ianuarie 2027</h2>
+          <dl class="report-totals"><div><dt>Bonuri luate</dt><dd>148</dd></div><div><dt>Ora de vârf</dt><dd>08:00–09:00</dd></div><div><dt>Absenți</dt><dd>9</dd></div><div><dt>Nechemați</dt><dd>4</dd></div></dl>
+          <table class="report-table">
+            <caption>Pe servicii</caption>
+            <thead><tr><th scope="col">Serviciul</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th><th scope="col">Absenți</th><th scope="col">Nechemați</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · Recoltare analize</th><td data-label="Luate">92</td><td data-label="Așteptare medie">11 min</td><td data-label="Servire medie">4 min</td><td data-label="Absenți">6</td><td data-label="Nechemați">1</td></tr>
+              <tr><th scope="row">B · Consultație</th><td data-label="Luate">41</td><td data-label="Așteptare medie">16 min</td><td data-label="Servire medie">13 min</td><td data-label="Absenți">2</td><td data-label="Nechemați">3</td></tr>
+              <tr><th scope="row">C · Eliberare documente</th><td data-label="Luate">15</td><td data-label="Așteptare medie">5 min</td><td data-label="Servire medie">3 min</td><td data-label="Absenți">1</td><td data-label="Nechemați">0</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ghișee</caption>
+            <thead><tr><th scope="col">Ghișeul</th><th scope="col">Chemate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ghișeul 1</th><td data-label="Chemate">78</td><td data-label="Așteptare medie">10 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">Ghișeul 2</th><td data-label="Chemate">66</td><td data-label="Așteptare medie">14 min</td><td data-label="Servire medie">9 min</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ore</caption>
+            <thead><tr><th scope="col">Ora</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">07:00–08:00</th><td data-label="Luate">19</td><td data-label="Așteptare medie">6 min</td><td data-label="Servire medie">4 min</td></tr>
+              <tr><th scope="row">08:00–09:00 <span class="report-peak">Vârf</span></th><td data-label="Luate">38</td><td data-label="Așteptare medie">15 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">09:00–10:00</th><td data-label="Luate">31</td><td data-label="Așteptare medie">14 min</td><td data-label="Servire medie">6 min</td></tr>
+              <tr><th scope="row">10:00–11:00</th><td data-label="Luate">24</td><td data-label="Așteptare medie">12 min</td><td data-label="Servire medie">7 min</td></tr>
+              <tr><th scope="row">11:00–12:00</th><td data-label="Luate">14</td><td data-label="Așteptare medie">8 min</td><td data-label="Servire medie">8 min</td></tr>
+              <tr><th scope="row">12:00–13:00</th><td data-label="Luate">9</td><td data-label="Așteptare medie">4 min</td><td data-label="Servire medie">7 min</td></tr>
+              <tr><th scope="row">13:00–14:00</th><td data-label="Luate">13</td><td data-label="Așteptare medie">5 min</td><td data-label="Servire medie">6 min</td></tr>
+            </tbody>
+          </table>
+          <p class="report-note">Absenți: chemați, dar nu au venit. Nechemați: încă așteptau la sfârșitul zilei. „—” înseamnă că nu există încă măsurători.</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Administrare</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">3 · Niciun bon în perioadă</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test supervizor · Supervizor</p>
+        <form class="report-period">
+          <div class="field"><label for="f3">De la</label><input id="f3" type="date" value="2027-01-10" /></div>
+          <div class="field"><label for="t3">Până la</label><input id="t3" type="date" value="2027-01-10" /></div>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+          <h2 class="report-title">Duminică, 10 ianuarie</h2>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Niciun bon în această perioadă. Alege alte zile.</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">4 · Se încarcă</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test supervizor · Supervizor</p>
+        <form class="report-period" aria-busy="true">
+          <div class="field"><label for="f4">De la</label><input id="f4" type="date" value="2027-01-08" /></div>
+          <div class="field"><label for="t4">Până la</label><input id="t4" type="date" value="2027-01-08" /></div>
+          <button class="button" type="submit" disabled>Se calculează…</button>
+        </form>
+          <p class="subtitle">Se calculează raportul…</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">5 · Refuzată de server; ultimul raport rămâne</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test supervizor · Supervizor</p>
+        <form class="report-period">
+          <div class="field"><label for="f5">De la</label><input id="f5" type="date" value="2026-09-01" /></div>
+          <div class="field"><label for="t5">Până la</label><input id="t5" type="date" value="2027-01-08" /></div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Alege cel mult 92 de zile.</p>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+          <h2 class="report-title">Vineri, 8 ianuarie</h2>
+          <dl class="report-totals"><div><dt>Bonuri luate</dt><dd>30</dd></div><div><dt>Ora de vârf</dt><dd>09:00–10:00</dd></div><div><dt>Absenți</dt><dd>2</dd></div><div><dt>Nechemați</dt><dd>0</dd></div></dl>
+          <table class="report-table">
+            <caption>Pe servicii</caption>
+            <thead><tr><th scope="col">Serviciul</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th><th scope="col">Absenți</th><th scope="col">Nechemați</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · Recoltare analize</th><td data-label="Luate">18</td><td data-label="Așteptare medie">9 min</td><td data-label="Servire medie">4 min</td><td data-label="Absenți">2</td><td data-label="Nechemați">0</td></tr>
+              <tr><th scope="row">B · Consultație</th><td data-label="Luate">9</td><td data-label="Așteptare medie">14 min</td><td data-label="Servire medie">12 min</td><td data-label="Absenți">0</td><td data-label="Nechemați">0</td></tr>
+              <tr><th scope="row">C · Eliberare documente</th><td data-label="Luate">3</td><td data-label="Așteptare medie">6 min</td><td data-label="Servire medie">—</td><td data-label="Absenți">0</td><td data-label="Nechemați">0</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ghișee</caption>
+            <thead><tr><th scope="col">Ghișeul</th><th scope="col">Chemate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ghișeul 1</th><td data-label="Chemate">17</td><td data-label="Așteptare medie">8 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">Ghișeul 2</th><td data-label="Chemate">9</td><td data-label="Așteptare medie">13 min</td><td data-label="Servire medie">11 min</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ore</caption>
+            <thead><tr><th scope="col">Ora</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">08:00–09:00</th><td data-label="Luate">5</td><td data-label="Așteptare medie">4 min</td><td data-label="Servire medie">5 min</td></tr>
+              <tr><th scope="row">09:00–10:00 <span class="report-peak">Vârf</span></th><td data-label="Luate">11</td><td data-label="Așteptare medie">12 min</td><td data-label="Servire medie">6 min</td></tr>
+              <tr><th scope="row">10:00–11:00</th><td data-label="Luate">8</td><td data-label="Așteptare medie">11 min</td><td data-label="Servire medie">7 min</td></tr>
+              <tr><th scope="row">11:00–12:00</th><td data-label="Luate">6</td><td data-label="Așteptare medie">7 min</td><td data-label="Servire medie">—</td></tr>
+            </tbody>
+          </table>
+          <p class="report-note">Absenți: chemați, dar nu au venit. Nechemați: încă așteptau la sfârșitul zilei. Bonurile de azi care așteaptă nu sunt numărate încă. „—” înseamnă că nu există încă măsurători.</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">6 · Încărcarea nu a reușit (Arată raportul încearcă din nou)</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Cont test supervizor · Supervizor</p>
+        <form class="report-period">
+          <div class="field"><label for="f6">De la</label><input id="f6" type="date" value="2027-01-08" /></div>
+          <div class="field"><label for="t6">Până la</label><input id="t6" type="date" value="2027-01-08" /></div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Încearcă din nou.</p>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+
+    <p class="mock-label">7 · Două ore de vârf egale și text lung</p>
+    <main class="page-center">
+      <div class="card console admin">
+        <p class="brand">Bonuri de ordine</p>
+        <h1>Rapoarte</h1>
+        <p class="subtitle">Maria-Alexandra Constantinescu-Dumitrescu · Supervizor</p>
+        <form class="report-period">
+          <div class="field"><label for="f7">De la</label><input id="f7" type="date" value="2027-01-07" /></div>
+          <div class="field"><label for="t7">Până la</label><input id="t7" type="date" value="2027-01-07" /></div>
+          <button class="button" type="submit">Arată raportul</button>
+        </form>
+          <h2 class="report-title">Joi, 7 ianuarie</h2>
+          <dl class="report-totals"><div><dt>Bonuri luate</dt><dd>1284</dd></div><div><dt>Ora de vârf</dt><dd><span class="report-hour">08:00–09:00</span> și <span class="report-hour">16:00–17:00</span></dd></div><div><dt>Absenți</dt><dd>112</dd></div><div><dt>Nechemați</dt><dd>37</dd></div></dl>
+          <table class="report-table">
+            <caption>Pe servicii</caption>
+            <thead><tr><th scope="col">Serviciul</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th><th scope="col">Absenți</th><th scope="col">Nechemați</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · Recoltare analize</th><td data-label="Luate">1040</td><td data-label="Așteptare medie">68 min</td><td data-label="Servire medie">4 min</td><td data-label="Absenți">96</td><td data-label="Nechemați">30</td></tr>
+              <tr><th scope="row">C · Eliberare documente medicale, adeverințe și copii după rezultatele analizelor</th><td data-label="Luate">244</td><td data-label="Așteptare medie">125 min</td><td data-label="Servire medie">sub 1 min</td><td data-label="Absenți">16</td><td data-label="Nechemați">7</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ghișee</caption>
+            <thead><tr><th scope="col">Ghișeul</th><th scope="col">Chemate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ghișeul 12 · Parter, lângă intrarea dinspre strada principală</th><td data-label="Chemate">1247</td><td data-label="Așteptare medie">79 min</td><td data-label="Servire medie">4 min</td></tr>
+            </tbody>
+          </table>
+          <table class="report-table">
+            <caption>Pe ore</caption>
+            <thead><tr><th scope="col">Ora</th><th scope="col">Luate</th><th scope="col">Așteptare medie</th><th scope="col">Servire medie</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">08:00–09:00 <span class="report-peak">Vârf</span></th><td data-label="Luate">642</td><td data-label="Așteptare medie">92 min</td><td data-label="Servire medie">4 min</td></tr>
+              <tr><th scope="row">16:00–17:00 <span class="report-peak">Vârf</span></th><td data-label="Luate">642</td><td data-label="Așteptare medie">66 min</td><td data-label="Servire medie">4 min</td></tr>
+            </tbody>
+          </table>
+          <p class="report-note">Absenți: chemați, dar nu au venit. Nechemați: încă așteptau la sfârșitul zilei. „—” înseamnă că nu există încă măsurători.</p>
+        <div class="footer-actions">
+          <button class="button button-secondary" type="button">Consola ghișeului</button>
+          <button class="button button-secondary" type="button">Ieși din cont</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

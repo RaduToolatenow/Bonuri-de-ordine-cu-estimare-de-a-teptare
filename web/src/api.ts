@@ -234,3 +234,24 @@ export const appointments = (day: string) => request<Appointment[]>('GET', `/api
 export const addAppointment = (body: { serviceId: string; windowStart: string; windowEnd: string }) =>
   request<Appointment>('POST', '/api/appointments', body);
 export const removeAppointment = (id: string) => request<void>('DELETE', `/api/appointments/${id}`);
+
+// The reports (DS-012, D-029): supervisor and admin only.
+
+/** Whole minutes; null when nothing was measured. */
+interface ReportMeans {
+  meanWaitMin: number | null;
+  meanServiceMin: number | null;
+}
+
+export interface Report {
+  from: string;
+  to: string;
+  totals: { taken: number; absent: number; neverCalled: number };
+  /** Several when they tie. */
+  peakHours: number[];
+  services: ({ id: string; letter: string; name: string; taken: number; absent: number; neverCalled: number } & ReportMeans)[];
+  counters: ({ id: string; name: string; called: number } & ReportMeans)[];
+  hours: ({ hour: number; taken: number } & ReportMeans)[];
+}
+
+export const report = (from: string, to: string) => request<Report>('GET', `/api/reports?${new URLSearchParams({ from, to })}`);
