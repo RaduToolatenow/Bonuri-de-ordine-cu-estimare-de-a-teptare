@@ -33,7 +33,7 @@ designs:
     mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
     design_ref: mocks/DS-003-console.html
     states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
-    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) drawn 2026-12-25, draft until the user confirms it
+    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user 2026-12-25
   - id: DS-004
     kind: screen
     name: Administrare (admin screen)
@@ -70,7 +70,7 @@ designs:
     mock_screenshots: [screens/DS-007-mock.light.png, screens/DS-007-mock.dark.png, screens/DS-007-mock.light.360.png, screens/DS-007-mock.dark.360.png]
     design_ref: mocks/DS-007-take-ticket.html
     states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load]
-    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09; Am programare and the code form (D-028, mock 9-14) drawn 2026-12-25, draft until the user confirms them
+    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09; Am programare and the code form (D-028, mock 9-14) confirmed by the user 2026-12-25
   - id: DS-008
     kind: component
     name: Comutator de temă (theme switch, on every screen)
@@ -104,4 +104,4 @@ designs:
     mock_screenshots: [screens/DS-011-mock.light.png, screens/DS-011-mock.dark.png, screens/DS-011-mock.light.360.png, screens/DS-011-mock.dark.360.png]
     design_ref: mocks/DS-011-appointments.html
     states: [the day's appointments, added with its code, confirm delete, no appointment, refused by the server, adding, loading, loading failed, reconnecting and long text]
-    status: draft  # drawn 2026-12-25
+    status: approved  # confirmed by the user 2026-12-25
