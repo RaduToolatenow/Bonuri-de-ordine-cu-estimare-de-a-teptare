@@ -61,7 +61,7 @@ designs:
     design_ref: mocks/DS-006-display.html
     states: [counters and next per service, more than 4 counters (compact) and long names, reconnecting, no open counter, loading and failed load]
     # Fits 6 counters on 1280x720 and 8 on 1920x1080 (compact); the display is a desktop or TV page only.
-    status: implemented  # confirmed by the user, with the token --font-size-ticket-compact, and built, 2026-12-08; sound states (D-030, mock 6-9) drawn 2026-12-25, draft until the user confirms them
+    status: implemented  # confirmed by the user, with the token --font-size-ticket-compact, and built, 2026-12-08; sound states (D-030, mock 6-9) confirmed by the user 2026-12-25
   - id: DS-007
     kind: screen
     name: Ia un bon (kiosk /chiosc and phone /bon)
