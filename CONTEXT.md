@@ -74,6 +74,10 @@ Gata (back to the services). The kiosk and the phone page speak to the client wi
 A venit / Nu a venit încă; Am programare (the client's button), Codul programării (6 characters, shown
 as 3F7 A9C), Ia bonul. A late client reads "Ai venit după ora programării, așa că intri la rând cu ceilalți."
 
+**Report labels** (interface, DS-012, D-029): Rapoarte (the screen), Arată raportul, Bonuri luate, Ora de vârf
+(marked Vârf in the table), Așteptare medie, Servire medie, Absenți (called, did not come), Nechemați (still
+waiting when their day ended).
+
 **Admin screen labels** (interface, DS-004): Administrare (the screen), Servicii and Ghișee
 (its tabs); a service is Activ / Inactiv, a counter is Deschis / Închis; Pauze (a counter's breaks,
 D-020), with Ziua, De la, Până la, Adaugă pauza, and Șterge pauza to confirm a delete.

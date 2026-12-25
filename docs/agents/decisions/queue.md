@@ -125,12 +125,11 @@
 ## D-029 · What the reports measure
 - **Status:** approved
 - **Date:** 2026-12-25
-- **Rule:** Only SUPERVISOR and ADMIN see the reports. The period is whole service days, today by default, at most 92 days. Mean wait time is from taking the ticket to its first call, counted for the service and counter of that call and the Bucharest hour the ticket was taken; a second wait after a transfer is not counted. Mean service time is STARTED to FINISHED of DONE tickets (D-015), by the hour started. The peak is the hour with the most tickets taken. Abandonment is two separate numbers: Absenți (ABSENT) and Nechemați (still WAITING after their service day).
+- **Rule:** Only SUPERVISOR and ADMIN see the reports. The period is whole service days, today by default, at most 92 days. Mean wait time is from taking the ticket to its first call, counted for the service and counter of that call and the Bucharest hour the ticket was taken; a second wait after a transfer is not counted. Mean service time is STARTED to FINISHED of DONE tickets (D-015), by the hour started. The peak is the hour with the most tickets taken. Abandonment is two separate numbers: Absenți (ABSENT) and Nechemați (still WAITING after their service day). A ticket is counted as taken at the service it was taken for, and as Absent or Nechemat at the service it ended up in; Chemate, per counter, counts calls, not recalls. Hours that tie are all peaks.
 - **Why:** R-09; a ticket never called may mean the desk closed, not that the client left, so the two are not added up. The user chose this on 2026-12-25.
 - **Rejected:** absent tickets only (misses people who left before being called); one abandonment number (mixes two causes); reports for operators; averages in SQL (the rules belong in tested pure functions).
-- **Evidence:** not built yet; planned on branch feat/reports. The times come from ticket_events (D-009).
+- **Evidence:** api/src/queue/domain/queue-report.ts:66, api/src/queue/reports.service.ts, api/src/queue/reports.controller.ts, web/src/ReportsPage.tsx; tests queue-report.spec.ts, reports-api.spec.ts, ReportsPage.test.tsx, App.test.tsx; mock DS-012. The waits come from the CALLED events (D-009), the service times from the ticket's start and finish.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-25
 
 ## D-030 · The display chimes on each call and recall
 - **Status:** approved

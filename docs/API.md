@@ -126,6 +126,20 @@ An appointment: `{ "id": "uuid", "code": "3F7A9C", "windowStart": "ISO", "window
 | `POST /api/appointments` | `{ "serviceId": "uuid", "windowStart": "ISO", "windowEnd": "ISO" }` | 201 the appointment with its new code; 400 an unknown or closed service, a window that ends before it starts or is not within one day |
 | `DELETE /api/appointments/:id` | | 204; 404 unknown; 409 once the client took the ticket |
 
+## Reports (supervisor and admin; R-09, D-029)
+
+### GET /api/reports?from=2027-01-04&to=2027-01-08
+SUPERVISOR, ADMIN. 401 without a session, 403 for OPERATOR and CLIENT. `from` and `to` are service days in
+Europe/Bucharest, both included, at most 92 days.
+- 200 `{ "from", "to", "totals": { "taken": 150, "absent": 11, "neverCalled": 10 }, "peakHours": [8], "services": [{ "id", "letter": "A", "name", "taken", "meanWaitMin": 10, "meanServiceMin": 6, "absent", "neverCalled" }], "counters": [{ "id", "name", "called", "meanWaitMin", "meanServiceMin" }], "hours": [{ "hour": 8, "taken", "meanWaitMin", "meanServiceMin" }] }`.
+  Means are whole minutes, `null` when nothing was measured. The wait is from taking the ticket to its first
+  call; the service time from start to finish. `taken` counts a ticket at the service it was taken for, `absent`
+  and `neverCalled` at the one it ended up in; `called` counts calls, not recalls. `peakHours` has several hours
+  when they tie. A service, counter or hour with nothing to report is left out. Today's waiting tickets are not
+  in `neverCalled` yet.
+- 400 `Alege prima zi.`, `Alege ultima zi.`, `Prima zi trebuie să fie înaintea ultimei zile sau aceeași.` or
+  `Alege cel mult 92 de zile.`
+
 ## Counter console (staff; R-05, D-013, D-015)
 OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. Every route except
 `PUT /api/console/counter` answers 409 `Alege ghișeul.` until a counter is picked, or when

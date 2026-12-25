@@ -106,6 +106,8 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   calls per service, with a 15-minute tolerance for late appointments; staff mark a waiting ticket at the
   console (DS-009) and the admin manages the categories (DS-010). Staff book
   appointments (DS-011) and the client takes the ticket with a code (D-028); a client who came late is told so.
+  Reports for supervisor and admin (DS-012, D-029): mean wait and service times per service, counter and hour,
+  the peak hour, absent and never-called tickets.
   Phone notifications by Web Push (D-027): the client turns them on from the ticket page; "turn is
   near" once at 3 tickets ahead, "your turn" on each call and recall.
   The room display chimes on each call and recall, after one tap on Pornește sunetul (D-030).
@@ -121,7 +123,7 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 205 API + 144 web tests; needs PostgreSQL running
+npm test                      # 216 API + 153 web tests; needs PostgreSQL running
 npm run e2e                   # 14 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
