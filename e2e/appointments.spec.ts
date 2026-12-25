@@ -63,7 +63,7 @@ test('staff book an appointment, the client types its code at the kiosk, and is 
   await page.getByLabel('Parolă').fill(OPERATOR.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();
   await page.getByRole('button', { name: COUNTER_NAME }).click();
-  await page.getByRole('button', { name: 'Programări' }).click();
+  await page.getByRole('button', { name: 'Programări', exact: true }).click();
 
   const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
   await page.getByLabel('Serviciul').selectOption({ label: `${LETTER} · ${SERVICE_NAME}` });
