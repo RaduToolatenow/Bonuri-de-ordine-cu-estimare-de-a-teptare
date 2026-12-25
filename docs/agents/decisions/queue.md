@@ -111,3 +111,33 @@
 - **Evidence:** api/src/queue/domain/near-turn.ts:2; api/src/queue/push-notifier.service.ts:69 subscribe, :82 check, :92 turn, :118 pass; api/src/queue/push-sender.ts:41; api/src/queue/console.service.ts:122 and :171; api/src/queue/tickets.controller.ts:47; api/src/queue/tickets.dto.ts (push hosts); api/src/admin/admin.controller.ts:248; the VAPID keys are read by `requireEnv` when PushSender is created (api/src/queue/push-sender.ts:31); api/prisma/migrations/20261223155221_push_subscription/migration.sql; web/src/usePushOptIn.ts:52, web/src/PushOptIn.tsx:7, web/public/sw.js; tests near-turn.spec.ts, push-sender.spec.ts › sends an encrypted message signed with the VAPID key; › refuses to start without the VAPID keys in the environment; › refuses to start with a public key that is not a VAPID key, such as a random hex value; › refuses to start when the two keys are not one pair; push-api.spec.ts › is sent once when 3 are ahead in the call order, and not again on later calls; › is sent at once when the ticket is already near at opt-in; › counts an urgent ticket that arrived later as ahead (D-026); › is sent with the counter on the call and on each recall; › refuses an endpoint that is not https on a known push service, and bad keys; › deletes the subscriptions of tickets no longer waiting or called, and of earlier days; PushOptIn.test.tsx › on a tap asks for permission, subscribes with the server key and saves the subscription; screenshots docs/design/screens/DS-005-push*.png.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-24
+
+## D-028 · Appointments are booked by staff and claimed with a code
+- **Status:** approved
+- **Date:** 2026-12-25
+- **Rule:** An operator, supervisor or admin books a service and a window (start and end on one day, typed in Europe/Bucharest, stored in UTC); no name or other personal data is stored. The database gives each appointment a unique 6-character code. At the kiosk or on the phone the client types the code and gets one ticket linked to the appointment, only on the appointment's day, counted under the ticket limit (D-012), wrong codes included. D-026 then decides whether it is on time or late. An unused appointment can be deleted; none can be edited. The kiosk's code form closes after `kioskResetSec` (D-018) without typing.
+- **Why:** R-06 and W-02 need real appointments; in the interview patients book by phone, online or in the clinic's app and confirm arrival at reception, so staff enter them and the code spares the desk extra clicks on arrival. The user chose this on 2026-12-25.
+- **Rejected:** staff marking a normal ticket as an appointment (clicks per patient at a busy desk); clients booking online (needs working hours, slot length and capacity, Q-002); storing a name (personal data, not needed).
+- **Evidence:** not built yet; planned on branch feat/appointments. The table and the call order exist: api/prisma/schema.prisma (Appointment), api/src/queue/domain/call-order.ts:25.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-25
+
+## D-029 · What the reports measure
+- **Status:** approved
+- **Date:** 2026-12-25
+- **Rule:** Only SUPERVISOR and ADMIN see the reports. The period is whole service days, today by default, at most 92 days. Mean wait time is from taking the ticket to its first call, counted for the service and counter of that call and the Bucharest hour the ticket was taken; a second wait after a transfer is not counted. Mean service time is STARTED to FINISHED of DONE tickets (D-015), by the hour started. The peak is the hour with the most tickets taken. Abandonment is two separate numbers: Absenți (ABSENT) and Nechemați (still WAITING after their service day).
+- **Why:** R-09; a ticket never called may mean the desk closed, not that the client left, so the two are not added up. The user chose this on 2026-12-25.
+- **Rejected:** absent tickets only (misses people who left before being called); one abandonment number (mixes two causes); reports for operators; averages in SQL (the rules belong in tested pure functions).
+- **Evidence:** not built yet; planned on branch feat/reports. The times come from ticket_events (D-009).
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-25
+
+## D-030 · The display chimes on each call and recall
+- **Status:** approved
+- **Date:** 2026-12-25
+- **Rule:** The room display plays a two-tone chime, made in the browser with Web Audio, on each call and recall; calls that arrive together give one chime, and the first load gives none. While the browser blocks audio, the display shows Pornește sunetul; one tap turns the sound on and plays the chime once. No spoken announcement.
+- **Why:** R-03 asks for a sound or an announcement; browsers block audio until someone taps the page. The user chose the chime alone on 2026-12-25.
+- **Rejected:** a spoken announcement (depends on a Romanian voice installed on the TV's computer); an audio file (one more asset, no gain).
+- **Evidence:** web/src/useCallChime.ts, web/src/DisplayPage.tsx (Pornește sunetul), api/src/queue/display.service.ts (lastCallAt); tests display-api.spec.ts › moves lastCallAt on a call and on a recall, not when the ticket is started or finished (D-030); DisplayPage.test.tsx › chimes once on a new call or recall, not on the first load and not on an unchanged reload; › shows Pornește sunetul only while the browser blocks audio; a tap turns it on and chimes once; mock docs/design/mocks/DS-006-display.html; screenshots docs/design/screens/DS-006-sound-off*.png. Not heard on a real TV yet.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-25

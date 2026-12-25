@@ -62,7 +62,7 @@ The number of calls reads "chemat o dată", "chemat de 2 ori".
 **Ticket page** (noun) — the public page of one ticket on the client's phone, at `/bon/<token>` (RO: pagina bonului). DS-005.
 
 **Display labels** (interface, DS-006): Bonuri chemate (the heading), Urmează (the next codes per
-service), Acum (the newest call), Liber (a counter with no ticket).
+service), Acum (the newest call), Liber (a counter with no ticket), Pornește sunetul (turns the chime on, D-030).
 
 **Estimate labels** (interface, DS-005, D-021): Timp estimat de așteptare: 8–15 min; circa 4 min when
 both ends are the same; sub un minut at 0; Nu putem estima timpul acum when no open counter serves the service.

@@ -149,6 +149,46 @@
       }
       .next-none { color: var(--color-muted); font-size: var(--font-size-title); }
       .empty { grid-column: 1; align-self: start; font-size: var(--font-size-display); color: var(--color-muted); }
+      /* D-030: as in web/src/styles.css; the sound button takes the brand's place while audio is blocked. */
+      .display-header-end { display: flex; align-items: center; gap: var(--space-4); }
+      .button {
+        min-height: var(--control-height);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border: 0;
+        border-radius: var(--radius);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+      }
+      .button:hover { filter: brightness(1.08); }
+      .button:focus-visible, .button.mock-focus { outline: none; box-shadow: var(--focus-ring); }
+      .display-header .button { margin-block: calc(-1 * var(--space-1)); }
+      .theme-switch {
+        display: inline-flex;
+        gap: var(--space-1);
+        margin: calc(-1 * var(--space-1)) 0;
+        padding: var(--space-1);
+        background: var(--color-surface);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .theme-face {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-width: var(--control-height);
+        min-height: var(--control-height);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius);
+        color: var(--color-muted);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-medium);
+      }
+      .theme-face.on { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-bold); }
     </style>
   </head>
   <body>
@@ -281,5 +321,156 @@
         <p class="display-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Se reîncearcă singur.</p>
       </main>
     </div>
+
+    <!-- D-030, 6-9: the sound. In this mock a click on the button plays the proposed chime. -->
+    <p class="mock-label">6 · Sunet oprit de browser: butonul ia locul mărcii (apasă-l ca să auzi sunetul propus)</p>
+    <div class="mock-screen">
+      <main class="display">
+        <header class="display-header">
+          <h1>Bonuri chemate</h1>
+          <div class="display-header-end">
+            <button class="button" type="button">Pornește sunetul</button>
+            <div class="theme-switch" aria-hidden="true">
+              <span class="theme-face on">◐ Auto</span><span class="theme-face">☀ Luminos</span><span class="theme-face">☾ Întunecat</span>
+            </div>
+          </div>
+        </header>
+        <ul class="counters" aria-label="Ghișee">
+          <li class="counter now"><span class="now-badge">Acum</span><p class="counter-name">Ghișeul 1</p><p class="counter-code">A047</p><p class="counter-status">Chemat</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 2</p><p class="counter-code">B012</p><p class="counter-status">În servire</p></li>
+        </ul>
+        <section class="next" aria-labelledby="next-6">
+          <h2 id="next-6">Urmează</h2>
+          <div class="next-service">
+            <p class="next-name">A · Recoltare analize</p>
+            <ul class="next-codes"><li>A048</li><li>A049</li><li>A050</li></ul>
+          </div>
+          <div class="next-service">
+            <p class="next-name">B · Consultație</p>
+            <p class="next-none">Nimeni în așteptare</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <p class="mock-label">7 · Sunet pornit: butonul dispare, marca revine</p>
+    <div class="mock-screen">
+      <main class="display">
+        <header class="display-header">
+          <h1>Bonuri chemate</h1>
+          <div class="display-header-end">
+            <p class="brand">Bonuri de ordine</p>
+            <div class="theme-switch" aria-hidden="true">
+              <span class="theme-face on">◐ Auto</span><span class="theme-face">☀ Luminos</span><span class="theme-face">☾ Întunecat</span>
+            </div>
+          </div>
+        </header>
+        <ul class="counters" aria-label="Ghișee">
+          <li class="counter now"><span class="now-badge">Acum</span><p class="counter-name">Ghișeul 1</p><p class="counter-code">A047</p><p class="counter-status">Chemat</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 2</p><p class="counter-code">B012</p><p class="counter-status">În servire</p></li>
+        </ul>
+        <section class="next" aria-labelledby="next-7">
+          <h2 id="next-7">Urmează</h2>
+          <div class="next-service">
+            <p class="next-name">A · Recoltare analize</p>
+            <ul class="next-codes"><li>A048</li><li>A049</li><li>A050</li></ul>
+          </div>
+          <div class="next-service">
+            <p class="next-name">B · Consultație</p>
+            <p class="next-none">Nimeni în așteptare</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <p class="mock-label">8 · Sunet oprit, 6 ghișee, butonul cu focus de la tastatură</p>
+    <div class="mock-screen">
+      <main class="display">
+        <header class="display-header">
+          <h1>Bonuri chemate</h1>
+          <div class="display-header-end">
+            <button class="button mock-focus" type="button">Pornește sunetul</button>
+            <div class="theme-switch" aria-hidden="true">
+              <span class="theme-face on">◐ Auto</span><span class="theme-face">☀ Luminos</span><span class="theme-face">☾ Întunecat</span>
+            </div>
+          </div>
+        </header>
+        <ul class="counters compact" aria-label="Ghișee">
+          <li class="counter now"><span class="now-badge">Acum</span><p class="counter-name">Ghișeul 1</p><p class="counter-code">A047</p><p class="counter-status">Chemat</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 2</p><p class="counter-code">B012</p><p class="counter-status">În servire</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 3</p><p class="counter-code">A046</p><p class="counter-status">În servire</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 4</p><p class="counter-code">B011</p><p class="counter-status">În servire</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 5</p><p class="counter-code">A045</p><p class="counter-status">În servire</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 6</p><p class="counter-code">B010</p><p class="counter-status">În servire</p></li>
+        </ul>
+        <section class="next" aria-labelledby="next-8">
+          <h2 id="next-8">Urmează</h2>
+          <div class="next-service">
+            <p class="next-name">A · Recoltare analize</p>
+            <ul class="next-codes"><li>A048</li><li>A049</li><li>A050</li></ul>
+          </div>
+          <div class="next-service">
+            <p class="next-name">B · Consultație</p>
+            <p class="next-none">Nimeni în așteptare</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <p class="mock-label">9 · Sunet oprit și conexiune pierdută: anunțul are prioritate, butonul revine după reconectare</p>
+    <div class="mock-screen">
+      <main class="display">
+        <header class="display-header">
+          <h1>Bonuri chemate</h1>
+          <div class="display-header-end">
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Reconectare… Ce vedeți poate fi vechi.</p>
+            <div class="theme-switch" aria-hidden="true">
+              <span class="theme-face on">◐ Auto</span><span class="theme-face">☀ Luminos</span><span class="theme-face">☾ Întunecat</span>
+            </div>
+          </div>
+        </header>
+        <ul class="counters" aria-label="Ghișee">
+          <li class="counter now"><span class="now-badge">Acum</span><p class="counter-name">Ghișeul 1</p><p class="counter-code">A047</p><p class="counter-status">Chemat</p></li>
+          <li class="counter"><p class="counter-name">Ghișeul 2</p><p class="counter-code">B012</p><p class="counter-status">În servire</p></li>
+        </ul>
+        <section class="next" aria-labelledby="next-9">
+          <h2 id="next-9">Urmează</h2>
+          <div class="next-service">
+            <p class="next-name">A · Recoltare analize</p>
+            <ul class="next-codes"><li>A048</li><li>A049</li><li>A050</li></ul>
+          </div>
+          <div class="next-service">
+            <p class="next-name">B · Consultație</p>
+            <p class="next-none">Nimeni în așteptare</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Mock only: the chime proposed in D-030, two falling tones (mi, do), about a second.
+      const tones = [
+        { hz: 659.25, at: 0 },
+        { hz: 523.25, at: 0.3 },
+      ];
+      let audio;
+      function chime() {
+        audio ??= new AudioContext();
+        void audio.resume();
+        for (const { hz, at } of tones) {
+          const start = audio.currentTime + at;
+          const tone = audio.createOscillator();
+          const volume = audio.createGain();
+          tone.frequency.value = hz;
+          volume.gain.setValueAtTime(0, start);
+          volume.gain.linearRampToValueAtTime(0.5, start + 0.02);
+          volume.gain.exponentialRampToValueAtTime(0.001, start + 0.8);
+          tone.connect(volume).connect(audio.destination);
+          tone.start(start);
+          tone.stop(start + 0.8);
+        }
+      }
+      for (const button of document.querySelectorAll('.button')) button.addEventListener('click', chime);
+    </script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 import request from 'supertest';
+import { Role } from '../src/generated/prisma/enums';
 import { serviceDay } from '../src/queue/domain/service-day';
-import { clearDatabase, createTestApp, TestApp } from './helpers';
+import { clearDatabase, createTestApp, signedIn, TestApp } from './helpers';
 
 const today = () => new Date(`${serviceDay(new Date())}T00:00:00Z`);
 
@@ -89,6 +90,39 @@ describe('GET /api/display: what the room display shows (R-03)', () => {
     const { body } = await request(http()).get('/api/display').expect(200);
 
     expect(body.services[1]).toEqual({ letter: 'B', name: 'Serviciul B', next: ['A047', 'B001'] });
+  });
+
+  it('moves lastCallAt on a call and on a recall, not when the ticket is started or finished (D-030)', async () => {
+    const a = await service('A');
+    const one = await counter('Ghișeul 1');
+    await ctx.prisma.counterService.create({ data: { counterId: one.id, serviceId: a.id } });
+    await ticket(a.id, 1, 5);
+    const { agent } = await signedIn(ctx, 'operator@test.example', Role.OPERATOR);
+    await agent.put('/api/console/counter').send({ counterId: one.id }).expect(200);
+    const lastCallAt = async () => (await request(http()).get('/api/display').expect(200)).body.lastCallAt;
+
+    expect(await lastCallAt()).toBeNull();
+    await agent.post('/api/console/call').expect(200);
+    const called = await lastCallAt();
+    expect(Date.parse(called)).not.toBeNaN();
+    await agent.post('/api/console/recall').expect(200);
+    const recalled = await lastCallAt();
+    expect(Date.parse(recalled)).toBeGreaterThan(Date.parse(called));
+    await agent.post('/api/console/start').expect(200);
+    await agent.post('/api/console/finish').expect(200);
+    expect(await lastCallAt()).toBe(recalled);
+  });
+
+  it('leaves the calls of earlier days out of lastCallAt (D-030)', async () => {
+    const a = await service('A');
+    const old = await ticket(a.id, 1, 24 * 60, { status: 'DONE' });
+    const yesterday = new Date(today().getTime() - 24 * 60 * 60_000);
+    await ctx.prisma.ticket.update({ where: { id: old.id }, data: { serviceDay: yesterday } });
+    await ctx.prisma.ticketEvent.create({ data: { ticketId: old.id, kind: 'CALLED', serviceId: a.id, at: yesterday } });
+
+    const { body } = await request(http()).get('/api/display').expect(200);
+
+    expect(body.lastCallAt).toBeNull();
   });
 
   it('carries nothing about the people behind the tickets', async () => {

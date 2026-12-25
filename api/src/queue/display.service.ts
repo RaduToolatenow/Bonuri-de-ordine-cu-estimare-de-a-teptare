@@ -11,6 +11,8 @@ const NEXT_ON_DISPLAY = 3;
 export interface DisplayState {
   counters: { name: string; ticket: { code: string; status: string; calledAt: Date | null } | null }[];
   services: { letter: string; name: string; next: string[] }[];
+  /** D-030: when today's newest call or recall was made; the display chimes when it moves on. */
+  lastCallAt: Date | null;
 }
 
 @Injectable()
@@ -23,7 +25,7 @@ export class DisplayService {
   async state(): Promise<DisplayState> {
     const now = new Date();
     const day = dayColumn(now);
-    const [counters, services, rows, calls] = await Promise.all([
+    const [counters, services, rows, calls, lastCall] = await Promise.all([
       this.prisma.counter.findMany({
         where: { active: true },
         orderBy: { name: 'asc' },
@@ -35,6 +37,11 @@ export class DisplayService {
         select: { ...QUEUE_FIELDS, issuingService: { select: { letter: true } } },
       }),
       this.callState.state(day),
+      this.prisma.ticketEvent.findFirst({
+        where: { kind: { in: ['CALLED', 'RECALLED'] }, ticket: { serviceDay: day } },
+        orderBy: { at: 'desc' },
+        select: { at: true },
+      }),
     ]);
     const waiting = rows.map((row) => ({ ...toQueueTicket(row), code: ticketCode(row.issuingService.letter, row.number) }));
     return {
@@ -54,6 +61,7 @@ export class DisplayService {
           .slice(0, NEXT_ON_DISPLAY)
           .map((ticket) => ticket.code),
       })),
+      lastCallAt: lastCall?.at ?? null,
     };
   }
 }

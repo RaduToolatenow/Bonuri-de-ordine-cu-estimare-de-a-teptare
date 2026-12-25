@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { display, DisplayState } from './api';
 import { STATUS_LABELS } from './console-text';
 import { ThemeSwitch } from './ThemeSwitch';
+import { useCallChime } from './useCallChime';
 import { useLiveRefresh } from './useLiveRefresh';
 
 /** DS-006: with more open counters than this, codes use --font-size-ticket-compact so all fit on the screen. */
@@ -11,8 +12,9 @@ const LOAD_FAILED = 'Nu am putut ajunge la server. Se reîncearcă singur.';
 type DisplayView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; state: DisplayState };
 
 /**
- * DS-006: the room display at /afisaj (R-03). No account and no controls: it follows the live
- * stream (T-01), and after a failed load it tries again when the stream reconnects.
+ * DS-006: the room display at /afisaj (R-03). No account: it follows the live stream (T-01), and
+ * after a failed load it tries again when the stream reconnects. It chimes on each call (D-030);
+ * its only controls are the theme switch and, while the browser blocks audio, Pornește sunetul.
  */
 export function DisplayPage() {
   const [view, setView] = useState<DisplayView>({ kind: 'loading' });
@@ -31,6 +33,7 @@ export function DisplayPage() {
     void load();
   }, [load]);
   const lost = useLiveRefresh(true, load);
+  const sound = useCallChime(view.kind === 'ready' ? view.state.lastCallAt : undefined);
 
   return (
     <main className="display">
@@ -41,6 +44,10 @@ export function DisplayPage() {
             <p className="notice" role="status">
               <span aria-hidden="true">ℹ</span> Reconectare… Ce vedeți poate fi vechi.
             </p>
+          ) : sound.blocked ? (
+            <button className="button" type="button" onClick={sound.turnOn}>
+              Pornește sunetul
+            </button>
           ) : (
             <p className="brand">Bonuri de ordine</p>
           )}

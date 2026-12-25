@@ -1,6 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { DisplayPage } from '../src/DisplayPage';
+import { fakeAudio } from './fake-audio';
 import { fakeServer, FakeResponse, liveStream, NETWORK_DOWN } from './fake-server';
 
 const ROUTE = 'GET /api/display';
@@ -118,5 +120,84 @@ describe('DisplayPage (DS-006): the room display (R-03)', () => {
 
     expect(await screen.findByText('A047')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('DisplayPage: the chime (D-030)', () => {
+  const withCall = (lastCallAt: string | null): FakeResponse => ({
+    status: 200,
+    body: { counters: COUNTERS, services: SERVICES, lastCallAt },
+  });
+  const soundButton = () => screen.queryByRole('button', { name: 'Pornește sunetul' });
+
+  it('chimes once on a new call or recall, not on the first load and not on an unchanged reload', async () => {
+    const audio = fakeAudio('running');
+    const server = fakeServer({ [ROUTE]: [withCall(at(10)), withCall(at(10)), withCall(at(11)), withCall(at(11))] });
+    render(<DisplayPage />);
+    await screen.findByText('A047');
+    const reload = async (loads: number) => {
+      await liveStream.send('changed');
+      await waitFor(() => expect(server).toHaveBeenCalledTimes(loads));
+    };
+
+    await reload(2);
+    expect(audio.chimes()).toBe(0);
+    await reload(3);
+    await waitFor(() => expect(audio.chimes()).toBe(1));
+    await reload(4);
+    expect(audio.chimes()).toBe(1);
+  });
+
+  it('chimes on the first call of the day', async () => {
+    const audio = fakeAudio('running');
+    fakeServer({ [ROUTE]: [withCall(null), withCall(at(1))] });
+    render(<DisplayPage />);
+    await screen.findByText('A047');
+
+    await liveStream.send('changed');
+
+    await waitFor(() => expect(audio.chimes()).toBe(1));
+  });
+
+  it('shows Pornește sunetul only while the browser blocks audio; a tap turns it on and chimes once', async () => {
+    const audio = fakeAudio('suspended');
+    const server = fakeServer({ [ROUTE]: [withCall(at(10)), withCall(at(11)), withCall(at(12))] });
+    render(<DisplayPage />);
+    await screen.findByText('A047');
+    expect(screen.queryByText('Bonuri de ordine')).not.toBeInTheDocument();
+
+    // A call while blocked stays silent, and is not played late after the tap.
+    await liveStream.send('changed');
+    await waitFor(() => expect(server).toHaveBeenCalledTimes(2));
+    expect(audio.chimes()).toBe(0);
+    await userEvent.click(soundButton() as HTMLElement);
+
+    await waitFor(() => expect(audio.chimes()).toBe(1));
+    expect(soundButton()).not.toBeInTheDocument();
+    expect(screen.getByText('Bonuri de ordine')).toBeInTheDocument();
+    await liveStream.send('changed');
+    await waitFor(() => expect(audio.chimes()).toBe(2));
+  });
+
+  it('shows no sound button when audio is already allowed', async () => {
+    fakeAudio('running');
+    fakeServer({ [ROUTE]: [withCall(at(10))] });
+    render(<DisplayPage />);
+    await screen.findByText('A047');
+
+    expect(soundButton()).not.toBeInTheDocument();
+  });
+
+  it('puts the reconnecting notice before the sound button until the connection is back', async () => {
+    fakeAudio('suspended');
+    fakeServer({ [ROUTE]: [withCall(at(10))] });
+    render(<DisplayPage />);
+    await screen.findByText('A047');
+
+    await liveStream.send('error');
+    expect(screen.getByRole('status')).toHaveTextContent('Reconectare…');
+    expect(soundButton()).not.toBeInTheDocument();
+    await liveStream.send('open');
+    expect(soundButton()).toBeInTheDocument();
   });
 });

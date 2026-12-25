@@ -30,6 +30,9 @@
 - D-021 · The wait estimate simulates the queue with measured service times
 - D-026 · Calling order: lanes with interleaving and appointment tolerance
 - D-027 · Phone notifications by Web Push
+- D-028 · Appointments are booked by staff and claimed with a code
+- D-029 · What the reports measure
+- D-030 · The display chimes on each call and recall
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite
