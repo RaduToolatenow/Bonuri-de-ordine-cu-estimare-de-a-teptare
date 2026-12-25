@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { asApiError, kioskSettings, Service, services, TakenTicket as Ticket, takeTicket } from './api';
 import { AppointmentCodeForm } from './AppointmentCodeForm';
 import { withDe } from './console-text';
-import { ErrorMessage, Notice } from './Message';
+import { ErrorMessage, Hint, Notice } from './Message';
 import { QrCode } from './QrCode';
+import { LATE_TEXT } from './ticket-text';
 import { TicketPage } from './TicketPage';
 import { useLiveRefresh } from './useLiveRefresh';
 
@@ -21,6 +22,7 @@ interface Taken {
   code: string;
   serviceName: string;
   token: string;
+  late: boolean;
 }
 
 /**
@@ -58,11 +60,11 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
     return () => clearTimeout(timer);
   }, [taken, resetAfterSec]);
 
-  function show(ticket: Ticket, serviceName: string) {
+  function show(ticket: Ticket, serviceName: string, late = false) {
     // The address becomes the ticket's own, so a reload or a bookmark keeps the ticket page.
     if (mode === 'phone') window.history.replaceState(null, '', `/bon/${ticket.publicToken}`);
     setTypingCode(false);
-    setTaken({ code: ticket.code, serviceName, token: ticket.publicToken });
+    setTaken({ code: ticket.code, serviceName, token: ticket.publicToken, late });
   }
 
   async function take(service: Service) {
@@ -82,7 +84,7 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
     return <TakenTicket taken={taken} resetAfterSec={resetAfterSec} onDone={() => setTaken(null)} />;
   }
   if (typingCode) {
-    return <AppointmentCodeForm resetAfterSec={resetAfterSec} onTaken={(ticket) => show(ticket, ticket.serviceName)} onBack={closeCode} />;
+    return <AppointmentCodeForm resetAfterSec={resetAfterSec} onTaken={(ticket) => show(ticket, ticket.serviceName, ticket.late)} onBack={closeCode} />;
   }
   function openCode() {
     setError(null);
@@ -152,6 +154,7 @@ function TakenTicket({ taken, resetAfterSec, onDone }: { taken: Taken; resetAfte
           <p className="taken-code">{taken.code}</p>
           <p className="taken-service">{taken.serviceName}</p>
           <p className="taken-hint">Așteaptă să fie chemat pe afișaj.</p>
+          {taken.late && <Hint text={LATE_TEXT} />}
         </div>
         <div className="qr-box">
           <QrCode text={`${window.location.origin}/bon/${taken.token}`} label="Cod QR către pagina bonului" />

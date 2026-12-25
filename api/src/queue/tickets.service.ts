@@ -1,10 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, Service, Ticket } from '../generated/prisma/client';
+import { Appointment, Prisma, Service, Ticket } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CallStateService } from './call-state';
+import { lostPriority } from './domain/call-order';
 import { position } from './domain/position';
 import { WaitEstimate } from './domain/wait-estimate';
 import { EstimateService } from './estimate.service';
+import { PrioritySettingsService } from './priority-settings';
 import { QueueEvents } from './queue-events';
 import { serviceDay, serviceDayWords } from './domain/service-day';
 import { TicketLimitService } from './ticket-limit';
@@ -20,6 +22,8 @@ export interface TakenTicket {
 /** D-028: the kiosk did not see which service was picked, so the answer names it. */
 export interface AppointmentTicket extends TakenTicket {
   serviceName: string;
+  /** The client came after the tolerance, so the ticket is a normal one. */
+  late: boolean;
 }
 
 /** What the phone page shows; nothing that identifies a person. */
@@ -31,6 +35,8 @@ export interface PublicTicket {
   counterName: string | null;
   /** D-021: only while WAITING; null when no open counter serves the service. */
   estimate: WaitEstimate | null;
+  /** D-028: only while WAITING, when a late appointment lost its priority. */
+  late: boolean;
 }
 
 export function ticketCode(letter: string, number: number): string {
@@ -50,6 +56,7 @@ export class TicketsService {
     private readonly events: QueueEvents,
     private readonly estimates: EstimateService,
     private readonly callState: CallStateService,
+    private readonly prioritySettings: PrioritySettingsService,
   ) {}
 
   activeServices() {
@@ -76,16 +83,23 @@ export class TicketsService {
   async takeForAppointment(code: string, ip: string): Promise<AppointmentTicket> {
     // Before the lookup, so wrong codes count too and cannot be tried without end.
     await this.limit.take(ip);
-    const { ticket, service } = await this.prisma.$transaction(async (tx) => {
+    const rule = await this.prioritySettings.rule();
+    const { ticket, appointment } = await this.prisma.$transaction(async (tx) => {
       const appointment = await this.lockAppointment(tx, code);
-      return { ticket: await this.issue(tx, appointment.serviceId, appointment.id), service: appointment.service };
+      return { ticket: await this.issue(tx, appointment.serviceId, appointment.id), appointment };
     });
     this.events.changed();
-    return { code: ticketCode(service.letter, ticket.number), publicToken: ticket.publicToken, serviceName: service.name };
+    const { service, windowStart } = appointment;
+    return {
+      code: ticketCode(service.letter, ticket.number),
+      publicToken: ticket.publicToken,
+      serviceName: service.name,
+      late: lostPriority({ ...ticket, appointmentStart: windowStart }, rule),
+    };
   }
 
   /** The appointment, if a ticket can be taken for it now; locked, so the same code sent twice gives one ticket. */
-  private async lockAppointment(tx: Prisma.TransactionClient, code: string): Promise<{ id: string; serviceId: string; service: Service }> {
+  private async lockAppointment(tx: Prisma.TransactionClient, code: string): Promise<Appointment & { service: Service }> {
     await tx.$queryRaw`SELECT id FROM appointments WHERE code = ${code} FOR UPDATE`;
     const appointment = await tx.appointment.findUnique({ where: { code }, include: { service: true, ticket: true } });
     if (!appointment) {
@@ -134,11 +148,13 @@ export class TicketsService {
     }
     let ahead: number | null = null;
     let estimate: WaitEstimate | null = null;
+    let late = false;
     if (ticket.status === 'WAITING') {
       // Every service's queue: people ahead in another service can share a counter (W-03).
       const [queue, state] = await Promise.all([this.callState.waiting(ticket.serviceDay), this.callState.state(ticket.serviceDay)]);
       const now = new Date();
       ahead = position(ticket, queue, state, now);
+      late = queue.some((waiting) => waiting.id === ticket.id && lostPriority(waiting, state.rule));
       estimate = await this.estimates.forTicket(ticket, queue, state, now);
     }
     const atCounter = ticket.status === 'CALLED' || ticket.status === 'SERVING';
@@ -149,6 +165,7 @@ export class TicketsService {
       ahead,
       counterName: atCounter ? (ticket.counter?.name ?? null) : null,
       estimate,
+      late,
     };
   }
 }

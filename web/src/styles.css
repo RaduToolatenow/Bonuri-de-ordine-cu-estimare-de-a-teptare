@@ -1055,6 +1055,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* D-028: why the late client waits in the normal line. */
+.taken p.notice {
+  margin-top: var(--space-3);
+}
+
 .taken p.taken-hint {
   margin-top: var(--space-3);
   color: var(--color-muted);
