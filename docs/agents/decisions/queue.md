@@ -120,6 +120,7 @@
 - **Rejected:** staff marking a normal ticket as an appointment (clicks per patient at a busy desk); clients booking online (needs working hours, slot length and capacity, Q-002); storing a name (personal data, not needed).
 - **Evidence:** api/src/queue/appointments.service.ts, api/src/queue/tickets.service.ts (takeForAppointment), api/src/queue/domain/call-order.ts:27 (lostPriority), api/prisma/migrations/20261225190000_appointment_code/migration.sql, web/src/AppointmentsPage.tsx, web/src/AppointmentCodeForm.tsx; tests appointments-api.spec.ts, AppointmentsPage.test.tsx, TakeTicketPage.test.tsx, e2e/appointments.spec.ts; mocks DS-011, DS-007 (9-15), DS-005 (21), DS-003 (15-18).
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-25
 
 ## D-029 · What the reports measure
 - **Status:** approved
