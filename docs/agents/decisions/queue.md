@@ -130,6 +130,7 @@
 - **Rejected:** absent tickets only (misses people who left before being called); one abandonment number (mixes two causes); reports for operators; averages in SQL (the rules belong in tested pure functions).
 - **Evidence:** api/src/queue/domain/queue-report.ts:66, api/src/queue/reports.service.ts, api/src/queue/reports.controller.ts, web/src/ReportsPage.tsx; tests queue-report.spec.ts, reports-api.spec.ts, ReportsPage.test.tsx, App.test.tsx; mock DS-012. The waits come from the CALLED events (D-009), the service times from the ticket's start and finish.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-25
 
 ## D-030 · The display chimes on each call and recall
 - **Status:** approved
