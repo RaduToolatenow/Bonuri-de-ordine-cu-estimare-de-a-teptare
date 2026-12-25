@@ -661,6 +661,12 @@ body {
   margin-block: calc(-1 * var(--space-1));
 }
 
+/* D-030: takes the brand's place while the browser blocks audio. */
+.display-header .button {
+  width: auto;
+  margin-block: calc(-1 * var(--space-1));
+}
+
 .display-header .notice {
   margin: 0;
   background: var(--color-surface);

@@ -102,6 +102,8 @@ export const kioskSettings = () => request<{ resetAfterSec: number }>('GET', '/a
 export interface DisplayState {
   counters: { name: string; ticket: { code: string; status: 'CALLED' | 'SERVING'; calledAt: string | null } | null }[];
   services: { letter: string; name: string; next: string[] }[];
+  /** D-030: when today's newest call or recall was made. */
+  lastCallAt: string | null;
 }
 
 export const display = () => request<DisplayState>('GET', '/api/display');

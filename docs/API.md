@@ -94,10 +94,12 @@ reopens (the browser reconnects on its own) and on each `changed`.
 
 ### GET /api/display
 What the room display shows (R-03), codes only.
-- 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }] }`.
+- 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }], "lastCallAt": "ISO" }`.
   `counters`: the open counters by name, each with its CALLED or SERVING ticket, or `null`.
   `services`: the active services by letter, each with its next 3 WAITING codes of today in
   call order (D-026: urgent, then priority interleaved with normal tickets); a transferred ticket keeps its code and arrival time (D-016).
+  `lastCallAt`: when today's newest call or recall was made, or `null`; the display chimes when it
+  moves on (D-030).
 
 ## Counters (staff)
 
