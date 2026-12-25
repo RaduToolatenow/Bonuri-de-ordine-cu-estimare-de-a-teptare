@@ -8,14 +8,13 @@
 ## Overview
 Built so far: health check, login with an attempt limit, roles, security headers, the queue schema, the login and signed-in screens, the admin configuration (API and screen), taking a ticket (API, the kiosk and the phone screen), the counter console (API and screen), and live updates for the console, the ticket page and the room display. The planned shape (D-001 to D-004): a React app (kiosk, display,
 ticket page, counter console, admin) talks to a NestJS API under `/api`, which stores
-everything in PostgreSQL and pushes live updates by SSE. One Render service runs the API,
-the React build and the pg-boss jobs; the database is Supabase.
+everything in PostgreSQL and pushes live updates by SSE. One Render service runs the API
+and the React build; the database is Supabase. No background jobs exist yet, so pg-boss (D-002) is not installed.
 
 ```text
 Kiosk / phone ──POST ticket──┐
 Counter console ─POST call──>│ NestJS /api ──> PostgreSQL (tickets, events, ...)
-Display / ticket page <─SSE──┘      │
-                                     └── pg-boss jobs (absent, appointment tolerance)
+Display / ticket page <─SSE──┘
 ```
 
 ## Parts
@@ -30,7 +29,8 @@ Display / ticket page <─SSE──┘      │
 | Queue | `api/src/queue/` | public routes: active services, take a ticket (row lock on the service for the next number), the ticket page by token, with its wait estimate from `estimate.service.ts` and the rule in `estimate-setting.ts` (D-021); `ticket-limit.ts` (D-012); `GET /api/kiosk` and `kiosk-setting.ts` (D-018) | PrismaService |
 | Live | `api/src/queue/queue-events.ts`, `stream.controller.ts`, `display.*` | `QueueEvents`, the in-process bus: a bare `changed` after each committed write (D-017); `GET /api/stream` (SSE), limited per IP and in total by `stream-connections.ts` (D-024); `GET /api/display` for the room display, with `lastCallAt`, which `web/src/useCallChime.ts` turns into the chime (D-030) | PrismaService |
 | Console | `api/src/queue/console.*`, `counter-session.ts`, `absent-setting.ts` | the session's counter (D-013); call next with a row lock on today's WAITING tickets (T-02); recall, start, finish, absent, transfer, each with its event (D-015, D-016) | PrismaService |
-| Queue rules | `api/src/queue/domain/` | pure functions: `serviceDay` (Europe/Bucharest), `callOrder`, `laneOf` and `normalCallsSincePriority` (lanes, interleaving and appointment tolerance, D-026), read by `nextTicket`, `position`, the estimate and the display; `applyAction` (console states, D-015), `serviceTimes` and `waitEstimate` (the estimate: service-time percentiles per group and a simulation of the open counters, D-021), `bucharestHour` | |
+| Appointments | `api/src/queue/appointments.*`, `web/src/AppointmentsPage.tsx`, `web/src/AppointmentCodeForm.tsx` | D-028: staff list, book and delete the appointments of a day (DS-011); the client's code becomes a ticket in `tickets.service.ts` (`takeForAppointment`); a row lock on the appointment keeps one ticket per code and stops a delete from racing the client | PrismaService, QueueEvents |
+| Queue rules | `api/src/queue/domain/` | pure functions: `serviceDay` (Europe/Bucharest), `callOrder`, `laneOf` and `normalCallsSincePriority` (lanes, interleaving and appointment tolerance, D-026), `lostPriority` (who is told they came late, D-028), read by `nextTicket`, `position`, the estimate and the display; `applyAction` (console states, D-015), `serviceTimes` and `waitEstimate` (the estimate: service-time percentiles per group and a simulation of the open counters, D-021), `bucharestHour` | |
 | Admin | `api/src/admin/` | ADMIN configuration of services, counters, breaks, the ticket limit, the absent calls and the kiosk reset and the estimate rule (D-021); staff list the counters | PrismaService, TicketLimitService |
 | Notifications | `api/src/queue/push-notifier.service.ts`, `push-sender.ts`, `notify-setting.ts`, `web/public/sw.js` | D-027: the ticket page saves a browser push subscription per ticket; after each `changed` one pass deletes the subscriptions no longer useful and sends "turn is near" once (`nearTurnDue`, the call order's `position`); the console asks for "your turn" after a call or recall; `PushSender` encrypts and signs with the VAPID keys of the environment and never throws | PrismaService, QueueEvents, CallStateService, push services |
 | DB errors | `api/src/prisma/db-errors.ts` | unique and CHECK violations become 409 and 400 | |

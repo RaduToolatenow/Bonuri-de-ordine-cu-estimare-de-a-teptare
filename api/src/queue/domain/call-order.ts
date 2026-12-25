@@ -17,6 +17,17 @@ export interface CallState {
 
 export const LANE_RANK: Record<Lane, number> = { URGENT: 0, APPOINTMENT: 1, CATEGORY: 2, NORMAL: 3 };
 
+/** D-026: the ticket was taken more than the tolerance after its appointment window started. */
+function takenLate(ticket: QueueTicket, rule: PriorityRule): boolean {
+  if (!ticket.appointmentStart) return false;
+  return ticket.createdAt.getTime() > ticket.appointmentStart.getTime() + rule.toleranceMin * 60_000;
+}
+
+/** D-028: the client came late, and no mark from staff gives the ticket another priority. */
+export function lostPriority(ticket: QueueTicket, rule: PriorityRule): boolean {
+  return takenLate(ticket, rule) && !ticket.urgent && !ticket.priorityCategoryId;
+}
+
 /**
  * D-026: an appointment is priority when its ticket was taken at most `toleranceMin` after
  * its window starts, and only from that start on; a category counts only while active
@@ -24,8 +35,7 @@ export const LANE_RANK: Record<Lane, number> = { URGENT: 0, APPOINTMENT: 1, CATE
  */
 export function laneOf(ticket: QueueTicket, rule: PriorityRule, now: Date): Lane {
   if (ticket.urgent) return 'URGENT';
-  const start = ticket.appointmentStart?.getTime();
-  if (start !== undefined && ticket.createdAt.getTime() <= start + rule.toleranceMin * 60_000 && now.getTime() >= start) {
+  if (ticket.appointmentStart && !takenLate(ticket, rule) && now.getTime() >= ticket.appointmentStart.getTime()) {
     return 'APPOINTMENT';
   }
   return ticket.priorityCategoryId ? 'CATEGORY' : 'NORMAL';

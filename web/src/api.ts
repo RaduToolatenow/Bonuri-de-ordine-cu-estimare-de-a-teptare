@@ -68,6 +68,8 @@ export interface PublicTicket {
   counterName: string | null;
   /** D-021: while WAITING; null when no open counter serves the service. */
   estimate: { lowMin: number; highMin: number } | null;
+  /** D-028: while WAITING, when a late appointment lost its priority. */
+  late: boolean;
 }
 
 export const ticket = (token: string) => request<PublicTicket>('GET', `/api/tickets/${encodeURIComponent(token)}`);
@@ -95,6 +97,15 @@ export interface TakenTicket {
 }
 
 export const takeTicket = (serviceId: string) => request<TakenTicket>('POST', '/api/tickets', { serviceId });
+
+/** D-028: the ticket of an appointment, with the service the client did not pick on the screen. */
+export interface AppointmentTicket extends TakenTicket {
+  serviceName: string;
+  /** The client came after the tolerance, so the ticket is a normal one. */
+  late: boolean;
+}
+
+export const takeAppointmentTicket = (code: string) => request<AppointmentTicket>('POST', '/api/tickets/appointment', { code });
 export const kioskSettings = () => request<{ resetAfterSec: number }>('GET', '/api/kiosk');
 
 // The room display (DS-006, R-03): public, codes only.
@@ -206,3 +217,20 @@ export const adminPriorityCategories = () => request<AdminPriorityCategory[]>('G
 export const createPriorityCategory = (name: string) => request<AdminPriorityCategory>('POST', '/api/admin/priority-categories', { name });
 export const updatePriorityCategory = (id: string, change: Partial<Pick<AdminPriorityCategory, 'name' | 'active'>>) =>
   request<AdminPriorityCategory>('PATCH', `/api/admin/priority-categories/${id}`, change);
+
+// Appointments (DS-011, D-028): staff only.
+
+export interface Appointment {
+  id: string;
+  code: string;
+  windowStart: string;
+  windowEnd: string;
+  service: { letter: string; name: string };
+  /** The client's ticket, once taken. */
+  ticketCode: string | null;
+}
+
+export const appointments = (day: string) => request<Appointment[]>('GET', `/api/appointments?day=${encodeURIComponent(day)}`);
+export const addAppointment = (body: { serviceId: string; windowStart: string; windowEnd: string }) =>
+  request<Appointment>('POST', '/api/appointments', body);
+export const removeAppointment = (id: string) => request<void>('DELETE', `/api/appointments/${id}`);

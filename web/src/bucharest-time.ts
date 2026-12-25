@@ -57,6 +57,17 @@ const DAY_WORDS = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'l
 const DAY_WORDS_WITH_YEAR = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const CLOCK = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
+/** The hours of an interval: "12:00–12:30". */
+export function formatTimes(startsAt: string, endsAt: string): string {
+  return `${CLOCK.format(new Date(startsAt))}–${CLOCK.format(new Date(endsAt))}`;
+}
+
+/** A day (YYYY-MM-DD) in words: "vineri, 8 ianuarie"; empty when it is not one. */
+export function formatDay(day: string): string {
+  const noon = bucharestToIso(day, '12:00');
+  return noon ? DAY_WORDS.format(new Date(noon)) : '';
+}
+
 /** A break as the admin reads it: "Azi, joi 10 decembrie · 12:00–12:30". */
 export function formatBreak(startsAt: string, endsAt: string, now: Date): string {
   const start = new Date(startsAt);
@@ -64,5 +75,5 @@ export function formatBreak(startsAt: string, endsAt: string, now: Date): string
   // Intl writes "vineri, 11 decembrie"; today reads "Azi, joi 10 decembrie".
   const words = (sameYear ? DAY_WORDS : DAY_WORDS_WITH_YEAR).format(start);
   const day = bucharestDay(start) === bucharestDay(now) ? `Azi, ${words.replace(',', '')}` : words.charAt(0).toUpperCase() + words.slice(1);
-  return `${day} · ${CLOCK.format(start)}–${CLOCK.format(new Date(endsAt))}`;
+  return `${day} · ${formatTimes(startsAt, endsAt)}`;
 }

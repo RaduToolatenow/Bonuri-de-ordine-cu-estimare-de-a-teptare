@@ -20,7 +20,7 @@ function bodyOf(fetchMock: ReturnType<typeof fakeServer>, key: string): unknown 
 
 async function openPanel(routes: Record<string, FakeResponse[]>) {
   const fetchMock = fakeServer({ 'GET /api/console': [overview(null, 3)], ...routes });
-  render(<ConsolePage user={OPERATOR} onLoggedOut={vi.fn()} />);
+  render(<ConsolePage user={OPERATOR} onLoggedOut={vi.fn()} onAppointments={vi.fn()} />);
   const user = userEvent.setup();
   await user.click(await screen.findByRole('button', { name: 'Bon prioritar' }));
   const panel = await screen.findByRole('form', { name: 'Bon prioritar' });

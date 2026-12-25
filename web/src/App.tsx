@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { me, User } from './api';
+import { AppointmentsPage } from './AppointmentsPage';
 import { AdminPage } from './AdminPage';
 import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
@@ -36,12 +37,14 @@ function Screen() {
 /**
  * The session decides the screen: the login form (DS-001), the admin screen for an admin
  * (DS-004), the counter console for other staff (DS-003), or the signed-in card for a client
- * (DS-002). An admin moves between the admin screen and the console. The server checks every role again.
+ * (DS-002). From the console, staff open the appointments (DS-011), and an admin the admin screen.
+ * The server checks every role again.
  */
 function SessionApp() {
   // undefined: still asking the server; null: nobody is signed in.
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [adminOnConsole, setAdminOnConsole] = useState(false);
+  // Where staff went from their first screen; null: the admin screen for an admin, else the console.
+  const [opened, setOpened] = useState<'console' | 'appointments' | null>(null);
 
   useEffect(() => {
     me().then(setUser, () => setUser(null));
@@ -49,15 +52,18 @@ function SessionApp() {
 
   function loggedOut() {
     setUser(null);
-    setAdminOnConsole(false);
+    setOpened(null);
   }
 
   if (user === undefined) return null;
   if (user === null) return <LoginPage onLoggedIn={setUser} />;
   if (user.role === 'CLIENT') return <SignedInCard user={user} onLoggedOut={loggedOut} />;
-  if (user.role === 'ADMIN' && !adminOnConsole) {
-    return <AdminPage user={user} onLoggedOut={loggedOut} onConsole={() => setAdminOnConsole(true)} />;
+  if (opened === 'appointments') {
+    return <AppointmentsPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} />;
   }
-  const onAdmin = user.role === 'ADMIN' ? () => setAdminOnConsole(false) : undefined;
-  return <ConsolePage user={user} onLoggedOut={loggedOut} onAdmin={onAdmin} />;
+  if (user.role === 'ADMIN' && opened === null) {
+    return <AdminPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} />;
+  }
+  const onAdmin = user.role === 'ADMIN' ? () => setOpened(null) : undefined;
+  return <ConsolePage user={user} onLoggedOut={loggedOut} onAppointments={() => setOpened('appointments')} onAdmin={onAdmin} />;
 }

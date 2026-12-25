@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AbsentSettingService } from './absent-setting';
+import { AppointmentsController } from './appointments.controller';
+import { AppointmentsService } from './appointments.service';
 import { CallStateService } from './call-state';
 import { ConsoleController } from './console.controller';
 import { ConsoleService } from './console.service';
@@ -21,8 +23,8 @@ import { TicketsController } from './tickets.controller';
 import { TicketsService } from './tickets.service';
 
 @Module({
-  controllers: [TicketsController, ConsoleController, DisplayController, StreamController],
-  providers: [TicketsService, TicketLimitService, ConsoleService, AbsentSettingService, KioskSettingService, EstimateSettingService, EstimateService, DisplayService, QueueEvents, StreamConnections, PrioritySettingsService, CallStateService, PriorityMarksService, PushSender, PushNotifier, NotifySettingService],
+  controllers: [TicketsController, ConsoleController, DisplayController, StreamController, AppointmentsController],
+  providers: [TicketsService, TicketLimitService, ConsoleService, AbsentSettingService, KioskSettingService, EstimateSettingService, EstimateService, DisplayService, QueueEvents, StreamConnections, PrioritySettingsService, CallStateService, PriorityMarksService, PushSender, PushNotifier, NotifySettingService, AppointmentsService],
   exports: [TicketLimitService, AbsentSettingService, KioskSettingService, EstimateSettingService, PrioritySettingsService, NotifySettingService, QueueEvents],
 })
 export class QueueModule {}

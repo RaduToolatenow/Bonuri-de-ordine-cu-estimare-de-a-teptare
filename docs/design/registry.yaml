@@ -29,11 +29,11 @@ designs:
     kind: screen
     name: Consola ghișeului (counter console)
     source: web/src/ConsolePage.tsx
-    screenshots: [screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.light.360.png, screens/DS-003.dark.360.png]
+    screenshots: [screens/DS-003.light.png, screens/DS-003.dark.png, screens/DS-003.light.360.png, screens/DS-003.dark.360.png, screens/DS-003-pick.light.png, screens/DS-003-pick.dark.png, screens/DS-003-pick.light.360.png, screens/DS-003-pick.dark.360.png]
     mock_screenshots: [screens/DS-003-mock.light.png, screens/DS-003-mock.dark.png, screens/DS-003-mock.light.360.png, screens/DS-003-mock.dark.360.png]
     design_ref: mocks/DS-003-console.html
     states: [pick a counter, loading, no open counter, loading failed, no ticket, nobody waiting, called, absent refused, confirm absent, serving, transfer, action in progress, network error on an action, long text]
-    status: implemented  # confirmed by the user and built, 2026-12-08
+    status: implemented  # confirmed by the user and built, 2026-12-08; the Programări button (D-028, mock 15-18) confirmed by the user and built 2026-12-25
   - id: DS-004
     kind: screen
     name: Administrare (admin screen)
@@ -47,11 +47,11 @@ designs:
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
     source: web/src/TicketPage.tsx
-    screenshots: [screens/DS-005.light.png, screens/DS-005.dark.png, screens/DS-005.light.360.png, screens/DS-005.dark.360.png, screens/DS-005-called.light.png, screens/DS-005-called.dark.png, screens/DS-005-called.light.360.png, screens/DS-005-called.dark.360.png, screens/DS-005-no-estimate.light.png, screens/DS-005-no-estimate.dark.png, screens/DS-005-no-estimate.light.360.png, screens/DS-005-no-estimate.dark.360.png, screens/DS-005-push.light.png, screens/DS-005-push.dark.png, screens/DS-005-push.light.360.png, screens/DS-005-push.dark.360.png, screens/DS-005-push-on.light.png, screens/DS-005-push-on.dark.png, screens/DS-005-push-on.light.360.png, screens/DS-005-push-on.dark.360.png]
+    screenshots: [screens/DS-005.light.png, screens/DS-005.dark.png, screens/DS-005.light.360.png, screens/DS-005.dark.360.png, screens/DS-005-called.light.png, screens/DS-005-called.dark.png, screens/DS-005-called.light.360.png, screens/DS-005-called.dark.360.png, screens/DS-005-no-estimate.light.png, screens/DS-005-no-estimate.dark.png, screens/DS-005-no-estimate.light.360.png, screens/DS-005-no-estimate.dark.360.png, screens/DS-005-push.light.png, screens/DS-005-push.dark.png, screens/DS-005-push.light.360.png, screens/DS-005-push.dark.360.png, screens/DS-005-push-on.light.png, screens/DS-005-push-on.dark.png, screens/DS-005-push-on.light.360.png, screens/DS-005-push-on.dark.360.png, screens/DS-005-late.light.png, screens/DS-005-late.dark.png, screens/DS-005-late.light.360.png, screens/DS-005-late.dark.360.png]
     mock_screenshots: [screens/DS-005-mock.light.png, screens/DS-005-mock.dark.png, screens/DS-005-mock.light.360.png, screens/DS-005-mock.dark.360.png]
     design_ref: mocks/DS-005-ticket.html
-    states: [waiting with estimate, next, no estimate (D-021), called, serving, done, absent, cancelled, reconnecting, loading, unknown ticket, loading failed, long text, notifications off, notifications starting, notifications on, notifications blocked, browser without notifications, iPhone hint, notifications error (D-027)]
-    status: implemented  # confirmed and built 2026-12-08 and 2026-12-10; the notification states (D-027) confirmed and built 2026-12-23
+    states: [waiting with estimate, next, no estimate (D-021), called, serving, done, absent, cancelled, reconnecting, loading, unknown ticket, loading failed, long text, notifications off, notifications starting, notifications on, notifications blocked, browser without notifications, iPhone hint, notifications error (D-027), late appointment (D-028)]
+    status: implemented  # confirmed and built 2026-12-08 and 2026-12-10; the notification states (D-027) confirmed and built 2026-12-23; late appointment (mock 21) confirmed by the user and built 2026-12-25
   - id: DS-006
     kind: screen
     name: Afișaj (room display, /afisaj)
@@ -66,11 +66,11 @@ designs:
     kind: screen
     name: Ia un bon (kiosk /chiosc and phone /bon)
     source: web/src/TakeTicketPage.tsx
-    screenshots: [screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.light.360.png, screens/DS-007.dark.360.png, screens/DS-007-taken.light.png, screens/DS-007-taken.dark.png, screens/DS-007-taken.light.360.png, screens/DS-007-taken.dark.360.png]
+    screenshots: [screens/DS-007.light.png, screens/DS-007.dark.png, screens/DS-007.light.360.png, screens/DS-007.dark.360.png, screens/DS-007-taken.light.png, screens/DS-007-taken.dark.png, screens/DS-007-taken.light.360.png, screens/DS-007-taken.dark.360.png, screens/DS-007-code.light.png, screens/DS-007-code.dark.png, screens/DS-007-code.light.360.png, screens/DS-007-code.dark.360.png, screens/DS-007-late.light.png, screens/DS-007-late.dark.png, screens/DS-007-late.light.360.png, screens/DS-007-late.dark.360.png]
     mock_screenshots: [screens/DS-007-mock.light.png, screens/DS-007-mock.dark.png, screens/DS-007-mock.light.360.png, screens/DS-007-mock.dark.360.png]
     design_ref: mocks/DS-007-take-ticket.html
-    states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load]
-    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09
+    states: [service list, taking, ticket with QR (kiosk), refused by the server, many services and long names, no active service, reconnecting, loading and failed load, list with Am programare, appointment code, taking by code, unknown code, appointment on another day, code already used, late appointment (D-028)]
+    status: implemented  # confirmed by the user, with the "tu" wording, and built, 2026-12-09; Am programare and the code form (D-028, mock 9-14) confirmed by the user and built 2026-12-25; late appointment (mock 15) confirmed by the user and built 2026-12-25
   - id: DS-008
     kind: component
     name: Comutator de temă (theme switch, on every screen)
@@ -98,3 +98,12 @@ designs:
     design_ref: mocks/DS-010-priority-categories.html
     states: [list and add, rename, no category, refused by the server, long text]
     status: implemented  # confirmed by the user and built, 2026-12-23
+  - id: DS-011
+    kind: screen
+    name: Programări (appointments, for staff, D-028)
+    source: web/src/AppointmentsPage.tsx
+    screenshots: [screens/DS-011.light.png, screens/DS-011.dark.png, screens/DS-011.light.360.png, screens/DS-011.dark.360.png]
+    mock_screenshots: [screens/DS-011-mock.light.png, screens/DS-011-mock.dark.png, screens/DS-011-mock.light.360.png, screens/DS-011-mock.dark.360.png]
+    design_ref: mocks/DS-011-appointments.html
+    states: [the day's appointments, added with its code, confirm delete, no appointment, refused by the server, adding, loading, loading failed, reconnecting and long text]
+    status: implemented  # confirmed by the user and built, 2026-12-25

@@ -43,6 +43,9 @@ export const PUSH_TEXT = {
   failed: 'Nu am putut porni notificările. Încearcă din nou.',
 };
 
+/** D-028: why a client with an appointment waits in the normal line (DS-005, DS-007). */
+export const LATE_TEXT = 'Ai venit după ora programării, așa că intri la rând cu ceilalți.';
+
 export const NO_ESTIMATE_TEXT = 'Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.';
 
 /** What the client should know now about their turn. */

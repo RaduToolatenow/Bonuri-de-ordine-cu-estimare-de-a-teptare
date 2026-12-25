@@ -11,7 +11,7 @@ const ROUTE = `GET /api/tickets/${TOKEN}`;
 /** A GET /api/tickets/:token answer (docs/API.md). */
 function publicTicket(
   status: string,
-  extra: { ahead?: number | null; counterName?: string | null; estimate?: { lowMin: number; highMin: number } | null } = {},
+  extra: { ahead?: number | null; counterName?: string | null; estimate?: { lowMin: number; highMin: number } | null; late?: boolean } = {},
 ): FakeResponse {
   return {
     status: 200,
@@ -22,6 +22,7 @@ function publicTicket(
       ahead: extra.ahead ?? null,
       counterName: extra.counterName ?? null,
       estimate: extra.estimate ?? null,
+      late: extra.late ?? false,
     },
   };
 }
@@ -76,6 +77,16 @@ describe('TicketPage (DS-005): the client follows their ticket (R-04)', () => {
     await liveStream.send('changed');
     expect(await screen.findByText('Ești chemat la Ghișeul 1.')).toBeInTheDocument();
     expect(screen.queryByText(/Timp estimat|Nu putem estima/)).not.toBeInTheDocument();
+  });
+
+  it('says why a late appointment waits in the normal line, until that is no longer so (D-028)', async () => {
+    fakeServer({ [ROUTE]: [publicTicket('WAITING', { ahead: 2, late: true }), publicTicket('WAITING', { ahead: 0 })] });
+    renderTicket();
+
+    expect(await screen.findByText(/Ai venit după ora programării, așa că intri la rând cu ceilalți\./)).toBeInTheDocument();
+    await liveStream.send('changed');
+    expect(await screen.findByText('Nu mai este nimeni înaintea ta. Urmezi.')).toBeInTheDocument();
+    expect(screen.queryByText(/Ai venit după ora programării/)).not.toBeInTheDocument();
   });
 
   it('names the counter when the ticket is called, and while it is served', async () => {

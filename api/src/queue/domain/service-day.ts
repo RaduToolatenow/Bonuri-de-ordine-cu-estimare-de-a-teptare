@@ -12,6 +12,13 @@ export function serviceDay(instant: Date): string {
   return BUCHAREST_DATE.format(instant);
 }
 
+const BUCHAREST_DAY_WORDS = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', weekday: 'long', day: 'numeric', month: 'long' });
+
+/** The service day of an instant in words: "vineri, 8 ianuarie". */
+export function serviceDayWords(instant: Date): string {
+  return BUCHAREST_DAY_WORDS.format(instant);
+}
+
 const BUCHAREST_HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', hour: '2-digit', hourCycle: 'h23' });
 
 /** The hour of day of an instant in Europe/Bucharest, 0–23 (D-021 groups service times by it). */

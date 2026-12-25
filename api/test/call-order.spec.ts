@@ -1,4 +1,4 @@
-import { callOrder, CallState, Lane, laneOf, normalCallsSincePriority, PriorityRule } from '../src/queue/domain/call-order';
+import { callOrder, CallState, Lane, laneOf, lostPriority, normalCallsSincePriority, PriorityRule } from '../src/queue/domain/call-order';
 import { nextTicket } from '../src/queue/domain/next-ticket';
 import { QueueTicket } from '../src/queue/domain/position';
 
@@ -37,6 +37,19 @@ function callAll(queue: QueueTicket[], arrivals: (call: number) => QueueTicket[]
   }
   return called;
 }
+
+describe('lostPriority (D-028)', () => {
+  it('is true only when the ticket was taken after the tolerance', () => {
+    expect(lostPriority(appointment('in', 20, 5), RULE)).toBe(false);
+    expect(lostPriority(appointment('out', 21, 5), RULE)).toBe(true);
+    expect(lostPriority(normal('n', 1), RULE)).toBe(false);
+  });
+
+  it('is false when staff gave the late ticket another priority', () => {
+    expect(lostPriority({ ...appointment('u', 25, 5), urgent: true }, RULE)).toBe(false);
+    expect(lostPriority({ ...appointment('c', 25, 5), priorityCategoryId: 'senior' }, RULE)).toBe(false);
+  });
+});
 
 describe('laneOf (D-026)', () => {
   it('puts a ticket with no mark in the normal lane', () => {

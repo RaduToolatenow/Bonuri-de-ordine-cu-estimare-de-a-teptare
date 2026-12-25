@@ -155,6 +155,7 @@
       .actions .wide { grid-column: 1 / -1; }
       .actions .button,
       .footer-actions .button { padding-inline: var(--space-2); }
+      .footer-actions .wide { grid-column: 1 / -1; }
       .confirm .actions { grid-template-columns: 1fr; }
       .button-danger {
         background: var(--color-surface);
@@ -496,6 +497,77 @@
           <div class="footer-actions">
             <button class="button button-secondary" type="button">Schimbă ghișeul</button>
             <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- D-028, 15-18: Programări in the footer opens DS-011, with or without a counter. -->
+      <section>
+        <p class="mock-label">15 · Cu Programări</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions"><button class="button wide" type="button">Cheamă următorul</button></div>
+          <div class="actions"><button class="button button-secondary wide" type="button">Bon prioritar</button></div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+            <button class="button button-secondary wide" type="button">Programări</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">16 · Cu Programări, ca administrator</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Ghișeul 1</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <p class="waiting">3 bonuri în așteptare</p>
+          <div class="actions"><button class="button wide" type="button">Cheamă următorul</button></div>
+          <div class="actions"><button class="button button-secondary wide" type="button">Bon prioritar</button></div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Schimbă ghișeul</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+            <button class="button button-secondary" type="button">Programări</button>
+            <button class="button button-secondary" type="button">Administrare</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">17 · Alege ghișeul, cu Programări</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Alege ghișeul</h1>
+          <p class="subtitle">Cont test operator · Operator ghișeu</p>
+          <ul class="counter-list">
+            <li><button class="button button-secondary" type="button">Ghișeul 1</button></li>
+            <li><button class="button button-secondary" type="button">Ghișeul 2</button></li>
+          </ul>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Programări</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="mock-label">18 · Alege ghișeul, ca administrator</p>
+        <div class="card">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Alege ghișeul</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <ul class="counter-list">
+            <li><button class="button button-secondary" type="button">Ghișeul 1</button></li>
+            <li><button class="button button-secondary" type="button">Ghișeul 2</button></li>
+          </ul>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button">Programări</button>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+            <button class="button button-secondary wide" type="button">Administrare</button>
           </div>
         </div>
       </section>

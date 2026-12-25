@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asApiError, PublicTicket, ticket } from './api';
-import { ErrorMessage, Notice } from './Message';
+import { ErrorMessage, Hint, Notice } from './Message';
 import { PushOptIn } from './PushOptIn';
-import { estimateText, NO_ESTIMATE_TEXT, TICKET_STATUS_LABELS, turnText } from './ticket-text';
+import { estimateText, LATE_TEXT, NO_ESTIMATE_TEXT, TICKET_STATUS_LABELS, turnText } from './ticket-text';
 import { useLiveRefresh } from './useLiveRefresh';
 
 type TicketView =
@@ -73,6 +73,7 @@ function TicketDetails({ token, ticket: shown, lost }: { token: string; ticket: 
           <strong>{TICKET_STATUS_LABELS[shown.status]}</strong>
         </p>
       </div>
+      {shown.late && <Hint text={LATE_TEXT} />}
       <p className={shown.status === 'CALLED' ? 'turn turn-now' : 'turn'} aria-live="polite">
         {turnText(shown)}
       </p>
