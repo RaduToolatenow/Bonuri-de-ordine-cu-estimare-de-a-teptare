@@ -87,6 +87,5 @@
 - **Rule:** Taking a ticket never needs an account. A client may create a CLIENT account themselves, with a name, an email and a password of at least 10 characters; it is needed to book an appointment online (D-031) and to leave a review. At most 10 sign-ups per IP per hour, counted as in D-023. Staff roles are OPERATOR, SUPERVISOR and ADMIN. The server sets the role; a request body never does.
 - **Why:** the user chose on 2026-12-30 that booking needs an account; D-005 had client accounts only for reviews and no way to create one.
 - **Rejected:** mandatory accounts for tickets (a kiosk ticket must take seconds); online booking without an account.
-- **Evidence:** api/prisma/schema.prisma (enum Role), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice. Sign-up is not built yet. There is no email service, so an address is not verified and a password cannot be reset.
+- **Evidence:** api/prisma/schema.prisma (enum Role), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice. Sign-up: api/src/auth/signup.service.ts:18, api/src/auth/auth.controller.ts:25, web/src/RegisterPage.tsx:11; tests signup-api.spec.ts › allows 10 sign-ups per IP per hour, also when they arrive at once; › never lets the body choose the role; RegisterPage.test.tsx. There is no email service, so an address is not verified and a password cannot be reset.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-30

@@ -15,7 +15,7 @@ roles. Twist: interleaving that never starves normal tickets, late appointments 
 and the wait estimate is an honest interval validated against timed field observations.
 
 **Built so far:** health check, login with an attempt limit, roles checked on the server,
-security headers, the full queue schema, the login screen and the signed-in card, CI with
+security headers, the full queue schema, the login screen, CI with
 end-to-end tests, the admin configuration API and its screen for services, counters and their breaks (an admin
 lands on it after login), taking a ticket, and the counter console (API and screen: other staff
 land on it after login), and live updates by SSE: the console, the phone page of a ticket
@@ -26,7 +26,9 @@ counters, their breaks and the measured service times. Every screen has a theme 
 corner (Auto, Luminos, Întunecat), kept on the device. Tickets are called in lanes: urgent first,
 then appointments and priority categories, at most 1 after every 2 normal tickets (D-026); staff
 mark a ticket at the console and the admin manages the categories. Staff book appointments; the client
-types the code at the kiosk or on the phone to take the ticket (D-028). A supervisor or admin sees reports: mean
+types the code at the kiosk or on the phone to take the ticket (D-031). A client
+with an account, created at `/cont/nou`, also books online: a free hour, Monday to Friday 08:00–20:00, up to 30 days
+ahead, at most 3 at a time; on-time appointments are called by their booked time (D-026, D-031, D-032). A supervisor or admin sees reports: mean
 wait and service times per service, counter and hour, the peak hour, absent and never-called tickets (D-029). On the ticket page a client can
 turn on phone notifications (Web Push, D-027): one when 3 tickets are ahead, one when called. The
 room display plays a chime on each call and recall (D-030). The public home page (`/`) shows how many
@@ -58,7 +60,7 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # API (217) and web (160) tests; needs the database running
+npm test                      # API (253) and web (178) tests; needs the database running
 npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```

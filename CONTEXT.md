@@ -67,15 +67,18 @@ service), Acum (the newest call), Liber (a counter with no ticket), Pornește su
 **Estimate labels** (interface, DS-005, D-021): Timp estimat de așteptare: 8–15 min; circa 4 min when
 both ends are the same; sub un minut at 0; Nu putem estima timpul acum when no open counter serves the service.
 
-**Home page labels** (interface, DS-013, D-033): Vino când îți vine rândul (the heading), Ia un bon, Intră în
-cont, Cine așteaptă acum (6 persoane așteaptă, Nu așteaptă nimeni).
+**Home page labels** (interface, DS-013, D-033): Vino când îți vine rândul (the heading), Ia un bon, Fă o
+programare, Intră în cont, Cine așteaptă acum (6 persoane așteaptă, Nu așteaptă nimeni).
 
 **Kiosk labels** (interface, DS-007): Alege serviciul (the heading), Bonul tău (the taken ticket),
 Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
 
-**Appointment labels** (interface, DS-011, DS-007, D-028): Programări (the staff screen), Adaugă programarea,
+**Appointment labels** (interface, DS-011, DS-007, D-031): Programări (the staff screen), Adaugă programarea,
 A venit / Nu a venit încă; Am programare (the client's button), Codul programării (6 characters, shown
 as 3F7 A9C), Ia bonul. A late client reads "Ai venit după ora programării, așa că intri la rând cu ceilalți."
+
+**Online booking labels** (interface, DS-014, DS-015, D-031, D-032): Creează cont, Programările mele (the client's
+screen), Fă o programare, Dimineața / După-amiaza, Fă programarea, Anulează programarea / Păstrează programarea.
 
 **Report labels** (interface, DS-012, D-029): Rapoarte (the screen), Arată raportul, Bonuri luate, Ora de vârf
 (marked Vârf in the table), Așteptare medie, Servire medie, Absenți (called, did not come), Nechemați (still
@@ -92,5 +95,5 @@ Categorii (the admin tab); a category is Activă / Inactivă.
 **Notification labels** (interface, DS-005, D-027): Anunță-mă pe telefon (the button), Se pornesc
 notificările…; Rândul tău se apropie and E rândul tău (the two notifications).
 
-**Role names** (interface labels, D-005): CLIENT → Client, OPERATOR → Operator ghișeu,
+**Role names** (interface labels, D-032): CLIENT → Client, OPERATOR → Operator ghișeu,
 SUPERVISOR → Supervizor, ADMIN → Administrator.
