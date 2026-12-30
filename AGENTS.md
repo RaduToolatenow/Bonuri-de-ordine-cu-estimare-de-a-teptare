@@ -111,6 +111,8 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   Phone notifications by Web Push (D-027): the client turns them on from the ticket page; "turn is
   near" once at 3 tickets ahead, "your turn" on each call and recall.
   The room display chimes on each call and recall, after one tap on Pornește sunetul (D-030).
+  The public home page at `/` (DS-013, D-033) shows how many people wait for each service, live; login and the
+  staff screens are at `/cont`. Approved, not built yet: client sign-up and online booking (D-031, D-032).
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -123,8 +125,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 216 API + 153 web tests; needs PostgreSQL running
-npm run e2e                   # 14 Playwright tests on the built app; needs npm run db:seed
+npm test                      # 217 API + 160 web tests; needs PostgreSQL running
+npm run e2e                   # 15 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

@@ -8,16 +8,17 @@
 
 ## Index
 ### [Accounts and security](decisions/accounts-and-security.md)
-- D-005 · Client accounts are optional
 - D-007 · Security headers on every response
 - D-012 · Taking a ticket is public, limited per IP
 - D-019 · The client IP is Cloudflare's CF-Connecting-IP in production
 - D-022 · Login attempt limit, also per account
 - D-023 · A rate limit checks and records an attempt in one step
 - D-024 · The live stream is limited per IP and in total
+- D-032 · Client accounts are optional, and needed to book online
 
 ### [Design](decisions/design.md)
 - D-025 · Calm public-service visual style, with a theme switch
+- D-033 · The home page is public at /, the account screens are at /cont
 
 ### [Queue](decisions/queue.md)
 - D-009 · The ticket history is append-only
@@ -30,9 +31,9 @@
 - D-021 · The wait estimate simulates the queue with measured service times
 - D-026 · Calling order: lanes with interleaving and appointment tolerance
 - D-027 · Phone notifications by Web Push
-- D-028 · Appointments are booked by staff and claimed with a code
 - D-029 · What the reports measure
 - D-030 · The display chimes on each call and recall
+- D-031 · Appointments are booked by staff or by a signed-in client, and claimed with a code
 
 ### [Stack and deploy](decisions/stack-and-deploy.md)
 - D-001 · TypeScript, NestJS 11 and React with Vite

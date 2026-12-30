@@ -20,3 +20,13 @@
 - **Evidence:** web/src/tokens.css, web/src/theme.ts, web/src/ThemeSwitch.tsx, web/src/main.tsx, web/test/ThemeSwitch.test.tsx, e2e/theme.spec.ts, docs/design/mocks/DS-008-theme-switch.html, docs/design/screens/DS-008.*.png. Live (2026-12-10, after #59): in Chromium with the device set to light, the switch was shown on `/`, `/afisaj`, `/chiosc` and `/bon`; choosing Întunecat turned the page background to the dark value and it stayed after a reload; `bash scripts/smoke.sh` passed on every line (run by the user). `/bon/<token>` was not checked on live: it needs a real ticket in the live queue; App.test.tsx › shows the switch at /bon/<token> covers it.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
+
+## D-033 · The home page is public at /, the account screens are at /cont
+- **Status:** approved
+- **Date:** 2026-12-30
+- **Rule:** `/` shows the same public home page to everyone, without asking who is logged in: taking a ticket, how many people wait for each active service, live, and a link to `/cont`. Login and the staff and client screens are at `/cont`.
+- **Why:** the user asked on 2026-12-30 for a home page that people who are not logged in can see; `/` was the login form.
+- **Rejected:** a home page only for people without a session (staff would never see what clients see); a new route for the numbers (`GET /api/display` already computes the queues).
+- **Evidence:** web/src/HomePage.tsx, web/src/App.tsx, api/src/queue/display.service.ts (waiting); tests HomePage.test.tsx, App.test.tsx › opens without asking who is logged in, and links to the account at /cont, display-api.spec.ts › counts everyone waiting today for each active service, past the 3 codes it lists (DS-013), e2e/live.spec.ts › the home page needs no login, counts a new ticket without a reload, and leads to taking one (DS-013); mock DS-013. "Fă o programare" is added with D-031.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-30

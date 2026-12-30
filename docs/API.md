@@ -102,11 +102,12 @@ reopens (the browser reconnects on its own) and on each `changed`.
   streams, or the server 2000 in all (D-024). A browser does not retry a refused stream on its own.
 
 ### GET /api/display
-What the room display shows (R-03), codes only.
-- 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }], "lastCallAt": "ISO" }`.
+What the room display (R-03) and the home page (DS-013) show, codes only.
+- 200 `{ "counters": [{ "name": "Ghișeul 1", "ticket": { "code": "A003", "status": "CALLED", "calledAt": "ISO" } }], "services": [{ "letter": "A", "name": "Recoltare analize", "next": ["A004", "A005", "A006"] }], "waiting": { "A": 6 }, "lastCallAt": "ISO" }`.
   `counters`: the open counters by name, each with its CALLED or SERVING ticket, or `null`.
   `services`: the active services by letter, each with its next 3 WAITING codes of today in
   call order (D-026: urgent, then priority interleaved with normal tickets); a transferred ticket keeps its code and arrival time (D-016).
+  `waiting`: how many tickets wait today for each active service, by its letter (D-033).
   `lastCallAt`: when today's newest call or recall was made, or `null`; the display chimes when it
   moves on (D-030).
 

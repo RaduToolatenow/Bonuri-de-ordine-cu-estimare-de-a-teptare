@@ -29,7 +29,8 @@ mark a ticket at the console and the admin manages the categories. Staff book ap
 types the code at the kiosk or on the phone to take the ticket (D-028). A supervisor or admin sees reports: mean
 wait and service times per service, counter and hour, the peak hour, absent and never-called tickets (D-029). On the ticket page a client can
 turn on phone notifications (Web Push, D-027): one when 3 tickets are ahead, one when called. The
-room display plays a chime on each call and recall (D-030).
+room display plays a chime on each call and recall (D-030). The public home page (`/`) shows how many
+people wait for each service, live, and leads to taking a ticket; login is at `/cont` (D-033).
 
 ## Personal variables
 | Variable | Value |
@@ -57,7 +58,7 @@ npm ci
 npm run db:migrate
 npm run db:seed               # admin@, supervizor@, operator@, client@bonuri.test
 npm run build && npm start    # http://localhost:3000
-npm test                      # API (216) and web (153) tests; needs the database running
+npm test                      # API (217) and web (160) tests; needs the database running
 npm run e2e                   # Playwright: once, npx playwright install chromium; needs the seed
 bash scripts/smoke.sh http://localhost:3000
 ```
