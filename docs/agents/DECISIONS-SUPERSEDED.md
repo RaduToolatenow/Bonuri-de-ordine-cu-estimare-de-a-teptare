@@ -9,6 +9,7 @@
 
 ## Index
 ### [Accounts and security](decisions/accounts-and-security.md)
+- D-005 · Client accounts are optional · _superseded-by D-032_
 - D-006 · Login attempt limit · _superseded-by D-022_
 
 ### [Design](decisions/design.md)
@@ -16,5 +17,6 @@
 
 ### [Queue](decisions/queue.md)
 - D-014 · Calling order is arrival order until the priority rule is known · _superseded-by D-026_
+- D-028 · Appointments are booked by staff and claimed with a code · _superseded-by D-031_
 
 ---

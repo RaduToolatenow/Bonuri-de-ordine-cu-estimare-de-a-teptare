@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-013 · Pagina principală · mock</title>
+    <!-- The real tokens, font and shared styles, so the mock and the app cannot drift (D-025, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <link rel="stylesheet" href="../../../web/src/styles.css" />
+    <style>
+      /* Mock only. */
+      .mock-label { margin: 0; padding: var(--space-2) var(--space-3); background: var(--color-border); color: var(--color-muted); font-size: var(--font-size-small); }
+      .mock-screen .take { min-height: 0; padding-bottom: calc(var(--control-height) + var(--space-5)); }
+
+      /* DS-013: new classes; everything else is reused from DS-007. */
+      .home-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+      .home-header .button { width: auto; }
+      a.button, a.service-button { text-decoration: none; }
+      a.button { display: inline-flex; align-items: center; }
+      .queue h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-title); line-height: var(--line-height-tight); }
+      .queue .notice { margin-bottom: var(--space-3); }
+      .queue .hint { margin: 0; color: var(--color-muted); }
+      .queue-list { margin: 0; padding: 0; list-style: none; border-top: var(--border-width) solid var(--color-border); }
+      .queue-row { display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-border); }
+      .queue-row .service-letter, .queue-row .service-name { font-size: var(--font-size-title); }
+      .queue-count { font-weight: var(--font-weight-medium); }
+      @media (max-width: 47.99rem) {
+        .queue-row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
+        .queue-count { grid-column: 2; }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="mock-label">1 · Coada, live</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          
+          <ul class="queue-list"><li class="queue-row"><span class="service-letter">A</span><span class="service-name">Recoltare analize</span><span class="queue-count">6 persoane așteaptă</span></li><li class="queue-row"><span class="service-letter">B</span><span class="service-name">Rezultate analize</span><span class="queue-count">1 persoană așteaptă</span></li><li class="queue-row"><span class="service-letter">C</span><span class="service-name">Consultații</span><span class="queue-count">3 persoane așteaptă</span></li><li class="queue-row"><span class="service-letter">D</span><span class="service-name">Informații</span><span class="queue-count">Nu așteaptă nimeni</span></li></ul>
+        </section>
+      </main>
+    </div>
+    <p class="mock-label">2 · Reconectare</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Reconectare… Numerele pot fi vechi.</p>
+          <ul class="queue-list"><li class="queue-row"><span class="service-letter">A</span><span class="service-name">Recoltare analize</span><span class="queue-count">6 persoane așteaptă</span></li><li class="queue-row"><span class="service-letter">B</span><span class="service-name">Rezultate analize</span><span class="queue-count">1 persoană așteaptă</span></li><li class="queue-row"><span class="service-letter">C</span><span class="service-name">Consultații</span><span class="queue-count">3 persoane așteaptă</span></li><li class="queue-row"><span class="service-letter">D</span><span class="service-name">Informații</span><span class="queue-count">Nu așteaptă nimeni</span></li></ul>
+        </section>
+      </main>
+    </div>
+    <p class="mock-label">3 · Nume lungi și multe persoane</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          
+          <ul class="queue-list"><li class="queue-row"><span class="service-letter">A</span><span class="service-name">Recoltare analize pentru pacienții cu trimitere de la medicul de familie și decontare prin Casa de Asigurări</span><span class="queue-count">24 de persoane așteaptă</span></li><li class="queue-row"><span class="service-letter">B</span><span class="service-name">Programări, reprogramări și eliberarea documentelor medicale</span><span class="queue-count">112 de persoane așteaptă</span></li></ul>
+        </section>
+      </main>
+    </div>
+    <p class="mock-label">4 · Se încarcă</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          
+          <p class="hint">Se încarcă…</p>
+        </section>
+      </main>
+    </div>
+    <p class="mock-label">5 · Serverul nu răspunde</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Se reîncearcă singur.</p>
+        </section>
+      </main>
+    </div>
+    <p class="mock-label">6 · Niciun serviciu activ</p>
+    <div class="mock-screen">
+      <main class="take">
+        <header class="home-header">
+          <p class="brand">Bonuri de ordine</p>
+          <a class="button button-secondary" href="/cont">Intră în cont</a>
+        </header>
+        <div class="take-header">
+          <h1>Vino când îți vine rândul</h1>
+          <p class="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
+        </div>
+        <ul class="service-grid" aria-label="Ce poți face"><li><a class="service-button" href="/bon"><span class="service-letter" aria-hidden="true">#</span><span class="appointment-text"><span class="service-name">Ia un bon</span><span class="appointment-hint">Alegi serviciul și intri la rând acum</span></span></a></li><li><a class="service-button" href="/programare"><span class="service-letter" aria-hidden="true">◷</span><span class="appointment-text"><span class="service-name">Fă o programare</span><span class="appointment-hint">Alegi ziua și ora, din contul tău</span></span></a></li></ul>
+        <section class="queue" aria-labelledby="q">
+          <h2>Cine așteaptă acum</h2>
+          
+          <p class="hint">Acum nu se dau bonuri. Întreabă la ghișeu.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

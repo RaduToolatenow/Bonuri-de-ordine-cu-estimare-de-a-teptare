@@ -10,7 +10,7 @@ function background(page: Page) {
 
 test('the theme switch forces dark over a light device, keeps it after a reload, and Auto follows the device again', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/cont');
   await expect(page.getByRole('heading', { name: 'Autentificare' })).toBeVisible();
   expect(await background(page)).toBe(LIGHT_BG);
 

@@ -3,7 +3,7 @@
 > Part of [DECISIONS.md](../DECISIONS.md), whose index lists every live decision. Status `approved` means obey.
 
 ## D-005 · Client accounts are optional
-- **Status:** approved
+- **Status:** superseded-by D-032
 - **Date:** 2026-12-04
 - **Rule:** Taking a ticket never needs an account. A client may have a CLIENT account, used to leave reviews. Staff roles are OPERATOR, SUPERVISOR and ADMIN. The server sets the role; a request body never does.
 - **Why:** The sheet gives each ticket a public code and a phone page. The user wants clients to be able to leave reviews, which needs an identity.
@@ -80,3 +80,13 @@
 - **Evidence:** api/src/queue/stream-connections.ts, api/src/queue/stream.controller.ts; tests api/test/stream.spec.ts › refuses a stream past the per-IP limit with 429, and accepts one again after a stream closes (D-024); › refuses past the total limit across IPs, and frees a place when a stream closes; › refuses past the per-IP limit without affecting another IP; › keeps the limits approved in D-024. Live (2026-12-10 12:40 UTC, after #56 and #57): a stream opened normally (200, `text/event-stream`), and the display, kiosk and login pages were served. The 429 was not probed on live: it needs 200 open streams from one IP, which would load the live service; the test above covers it.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-23
+
+## D-032 · Client accounts are optional, and needed to book online
+- **Status:** approved
+- **Date:** 2026-12-30
+- **Rule:** Taking a ticket never needs an account. A client may create a CLIENT account themselves, with a name, an email and a password of at least 10 characters; it is needed to book an appointment online (D-031) and to leave a review. At most 10 sign-ups per IP per hour, counted as in D-023. Staff roles are OPERATOR, SUPERVISOR and ADMIN. The server sets the role; a request body never does.
+- **Why:** the user chose on 2026-12-30 that booking needs an account; D-005 had client accounts only for reviews and no way to create one.
+- **Rejected:** mandatory accounts for tickets (a kiosk ticket must take seconds); online booking without an account.
+- **Evidence:** api/prisma/schema.prisma (enum Role), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice. Sign-up is not built yet. There is no email service, so an address is not verified and a password cannot be reset.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-30

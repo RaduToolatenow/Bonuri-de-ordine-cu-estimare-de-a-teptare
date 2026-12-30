@@ -1376,3 +1376,72 @@ body {
     white-space: nowrap;
   }
 }
+
+/* DS-013: the public home page. The page, its heading and its action cards are those of DS-007. */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.home-header .button {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+}
+
+.home-header .button,
+a.service-button {
+  text-decoration: none;
+}
+
+.home-queue h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+}
+
+.home-queue .hint {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.home-queue .notice {
+  margin-bottom: var(--space-3);
+}
+
+.home-queue-list {
+  margin: 0;
+  padding: 0;
+  border-top: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.home-queue-row {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.home-queue-row .service-letter {
+  font-size: var(--font-size-title);
+}
+
+.home-queue-count {
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 47.99rem) {
+  .home-queue-row {
+    grid-template-columns: var(--space-5) minmax(0, 1fr);
+  }
+
+  .home-queue-count {
+    grid-column: 2;
+  }
+}

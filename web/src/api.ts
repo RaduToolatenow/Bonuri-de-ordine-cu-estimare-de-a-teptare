@@ -108,11 +108,13 @@ export interface AppointmentTicket extends TakenTicket {
 export const takeAppointmentTicket = (code: string) => request<AppointmentTicket>('POST', '/api/tickets/appointment', { code });
 export const kioskSettings = () => request<{ resetAfterSec: number }>('GET', '/api/kiosk');
 
-// The room display (DS-006, R-03): public, codes only.
+// The room display and the home page (DS-006, DS-013, R-03): public, codes only.
 
 export interface DisplayState {
   counters: { name: string; ticket: { code: string; status: 'CALLED' | 'SERVING'; calledAt: string | null } | null }[];
   services: { letter: string; name: string; next: string[] }[];
+  /** DS-013: how many tickets wait for each active service, by its letter. */
+  waiting: Record<string, number>;
   /** D-030: when today's newest call or recall was made. */
   lastCallAt: string | null;
 }

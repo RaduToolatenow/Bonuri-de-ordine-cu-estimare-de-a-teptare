@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { bucharestDay } from '../src/bucharest-time';
 import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR, overview, SUPERVISOR } from './fake-server';
@@ -53,7 +53,21 @@ describe('App: taking a ticket at /chiosc and /bon needs no session (DS-007)', (
   });
 });
 
+describe('App: the home page at / is for everyone (DS-013, D-033)', () => {
+  it('opens without asking who is logged in, and links to the account at /cont', async () => {
+    const fetchMock = fakeServer({ 'GET /api/display': [{ status: 200, body: { counters: [], services: [], waiting: {}, lastCallAt: null } }] });
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Vino când îți vine rândul' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Intră în cont' })).toHaveAttribute('href', '/cont');
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).not.toContain('/api/auth/me');
+  });
+});
+
 describe('App: login form, console or signed-in card, from the session', () => {
+  beforeEach(() => window.history.pushState({}, '', '/cont'));
+  afterEach(() => window.history.pushState({}, '', '/'));
+
   it('shows the login form when there is no session', async () => {
     fakeServer({ 'GET /api/auth/me': [NO_SESSION] });
     render(<App />);
@@ -197,7 +211,8 @@ describe('App: the theme switch is on every screen (DS-008, D-025)', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
 
   it.each([
-    ['/', { 'GET /api/auth/me': [NO_SESSION] }],
+    ['/cont', { 'GET /api/auth/me': [NO_SESSION] }],
+    ['/', { 'GET /api/display': [{ status: 200, body: { counters: [], services: [], waiting: {}, lastCallAt: null } }] }],
     ['/afisaj', { 'GET /api/display': [{ status: 200, body: { counters: [], services: [] } }] }],
     ['/chiosc', { 'GET /api/services': [{ status: 200, body: [] }], 'GET /api/kiosk': [{ status: 200, body: { resetAfterSec: 20 } }] }],
     ['/bon', { 'GET /api/services': [{ status: 200, body: [] }], 'GET /api/kiosk': [{ status: 200, body: { resetAfterSec: 20 } }] }],

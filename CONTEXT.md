@@ -67,6 +67,9 @@ service), Acum (the newest call), Liber (a counter with no ticket), Pornește su
 **Estimate labels** (interface, DS-005, D-021): Timp estimat de așteptare: 8–15 min; circa 4 min when
 both ends are the same; sub un minut at 0; Nu putem estima timpul acum when no open counter serves the service.
 
+**Home page labels** (interface, DS-013, D-033): Vino când îți vine rândul (the heading), Ia un bon, Intră în
+cont, Cine așteaptă acum (6 persoane așteaptă, Nu așteaptă nimeni).
+
 **Kiosk labels** (interface, DS-007): Alege serviciul (the heading), Bonul tău (the taken ticket),
 Gata (back to the services). The kiosk and the phone page speak to the client with "tu".
 

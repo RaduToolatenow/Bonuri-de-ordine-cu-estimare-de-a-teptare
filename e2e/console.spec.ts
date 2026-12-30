@@ -51,7 +51,7 @@ test('an operator picks a counter, calls a ticket, starts and finishes it', asyn
   await ok(await client.post('/api/tickets', { data: { serviceId } }));
   await client.dispose();
 
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(OPERATOR.email);
   await page.getByLabel('Parolă').fill(OPERATOR.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();

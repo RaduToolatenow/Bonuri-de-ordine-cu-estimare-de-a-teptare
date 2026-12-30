@@ -116,3 +116,12 @@ designs:
     design_ref: mocks/DS-012-reports.html
     states: [today, several days (admin), no ticket in the period, loading, refused by the server, loading failed, two equal peak hours and long text]
     status: implemented  # confirmed by the user and built, 2026-12-25
+  - id: DS-013
+    kind: screen
+    name: Pagina principală (public home page, /)
+    source: web/src/HomePage.tsx
+    screenshots: [screens/DS-013.light.png, screens/DS-013.dark.png, screens/DS-013.light.360.png, screens/DS-013.dark.360.png]
+    mock_screenshots: [screens/DS-013-mock.light.png, screens/DS-013-mock.dark.png, screens/DS-013-mock.light.360.png, screens/DS-013-mock.dark.360.png]
+    design_ref: mocks/DS-013-home.html
+    states: [live queue, reconnecting, long names and many people, loading, loading failed, no active service]
+    status: implemented  # confirmed by the user and built, 2026-12-30; Fă o programare waits for online booking (D-031)
