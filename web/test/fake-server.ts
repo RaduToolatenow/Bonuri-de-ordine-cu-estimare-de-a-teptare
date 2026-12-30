@@ -117,7 +117,7 @@ export function overview(current: ReturnType<typeof consoleTicket> | null, waiti
 
 // The admin screen (DS-004, docs/API.md): every service, active or not.
 export const ADMIN_SERVICES = [
-  { id: 's1', letter: 'A', name: 'Recoltare analize', initialDurationSec: 300, active: true },
-  { id: 's2', letter: 'B', name: 'Consultație', initialDurationSec: 900, active: true },
-  { id: 's3', letter: 'C', name: 'Eliberare documente', initialDurationSec: 180, active: false },
+  { id: 's1', letter: 'A', name: 'Recoltare analize', initialDurationSec: 300, appointmentMin: 15, active: true },
+  { id: 's2', letter: 'B', name: 'Consultație', initialDurationSec: 900, appointmentMin: 30, active: true },
+  { id: 's3', letter: 'C', name: 'Eliberare documente', initialDurationSec: 180, appointmentMin: 15, active: false },
 ];

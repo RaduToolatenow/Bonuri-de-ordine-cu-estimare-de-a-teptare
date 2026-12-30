@@ -1,4 +1,4 @@
-import { inArrivalOrder, QueueTicket } from './position';
+import { arrivedBefore, inArrivalOrder, QueueTicket } from './position';
 
 /** D-026: the lanes a waiting ticket can be in, most urgent first. */
 export type Lane = 'URGENT' | 'APPOINTMENT' | 'CATEGORY' | 'NORMAL';
@@ -23,7 +23,7 @@ function takenLate(ticket: QueueTicket, rule: PriorityRule): boolean {
   return ticket.createdAt.getTime() > ticket.appointmentStart.getTime() + rule.toleranceMin * 60_000;
 }
 
-/** D-028: the client came late, and no mark from staff gives the ticket another priority. */
+/** D-031: the client came late, and no mark from staff gives the ticket another priority. */
 export function lostPriority(ticket: QueueTicket, rule: PriorityRule): boolean {
   return takenLate(ticket, rule) && !ticket.urgent && !ticket.priorityCategoryId;
 }
@@ -41,6 +41,12 @@ export function laneOf(ticket: QueueTicket, rule: PriorityRule, now: Date): Lane
   return ticket.priorityCategoryId ? 'CATEGORY' : 'NORMAL';
 }
 
+/** D-026: which of two tickets of the same lane goes first: appointments by their booked time, everything else by arrival. */
+export function aheadInLane(a: QueueTicket, b: QueueTicket, lane: Lane): boolean {
+  const booked = lane === 'APPOINTMENT' ? (a.appointmentStart?.getTime() ?? 0) - (b.appointmentStart?.getTime() ?? 0) : 0;
+  return booked < 0 || (booked === 0 && arrivedBefore(a, b));
+}
+
 /**
  * D-026: one service's waiting tickets in the order they will be called. Urgent ones first;
  * then a priority ticket (appointments before categories) whenever `normalPerPriority` normal
@@ -49,6 +55,7 @@ export function laneOf(ticket: QueueTicket, rule: PriorityRule, now: Date): Lane
 export function callOrder<T extends QueueTicket>(serviceTickets: T[], normalCallsSincePriority: number, rule: PriorityRule, now: Date): T[] {
   const lanes: Record<Lane, T[]> = { URGENT: [], APPOINTMENT: [], CATEGORY: [], NORMAL: [] };
   for (const ticket of inArrivalOrder(serviceTickets)) lanes[laneOf(ticket, rule, now)].push(ticket);
+  lanes.APPOINTMENT.sort((a, b) => (aheadInLane(a, b, 'APPOINTMENT') ? -1 : 1));
   const priority = [...lanes.APPOINTMENT, ...lanes.CATEGORY];
   const normal = lanes.NORMAL;
   const order = [...lanes.URGENT];

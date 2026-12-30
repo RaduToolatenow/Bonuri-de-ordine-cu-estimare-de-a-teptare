@@ -3,7 +3,7 @@ import { IsDateString, IsISO8601, IsUUID, Matches } from 'class-validator';
 
 const BAD_DAY = 'Alege ziua.';
 
-/** D-028: the service day whose appointments staff look at, as YYYY-MM-DD in Europe/Bucharest. */
+/** D-031: the service day whose appointments staff look at, as YYYY-MM-DD in Europe/Bucharest. */
 export class AppointmentsQueryDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: BAD_DAY })
   @IsISO8601({ strict: true }, { message: BAD_DAY })

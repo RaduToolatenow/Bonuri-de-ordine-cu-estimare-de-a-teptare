@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-015 · Programările mele · mock</title>
+    <!-- The real tokens, font and shared styles, so the mock and the app cannot drift (D-025, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <link rel="stylesheet" href="../../../web/src/styles.css" />
+    <style>
+      /* Mock only. */
+      .mock-label { margin: 0 0 var(--space-2); color: var(--color-muted); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+      .mock-states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--content-width)), 1fr)); gap: var(--space-5); padding: var(--space-5) var(--space-3); }
+      .mock-states .card { margin: 0 auto; }
+      .mock-states { grid-template-columns: minmax(0, 1fr); }
+      /* DS-015: the free hours, one radio each; the rest is reused from DS-004 and DS-011. */
+      .slots { margin: 0 0 var(--space-3); padding: 0; border: 0; }
+      .slots legend { margin-bottom: var(--space-2); padding: 0; font-weight: var(--font-weight-medium); }
+      .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--control-height) * 1.6), 1fr)); gap: var(--space-2); }
+      .slot { position: relative; }
+      .slot input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+      .slot span { display: grid; place-items: center; min-height: var(--control-height); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius); }
+      .slot input:checked + span { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-bold); }
+      .slot input:focus-visible + span { box-shadow: var(--focus-ring); }
+      @media (min-width: 48rem) { .appointment-fields.booking { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+      a.button { display: grid; place-items: center; text-align: center; text-decoration: none; }
+      .appointment-meta a { color: var(--color-primary); }
+    </style>
+  </head>
+  <body>
+    <main class="mock-states">
+      <section>
+        <p class="mock-label">1 · Prima programare: alege ora</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu ai nicio programare. Alege mai jos serviciul, ziua și ora.</p><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv1">Serviciul</label><select id="sv1"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d1">Ziua</label><input id="d1" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s1"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s1" checked  /><span>09:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s1"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s1"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s1"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s1"   /><span>19:30</span></label><label class="slot"><input type="radio" name="s1"   /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">2 · Făcută: codul de scris la sosire</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <div class="ticket" role="status"><p class="ticket-label">Programare făcută · Joi, 7 ianuarie · 09:00–09:15 · A · Recoltare analize</p><p class="ticket-code">3F7 A9C</p><p class="ticket-status">Când ajungi, scrie codul la chioșc sau pe telefon, la „Am programare”. Dacă vii cu mai mult de 15 minute întârziere, intri la rând cu ceilalți.</p></div><ul class="break-list appointment-list" aria-label="Programările mele"><li class="break-item"><div><p class="row-name">Joi, 7 ianuarie · 09:00–09:15</p><p class="row-name">A · Recoltare analize</p><p class="appointment-meta">Cod <strong>3F7 A9C</strong></p></div><button class="button button-danger" type="button">Anulează</button></li><li class="break-item"><div><p class="row-name">Vineri, 8 ianuarie · 14:30–15:00</p><p class="row-name">C · Consultații</p><p class="appointment-meta">Cod <strong>B20 4DE</strong></p></div><button class="button button-danger" type="button">Anulează</button></li></ul><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv2">Serviciul</label><select id="sv2"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d2">Ziua</label><input id="d2" type="date" value="2027-01-11" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s2"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>09:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s2"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s2"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s2"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s2"   /><span>19:30</span></label><label class="slot"><input type="radio" name="s2"   /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">3 · Confirmă anularea</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <ul class="break-list appointment-list" aria-label="Programările mele"><li class="break-item"><div><p class="row-name">Joi, 7 ianuarie · 09:00–09:15</p><p class="row-name">A · Recoltare analize</p><p class="appointment-meta">Cod <strong>3F7 A9C</strong></p></div><div class="confirm" role="group" aria-label="Confirmă anularea"><p>Anulezi programarea de joi, 7 ianuarie, 09:00–09:15? Ora devine liberă pentru altcineva.</p><div class="actions"><button class="button button-danger" type="button">Anulează programarea</button><button class="button button-secondary" type="button">Păstrează programarea</button></div></div></li><li class="break-item"><div><p class="row-name">Vineri, 8 ianuarie · 14:30–15:00</p><p class="row-name">C · Consultații</p><p class="appointment-meta">Cod <strong>B20 4DE</strong></p></div><button class="button button-danger" type="button">Anulează</button></li></ul><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv3">Serviciul</label><select id="sv3"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d3">Ziua</label><input id="d3" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s3"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s3"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s3"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s3"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s3"   /><span>19:30</span></label><label class="slot"><input type="radio" name="s3"   /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">4 · Bonul e luat: nu se mai poate anula</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <ul class="break-list appointment-list" aria-label="Programările mele"><li class="break-item"><div><p class="row-name">Azi, joi 7 ianuarie · 09:00–09:15</p><p class="row-name">A · Recoltare analize</p><p class="appointment-meta">Cod <strong>3F7 A9C</strong> · <strong>Bon luat</strong> · <a href="/bon/exemplu">bonul A012</a></p></div></li><li class="break-item"><div><p class="row-name">Vineri, 8 ianuarie · 14:30–15:00</p><p class="row-name">C · Consultații</p><p class="appointment-meta">Cod <strong>B20 4DE</strong></p></div><button class="button button-danger" type="button">Anulează</button></li></ul><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv4">Serviciul</label><select id="sv4"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d4">Ziua</label><input id="d4" type="date" value="2027-01-11" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s4"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>09:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s4"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s4"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s4"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s4"   /><span>19:30</span></label><label class="slot"><input type="radio" name="s4"   /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">5 · Ai deja 3 programări</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <ul class="break-list appointment-list" aria-label="Programările mele"><li class="break-item"><div><p class="row-name">Joi, 7 ianuarie · 09:00–09:15</p><p class="row-name">A · Recoltare analize</p><p class="appointment-meta">Cod <strong>3F7 A9C</strong></p></div><button class="button button-danger" type="button">Anulează</button></li><li class="break-item"><div><p class="row-name">Vineri, 8 ianuarie · 14:30–15:00</p><p class="row-name">C · Consultații</p><p class="appointment-meta">Cod <strong>B20 4DE</strong></p></div><button class="button button-danger" type="button">Anulează</button></li><li class="break-item"><div><p class="row-name">Luni, 11 ianuarie · 08:30–08:45</p><p class="row-name">B · Rezultate analize</p><p class="appointment-meta">Cod <strong>91C E07</strong></p></div><button class="button button-danger" type="button">Anulează</button></li></ul><p class="notice" role="status"><span aria-hidden="true">ℹ</span> Ai 3 programări, cel mult câte se pot face. Anulează una ca să faci alta.</p>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">6 · Ora a fost luată între timp (409)</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu ai nicio programare. Alege mai jos serviciul, ziua și ora.</p><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv6">Serviciul</label><select id="sv6"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d6">Ziua</label><input id="d6" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s6"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s6"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s6"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s6"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s6"   /><span>19:30</span></label><label class="slot"><input type="radio" name="s6"   /><span>19:45</span></label></div></fieldset>
+            <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Ora 09:00 tocmai a fost luată. Alege alta.</p>
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">7 · Nicio oră liberă</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu ai nicio programare. Alege mai jos serviciul, ziua și ora.</p><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv7">Serviciul</label><select id="sv7"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d7">Ziua</label><input id="d7" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu mai sunt ore libere joi, 7 ianuarie. Alege altă zi.</p>
+            
+            
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">8 · Zi fără programări</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu ai nicio programare. Alege mai jos serviciul, ziua și ora.</p><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv8">Serviciul</label><select id="sv8"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d8">Ziua</label><input id="d8" type="date" value="2027-01-09" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Programări se fac de luni până vineri, între 08:00 și 20:00, cu cel mult 30 de zile înainte.</p>
+            
+            
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">9 · Se face programarea</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="notice" role="status"><span aria-hidden="true">ℹ</span> Nu ai nicio programare. Alege mai jos serviciul, ziua și ora.</p><form class="add-form" novalidate aria-busy="true">
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv9">Serviciul</label><select id="sv9"><option>A · Recoltare analize</option></select></div>
+              <div class="field"><label for="d9">Ziua</label><input id="d9" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s9"  disabled /><span>08:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>08:45</span></label><label class="slot"><input type="radio" name="s9" checked disabled /><span>09:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>09:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>09:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>10:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>10:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>11:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>11:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>11:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s9"  disabled /><span>12:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>12:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>12:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>13:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>13:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>13:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>14:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>14:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>14:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>14:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>15:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>15:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>15:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>15:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>16:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>16:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>17:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>17:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>17:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>18:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>18:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>18:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>18:45</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>19:00</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>19:15</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>19:30</span></label><label class="slot"><input type="radio" name="s9"  disabled /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit" disabled>Se face programarea…</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">10 · Se încarcă</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="waiting">Se încarcă programările…</p>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">11 · Încărcarea nu a reușit</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Client Exemplu · Client</p>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Nu am putut ajunge la server. Verifică conexiunea și încearcă din nou.</p><div class="actions"><button class="button wide" type="button">Încearcă din nou</button></div>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <p class="mock-label">12 · Text lung</p>
+        <div class="card console admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Programările mele</h1>
+          <p class="subtitle">Un nume foarte lung de client, cu mai multe prenume și nume de familie · Client</p>
+          <ul class="break-list appointment-list" aria-label="Programările mele"><li class="break-item"><div><p class="row-name">Miercuri, 27 ianuarie · 19:30–20:00</p><p class="row-name">A · Recoltare analize pentru pacienții cu trimitere de la medicul de familie și decontare prin Casa de Asigurări</p><p class="appointment-meta">Cod <strong>C44 0AF</strong></p></div><button class="button button-danger" type="button">Anulează</button></li></ul><form class="add-form" novalidate>
+            <h2>Fă o programare</h2>
+            <div class="appointment-fields booking">
+              <div class="field"><label for="sv12">Serviciul</label><select id="sv12"><option>A · Recoltare analize pentru pacienții cu trimitere de la medicul de familie</option></select></div>
+              <div class="field"><label for="d12">Ziua</label><input id="d12" type="date" value="2027-01-07" min="2026-12-30" max="2027-01-29" /></div>
+            </div>
+            <fieldset class="slots"><legend>Dimineața</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s12"   /><span>08:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>08:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>09:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>09:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>09:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>10:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>10:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>11:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>11:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>11:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>11:45</span></label></div></fieldset><fieldset class="slots"><legend>După-amiaza</legend><div class="slot-grid"><label class="slot"><input type="radio" name="s12"   /><span>12:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>12:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>12:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>13:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>13:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>13:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>14:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>14:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>14:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>14:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>15:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>15:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>15:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>15:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>16:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>16:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>17:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>17:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>17:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>18:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>18:15</span></label><label class="slot"><input type="radio" name="s12"   /><span>18:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>18:45</span></label><label class="slot"><input type="radio" name="s12"   /><span>19:00</span></label><label class="slot"><input type="radio" name="s12"   /><span>19:15</span></label><label class="slot"><input type="radio" name="s12" checked  /><span>19:30</span></label><label class="slot"><input type="radio" name="s12"   /><span>19:45</span></label></div></fieldset>
+            
+            <button class="button" type="submit">Fă programarea</button>
+          </form>
+          <div class="footer-actions">
+            <a class="button button-secondary" href="/">Pagina principală</a>
+            <button class="button button-secondary" type="button">Ieși din cont</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

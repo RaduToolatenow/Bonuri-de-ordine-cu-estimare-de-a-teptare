@@ -68,6 +68,9 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => void }) 
         <button className="button" type="submit" disabled={submitting}>
           {submitting ? 'Se verifică…' : 'Intră în cont'}
         </button>
+        <p className="card-link">
+          Nu ai cont? <a href="/cont/nou">Creează cont</a>
+        </p>
       </form>
     </main>
   );

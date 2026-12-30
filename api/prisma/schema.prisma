@@ -8,7 +8,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// D-005: a ticket never needs an account; CLIENT accounts exist only to leave reviews.
+// D-032: a ticket never needs an account; a CLIENT account is for booking online and for reviews.
 enum Role {
   CLIENT
   OPERATOR
@@ -55,8 +55,9 @@ model User {
   role         Role
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  tickets Ticket[]
-  events  TicketEvent[]
+  tickets      Ticket[]
+  events       TicketEvent[]
+  appointments Appointment[]
 
   @@map("users")
 }
@@ -71,6 +72,16 @@ model LoginFailure {
   @@index([email, ip, createdAt])
   @@index([ip, createdAt])
   @@map("login_failures")
+}
+
+// D-032: sign-ups per IP, for the limit; rows older than the window are pruned.
+model SignupAttempt {
+  id        BigInt   @id @default(autoincrement())
+  ip        String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ip, createdAt])
+  @@map("signup_attempts")
 }
 
 // Sessions of express-session, read and written by connect-pg-simple.
@@ -90,6 +101,8 @@ model Service {
   name               String
   // Used for the estimate until measured durations exist (T-03).
   initialDurationSec Int     @map("initial_duration_sec")
+  // D-031: how long an online appointment lasts, 15 to 30 minutes.
+  appointmentMin     Int     @default(15) @map("appointment_min")
   active             Boolean @default(true)
 
   counters     CounterService[]
@@ -149,18 +162,22 @@ model PriorityCategory {
 }
 
 model Appointment {
-  id          String   @id @default(uuid()) @db.Uuid
-  // D-028: what the client types to take the ticket; the database makes it.
-  code        String   @unique @default(dbgenerated("upper(substr((gen_random_uuid())::text, 1, 6))")) @db.VarChar(6)
-  serviceId   String   @map("service_id") @db.Uuid
-  windowStart DateTime @map("window_start") @db.Timestamptz(3)
-  windowEnd   DateTime @map("window_end") @db.Timestamptz(3)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id           String   @id @default(uuid()) @db.Uuid
+  // D-031: what the client types to take the ticket; the database makes it.
+  code         String   @unique @default(dbgenerated("upper(substr((gen_random_uuid())::text, 1, 6))")) @db.VarChar(6)
+  serviceId    String   @map("service_id") @db.Uuid
+  windowStart  DateTime @map("window_start") @db.Timestamptz(3)
+  windowEnd    DateTime @map("window_end") @db.Timestamptz(3)
+  // D-031: the client who booked online; null when staff booked.
+  clientUserId String?  @map("client_user_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  service Service @relation(fields: [serviceId], references: [id])
-  ticket  Ticket?
+  service    Service @relation(fields: [serviceId], references: [id])
+  ticket     Ticket?
+  clientUser User?   @relation(fields: [clientUserId], references: [id])
 
   @@index([serviceId, windowStart])
+  @@index([clientUserId, windowStart])
   @@map("appointments")
 }
 

@@ -43,7 +43,7 @@ export const PUSH_TEXT = {
   failed: 'Nu am putut porni notificările. Încearcă din nou.',
 };
 
-/** D-028: why a client with an appointment waits in the normal line (DS-005, DS-007). */
+/** D-031: why a client with an appointment waits in the normal line (DS-005, DS-007). */
 export const LATE_TEXT = 'Ai venit după ora programării, așa că intri la rând cu ceilalți.';
 
 export const NO_ESTIMATE_TEXT = 'Nu putem estima timpul acum: niciun ghișeu deschis nu servește acest serviciu.';
@@ -66,3 +66,6 @@ export function turnText(ticket: PublicTicket): string {
       return 'Bonul a fost anulat.';
   }
 }
+
+/** An appointment's code in two groups, easier to read out: 3F7 A9C. */
+export const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;

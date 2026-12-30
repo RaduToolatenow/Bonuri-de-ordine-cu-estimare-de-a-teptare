@@ -1,5 +1,7 @@
 import { ArrayUnique, IsArray, IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
+const BAD_APPOINTMENT_LENGTH = 'O programare durează între 15 și 30 de minute.';
+
 export class CreateServiceDto {
   @Matches(/^[A-Z]$/, { message: 'Litera serviciului este o singură literă mare (A–Z).' })
   letter!: string;
@@ -13,6 +15,13 @@ export class CreateServiceDto {
   @Min(1, { message: 'Durata trebuie să fie pozitivă.' })
   @Max(4 * 60 * 60, { message: 'Durata are cel mult 4 ore.' })
   initialDurationSec!: number;
+
+  /** D-031: left out, the database gives 15. */
+  @IsOptional()
+  @IsInt({ message: 'O programare durează un număr întreg de minute.' })
+  @Min(15, { message: BAD_APPOINTMENT_LENGTH })
+  @Max(30, { message: BAD_APPOINTMENT_LENGTH })
+  appointmentMin?: number;
 }
 
 export class UpdateServiceDto {
@@ -27,6 +36,12 @@ export class UpdateServiceDto {
   @Min(1, { message: 'Durata trebuie să fie pozitivă.' })
   @Max(4 * 60 * 60, { message: 'Durata are cel mult 4 ore.' })
   initialDurationSec?: number;
+
+  @IsOptional()
+  @IsInt({ message: 'O programare durează un număr întreg de minute.' })
+  @Min(15, { message: BAD_APPOINTMENT_LENGTH })
+  @Max(30, { message: BAD_APPOINTMENT_LENGTH })
+  appointmentMin?: number;
 
   @IsOptional()
   @IsBoolean()
@@ -160,6 +175,22 @@ export class NotifyAheadDto {
   @IsInt({ message: 'Numărul de bonuri este un număr întreg.' })
   @Min(1, { message: 'Anunțul vine când mai este cel puțin un bon înainte.' })
   count!: number;
+}
+
+const HOUR = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** D-031: when clients book online. Past a year ahead is past any real use. */
+export class BookingRuleDto {
+  @Matches(HOUR, { message: 'Scrie ora de deschidere, de exemplu 08:00.' })
+  opensAt!: string;
+
+  @Matches(HOUR, { message: 'Scrie ora de închidere, de exemplu 20:00.' })
+  closesAt!: string;
+
+  @IsInt({ message: 'Numărul de zile trebuie să fie întreg.' })
+  @Min(1, { message: 'Cel puțin o zi.' })
+  @Max(365, { message: 'Cel mult 365 de zile.' })
+  daysAhead!: number;
 }
 
 export class AppointmentToleranceDto {

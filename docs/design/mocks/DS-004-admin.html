@@ -266,6 +266,13 @@
         .edit-fields,
         .break-fields { grid-template-columns: 1fr; }
       }
+      /* As in styles.css: three tabs fit a phone only with narrower padding. */
+      @media (max-width: 47.99rem) { .tab { padding-inline: var(--space-2); } }
+      /* D-031: one more field, the length of an online appointment. */
+      @media (min-width: 48rem) {
+        .edit-fields.slots { grid-template-columns: 3fr 2fr 2fr; }
+        .add-fields.slots { grid-template-columns: 1fr 3fr 2fr 2fr; }
+      }
     </style>
   </head>
   <body>
@@ -883,6 +890,58 @@
         </div>
       </section>
       </div>
+
+      <!-- 18. The slot length of online appointments, per service (D-031) -->
+      <section>
+        <p class="mock-label">18 · Cu durata unei programări online (D-031)</p>
+        <div class="card admin">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Administrare</h1>
+          <p class="subtitle">Cont test admin · Administrator</p>
+          <div class="tabs" role="tablist" aria-label="Administrare">
+            <button class="tab" role="tab" aria-selected="true" type="button">Servicii</button>
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Ghișee</button>
+            <button class="tab" role="tab" aria-selected="false" tabindex="-1" type="button">Categorii</button>
+          </div>
+          <ul class="admin-list">
+            <li class="admin-row">
+              <div>
+                <p class="row-name">A · Recoltare analize</p>
+                <p class="row-detail">Durată inițială 5 min · Programare 15 min · <strong>Activ</strong></p>
+              </div>
+              <div class="row-actions">
+                <button class="button button-secondary" type="button">Editează</button>
+                <button class="button button-secondary" type="button">Dezactivează</button>
+              </div>
+            </li>
+            <li class="admin-row">
+              <form class="row-edit" novalidate>
+                <p class="row-name">Serviciul B</p>
+                <div class="edit-fields slots">
+                  <div class="field"><label for="n18">Nume</label><input id="n18" value="Consultație" /></div>
+                  <div class="field"><label for="d18">Durata inițială (min)</label><input id="d18" value="15" inputmode="numeric" /></div>
+                  <div class="field"><label for="s18">Programare (min)</label><input id="s18" value="45" inputmode="numeric" /></div>
+                </div>
+                <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> O programare durează între 15 și 30 de minute.</p>
+                <div class="actions">
+                  <button class="button" type="submit">Salvează</button>
+                  <button class="button button-secondary" type="button">Renunță</button>
+                </div>
+              </form>
+            </li>
+          </ul>
+          <form class="add-form" novalidate>
+            <h2>Adaugă un serviciu</h2>
+            <div class="add-fields slots">
+              <div class="field"><label for="l18">Litera</label><input id="l18" value="" /></div>
+              <div class="field"><label for="a18">Nume</label><input id="a18" value="" /></div>
+              <div class="field"><label for="i18">Durata inițială (min)</label><input id="i18" value="" /></div>
+              <div class="field"><label for="o18">Programare (min)</label><input id="o18" value="15" /></div>
+            </div>
+            <button class="button" type="submit">Adaugă serviciul</button>
+          </form>
+        </div>
+      </section>
     </main>
   </body>
 </html>

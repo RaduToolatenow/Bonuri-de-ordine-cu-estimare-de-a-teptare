@@ -8,7 +8,7 @@ const LOAD_FAILED = 'Nu am putut ajunge la server. Se reîncearcă singur.';
 
 type QueueView = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; state: DisplayState };
 
-/** DS-013 (D-033): the public home page at /, the same for everyone: take a ticket, and see who waits now. */
+/** DS-013 (D-033): the public home page at /, the same for everyone: take a ticket, book, and see who waits now. */
 export function HomePage() {
   const [view, setView] = useState<QueueView>({ kind: 'loading' });
 
@@ -37,7 +37,7 @@ export function HomePage() {
       </header>
       <div className="take-header">
         <h1>Vino când îți vine rândul</h1>
-        <p className="hint">Ia un bon și urmărește-l pe telefon.</p>
+        <p className="hint">Ia un bon și urmărește-l pe telefon sau alege din timp o oră.</p>
       </div>
       <ul className="service-grid" aria-label="Ce poți face">
         <li>
@@ -48,6 +48,17 @@ export function HomePage() {
             <span className="appointment-text">
               <span className="service-name">Ia un bon</span>
               <span className="appointment-hint">Alegi serviciul și intri la rând acum</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a className="service-button" href="/cont">
+            <span className="service-letter" aria-hidden="true">
+              ◷
+            </span>
+            <span className="appointment-text">
+              <span className="service-name">Fă o programare</span>
+              <span className="appointment-hint">Alegi ziua și ora, din contul tău</span>
             </span>
           </a>
         </li>

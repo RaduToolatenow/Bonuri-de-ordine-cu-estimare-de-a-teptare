@@ -5,6 +5,12 @@ import { App } from '../src/App';
 import { bucharestDay } from '../src/bucharest-time';
 import { ADMIN, ADMIN_SERVICES, CLIENT, fakeServer, NO_COUNTER, NO_SESSION, OPERATOR, overview, SUPERVISOR } from './fake-server';
 
+/** A client with nothing booked, and no service open, so no hours are asked for. */
+const NO_APPOINTMENTS = {
+  'GET /api/my-appointments': [{ status: 200, body: { appointments: [], maxUpcoming: 3, canBook: true } }],
+  'GET /api/services': [{ status: 200, body: [] }],
+};
+
 describe('App: the public pages, by address, need no session', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
 
@@ -75,13 +81,27 @@ describe('App: login form, console or signed-in card, from the session', () => {
     expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
   });
 
-  it('shows a client the signed-in card with the name and the role in Romanian (DS-002)', async () => {
-    fakeServer({ 'GET /api/auth/me': [{ status: 200, body: CLIENT }] });
+  it('shows a client their appointments, with the name and the role in Romanian (DS-015)', async () => {
+    fakeServer({ 'GET /api/auth/me': [{ status: 200, body: CLIENT }], ...NO_APPOINTMENTS });
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
-    expect(screen.getByText('Cont test client')).toBeInTheDocument();
-    expect(screen.getByText('Client')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Programările mele' })).toBeInTheDocument();
+    expect(screen.getByText('Cont test client · Client')).toBeInTheDocument();
+  });
+
+  it('opens sign-up at /cont/nou, then the appointments of the new client at /cont (DS-014)', async () => {
+    window.history.pushState({}, '', '/cont/nou');
+    fakeServer({ 'GET /api/auth/me': [NO_SESSION], 'POST /api/auth/register': [{ status: 201, body: CLIENT }], ...NO_APPOINTMENTS });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(await screen.findByLabelText('Nume'), CLIENT.fullName);
+    await user.type(screen.getByLabelText('Email'), CLIENT.email);
+    await user.type(screen.getByLabelText('Parolă'), 'o-parola-lunga');
+    await user.click(screen.getByRole('button', { name: 'Creează contul' }));
+
+    expect(await screen.findByRole('heading', { name: 'Programările mele' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/cont');
   });
 
   it('shows staff the counter console instead of the card (DS-003)', async () => {
@@ -175,11 +195,12 @@ describe('App: login form, console or signed-in card, from the session', () => {
     }
   });
 
-  it('logs in to the card, then logs out back to the form', async () => {
+  it('logs in to the appointments, then logs out back to the form', async () => {
     fakeServer({
       'GET /api/auth/me': [NO_SESSION],
       'POST /api/auth/login': [{ status: 200, body: CLIENT }],
       'POST /api/auth/logout': [{ status: 204 }],
+      ...NO_APPOINTMENTS,
     });
     const user = userEvent.setup();
     render(<App />);
@@ -192,10 +213,11 @@ describe('App: login form, console or signed-in card, from the session', () => {
     expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeInTheDocument();
   });
 
-  it('keeps the card and says so when logout fails', async () => {
+  it('keeps the screen and says so when logout fails', async () => {
     fakeServer({
       'GET /api/auth/me': [{ status: 200, body: CLIENT }],
       'POST /api/auth/logout': [{ status: 500, body: { statusCode: 500, message: 'Internal server error' } }],
+      ...NO_APPOINTMENTS,
     });
     const user = userEvent.setup();
     render(<App />);
@@ -203,7 +225,7 @@ describe('App: login form, console or signed-in card, from the session', () => {
     await user.click(await screen.findByRole('button', { name: 'Ieși din cont' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nu am putut închide sesiunea. Încearcă din nou.');
-    expect(screen.getByRole('heading', { name: 'Ești autentificat' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Programările mele' })).toBeInTheDocument();
   });
 });
 

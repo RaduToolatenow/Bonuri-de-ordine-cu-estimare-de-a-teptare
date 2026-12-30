@@ -34,7 +34,7 @@ export class TicketsController {
     return this.tickets.take(body.serviceId, clientIp(request));
   }
 
-  /** D-028: the ticket of an appointment, for the code staff gave the client. */
+  /** D-031: the ticket of an appointment, for the code staff gave the client. */
   @Post('tickets/appointment')
   takeForAppointment(@Body() body: AppointmentCodeDto, @Req() request: Request): Promise<AppointmentTicket> {
     return this.tickets.takeForAppointment(body.code, clientIp(request));

@@ -20,7 +20,7 @@ export function seedPasswordsFromEnv(env: NodeJS.ProcessEnv = process.env): Seed
   };
 }
 
-/** Creates or updates one test account per role (D-005). Safe to run more than once. */
+/** Creates or updates one test account per role (D-032). Safe to run more than once. */
 export async function seedAccounts(prisma: PrismaClient, passwords: SeedPasswords): Promise<void> {
   const accounts = [
     { email: 'admin@bonuri.test', fullName: 'Cont test admin', role: Role.ADMIN, password: passwords.admin },

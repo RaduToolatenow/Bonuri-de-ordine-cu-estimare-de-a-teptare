@@ -79,7 +79,7 @@ function ServiceRow({ service, disabled, onEdit, onToggle }: ServiceRowProps) {
       <div>
         <p className="row-name">{serviceLabel(service)}</p>
         <p className="row-detail">
-          Durată inițială {formatMinutes(service.initialDurationSec)} min ·{' '}
+          Durată inițială {formatMinutes(service.initialDurationSec)} min · Programare {service.appointmentMin} min ·{' '}
           <strong>{service.active ? 'Activ' : 'Inactiv'}</strong>
         </p>
       </div>
@@ -99,8 +99,27 @@ interface EditServiceProps {
   service: AdminService;
   saving: boolean;
   error: string | null;
-  onSave: (change: { name: string; initialDurationSec: number }) => void;
+  onSave: (change: { name: string; initialDurationSec: number; appointmentMin?: number }) => void;
   onCancel: () => void;
+}
+
+/** The server's default length of an online appointment (D-031). */
+const NEW_LENGTH = 15;
+
+/** The appointment length, only when the admin changed it; the server checks it, so anything typed is sent as a number. */
+function changedLength(form: FormData, before: number): { appointmentMin?: number } {
+  const typed = Number(form.get('length'));
+  return typed === before ? {} : { appointmentMin: typed };
+}
+
+/** How long an online appointment of the service lasts (D-031). */
+function LengthField({ id, defaultValue }: { id: string; defaultValue: number }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>Programare (minute)</label>
+      <input id={id} name="length" inputMode="numeric" defaultValue={defaultValue} />
+    </div>
+  );
 }
 
 /** The edit form starts from whole minutes, the unit the admin types. */
@@ -116,18 +135,19 @@ function EditService({ service, saving, error, onSave, onCancel }: EditServicePr
     const form = new FormData(event.currentTarget);
     const seconds = minutesToSeconds(String(form.get('duration') ?? ''));
     setDurationError(seconds === null ? DURATION_INVALID : null);
-    if (seconds !== null) onSave({ name: String(form.get('name') ?? '').trim(), initialDurationSec: seconds });
+    if (seconds !== null) onSave({ name: String(form.get('name') ?? '').trim(), initialDurationSec: seconds, ...changedLength(form, service.appointmentMin) });
   }
 
   return (
     <form className="row-edit" aria-label={title} onSubmit={handleSubmit} noValidate>
       <p className="row-name">{title}</p>
-      <div className="edit-fields">
+      <div className="edit-fields with-length">
         <div className="field">
           <label htmlFor={`name-${service.id}`}>Nume</label>
           <input id={`name-${service.id}`} name="name" defaultValue={service.name} />
         </div>
         <DurationField id={`duration-${service.id}`} defaultValue={wholeMinutes(service.initialDurationSec)} error={durationError} />
+        <LengthField id={`length-${service.id}`} defaultValue={service.appointmentMin} />
       </div>
       {error && <ErrorMessage text={error} />}
       <div className="actions">
@@ -157,6 +177,7 @@ function AddService({ onAdded }: { onAdded: () => Promise<void> }) {
       letter: String(form.get('letter') ?? '').trim(),
       name: String(form.get('name') ?? '').trim(),
       initialDurationSec: seconds,
+      ...changedLength(form, NEW_LENGTH),
     };
     if (await adding.run(() => createService(service))) {
       formElement.reset();
@@ -167,7 +188,7 @@ function AddService({ onAdded }: { onAdded: () => Promise<void> }) {
   return (
     <form className="add-form" onSubmit={handleSubmit} noValidate aria-busy={adding.saving}>
       <h2>Adaugă un serviciu</h2>
-      <div className="add-fields">
+      <div className="add-fields with-length">
         <div className="field">
           <label htmlFor="new-service-letter">Litera</label>
           <input id="new-service-letter" name="letter" maxLength={1} autoCapitalize="characters" />
@@ -177,6 +198,7 @@ function AddService({ onAdded }: { onAdded: () => Promise<void> }) {
           <input id="new-service-name" name="name" />
         </div>
         <DurationField id="new-service-duration" error={durationError} />
+        <LengthField id="new-service-length" defaultValue={NEW_LENGTH} />
       </div>
       {adding.error && <ErrorMessage text={adding.error} />}
       <button className="button" type="submit" disabled={adding.saving}>

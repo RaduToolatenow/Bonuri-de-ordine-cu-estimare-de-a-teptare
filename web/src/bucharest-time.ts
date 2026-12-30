@@ -53,6 +53,15 @@ export function dayStartIso(now: Date): string {
   return bucharestToIso(bucharestDay(now), '00:00') as string;
 }
 
+/** The day itself, or the Monday after it when it falls on a weekend (D-031); days as YYYY-MM-DD. */
+export function nextWeekday(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  const weekday = date.getUTCDay();
+  if (weekday === 6) date.setUTCDate(date.getUTCDate() + 2);
+  if (weekday === 0) date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 const DAY_WORDS = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long' });
 const DAY_WORDS_WITH_YEAR = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const CLOCK = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });

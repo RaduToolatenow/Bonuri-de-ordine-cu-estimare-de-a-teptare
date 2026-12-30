@@ -110,7 +110,7 @@ export function TakeTicketPage({ mode }: { mode: TakeMode }) {
   );
 }
 
-/** D-028: the way in for a client with an appointment, above the services. */
+/** D-031: the way in for a client with an appointment, above the services. */
 function AppointmentButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
   return (
     <button className="service-button" type="button" disabled={disabled} onClick={onClick}>

@@ -91,9 +91,9 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   against timed field observations.
 - **Client:** not chosen yet (Q-001). Personal variables stay blank until the interview.
 - **Built so far:** health check, login with an attempt limit (D-022, D-023), four roles checked on
-  the server (D-005), security headers (D-007), the full queue schema with its database rules
+  the server (D-032), security headers (D-007), the full queue schema with its database rules
   (D-009), CI with lint, audit and end-to-end tests (D-008, D-011), the design tokens (D-025),
-  the login screen with the signed-in card (DS-001, DS-002), the admin configuration API,
+  the login screen (DS-001), the admin configuration API,
   taking a ticket with daily numbers and an IP limit (D-012), and the counter console API: call,
   recall, start, finish, absent, transfer (D-013 to D-016), with its screen (DS-003), and the
   admin screen for services, counters and their breaks (DS-004, D-020): an admin lands on it after login, other staff
@@ -105,14 +105,16 @@ service times. The full sheet is in `docs/brief.md`; the requirement rows are in
   urgent tickets first, then on-time appointments and priority categories, at most 1 after every 2 normal
   calls per service, with a 15-minute tolerance for late appointments; staff mark a waiting ticket at the
   console (DS-009) and the admin manages the categories (DS-010). Staff book
-  appointments (DS-011) and the client takes the ticket with a code (D-028); a client who came late is told so.
+  appointments (DS-011) and the client takes the ticket with a code (D-031); a client who came late is told so.
   Reports for supervisor and admin (DS-012, D-029): mean wait and service times per service, counter and hour,
   the peak hour, absent and never-called tickets.
   Phone notifications by Web Push (D-027): the client turns them on from the ticket page; "turn is
   near" once at 3 tickets ahead, "your turn" on each call and recall.
   The room display chimes on each call and recall, after one tap on Pornește sunetul (D-030).
   The public home page at `/` (DS-013, D-033) shows how many people wait for each service, live; login and the
-  staff screens are at `/cont`. Approved, not built yet: client sign-up and online booking (D-031, D-032).
+  staff screens are at `/cont`. Clients sign up at `/cont/nou` (DS-014, D-032)
+  and book a free hour themselves (DS-015, D-031): one client per slot, at most 3 upcoming; on-time
+  appointments are called by booked time (D-026).
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 and React + Vite, one origin (D-001); PostgreSQL 17 with Prisma 7
@@ -125,8 +127,8 @@ npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts, one per role
 npm run lint                  # ESLint on api and web
 npm run typecheck             # type-check api and web
-npm test                      # 217 API + 160 web tests; needs PostgreSQL running
-npm run e2e                   # 15 Playwright tests on the built app; needs npm run db:seed
+npm test                      # 253 API + 178 web tests; needs PostgreSQL running
+npm run e2e                   # 16 Playwright tests on the built app; needs npm run db:seed
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

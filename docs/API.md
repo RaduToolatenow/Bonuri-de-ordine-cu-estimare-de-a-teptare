@@ -27,6 +27,13 @@ rejected.
 - 429 after 5 failures per email and IP, 50 per IP, or 20 per email from any IP, in 15 minutes (D-022).
   Each attempt counts before the password is checked, so attempts arriving at once never pass the limit (D-023).
 
+## POST /api/auth/register
+Public. A client creates their own account (D-032). Body `{ "email": "…", "password": "…", "fullName": "…" }`;
+the password has at least 10 characters.
+- 201 the public user, always `CLIENT`, and a new `sid` cookie: the client is signed in at once.
+- 400 invalid body or an unknown field, `role` included. 409 `Există deja un cont cu acest email. Intră în cont.`
+- 429 after 10 sign-ups per IP in an hour; refused ones count too.
+
 ## POST /api/auth/logout
 Signed in. 204, the session is destroyed and the cookie cleared. 401 without a session.
 
@@ -36,7 +43,7 @@ Signed in. 200 the public user. 401 without a session.
 ## GET /api/users
 ADMIN only. 200 a list of public users, by email. 401 without a session, 403 for any other role.
 
-Roles (D-005): `CLIENT`, `OPERATOR`, `SUPERVISOR`, `ADMIN`. The server sets the role; no
+Roles (D-032): `CLIENT`, `OPERATOR`, `SUPERVISOR`, `ADMIN`. The server sets the role; no
 route accepts it from a request body.
 
 ## Queue: public routes (no account; Q-007, D-012)
@@ -53,7 +60,7 @@ Body `{ "serviceId": "uuid" }`.
 - 429 `Prea multe bonuri luate de aici. Mai încearcă peste 10 min.` after the IP limit (D-012).
 
 ### POST /api/tickets/appointment
-Takes the ticket of an appointment (D-028). Body `{ "code": "3F7 A9C" }`; spaces and small letters are fine.
+Takes the ticket of an appointment (D-031). Body `{ "code": "3F7 A9C" }`; spaces and small letters are fine.
 - 201 `{ "code": "A004", "publicToken": "uuid", "serviceName": "Recoltare analize", "late": false }`. `late` is true when
   the client came after `appointmentTolerance` and lost the priority (D-026).
 - 400 a code that is not 6 letters and digits, an appointment on another day (the message says which), or a
@@ -66,7 +73,7 @@ Takes the ticket of an appointment (D-028). Body `{ "code": "3F7 A9C" }`; spaces
   `estimate` (D-021) is set only while WAITING, and is `null` when no open counter serves the service: the
   wait in whole minutes, simulated over the open counters, their current tickets and breaks, with the
   short and long service times of the estimate rule.
-  `late` (D-028) is true only while WAITING, when a late appointment lost its priority and staff gave it no other.
+  `late` (D-031) is true only while WAITING, when a late appointment lost its priority and staff gave it no other.
 - 400 a token that is not a UUID. 404 unknown token.
 
 ### GET /api/push
@@ -116,8 +123,8 @@ What the room display (R-03) and the home page (DS-013) show, codes only.
 ### GET /api/counters
 OPERATOR, SUPERVISOR, ADMIN. 200 `[{ "id": "uuid", "name": "Ghișeul 1", "active": true, "serviceIds": ["uuid"] }]`.
 
-## Appointments (staff; R-06, D-028)
-OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. No name or other personal data is stored.
+## Appointments (staff; R-06, D-031)
+OPERATOR, SUPERVISOR, ADMIN. 401 without a session, 403 for CLIENT. The answers never say which client booked.
 
 An appointment: `{ "id": "uuid", "code": "3F7A9C", "windowStart": "ISO", "windowEnd": "ISO", "service": { "letter", "name" }, "ticketCode": "A012" or null }`.
 
@@ -126,6 +133,17 @@ An appointment: `{ "id": "uuid", "code": "3F7A9C", "windowStart": "ISO", "window
 | `GET /api/appointments?day=2027-01-08` | | 200 the appointments of that day in Europe/Bucharest, by start time; 400 a bad day |
 | `POST /api/appointments` | `{ "serviceId": "uuid", "windowStart": "ISO", "windowEnd": "ISO" }` | 201 the appointment with its new code; 400 an unknown or closed service, a window that ends before it starts or is not within one day |
 | `DELETE /api/appointments/:id` | | 204; 404 unknown; 409 once the client took the ticket |
+
+## My appointments (client; R-13, D-031)
+CLIENT only. 401 without a session, 403 for staff. A client sees and cancels only their own appointments.
+An appointment here has the shape above plus `ticketToken`, the ticket page link once the ticket is taken, or `null`.
+
+| Route | Body | Answers |
+|---|---|---|
+| `GET /api/my-appointments` | | 200 `{ "appointments": […], "maxUpcoming": 3, "canBook": true }`: from today on, by start time |
+| `GET /api/my-appointments/slots?serviceId=uuid&day=2027-01-07` | | 200 `{ "slots": [{ "windowStart": "ISO", "windowEnd": "ISO" }], "closed": null }`: the free slots of that day; `closed` says why a day cannot be booked at all; 400 a bad day, an unknown or closed service |
+| `POST /api/my-appointments` | `{ "serviceId": "uuid", "windowStart": "ISO" }` | 201 the appointment with its code; 400 a time that is not one of the slots, a day that cannot be booked, an unknown or closed service; 409 the slot was just taken, or the client already has 3 upcoming |
+| `DELETE /api/my-appointments/:id` | | 204; 404 unknown or someone else's; 409 once the ticket is taken |
 
 ## Reports (supervisor and admin; R-09, D-029)
 
@@ -172,8 +190,8 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | Route | Body | Answers |
 |---|---|---|
 | `GET /api/admin/services` | | 200 every service, active or not |
-| `POST /api/admin/services` | `{ "letter": "A", "name": "…", "initialDurationSec": 180 }` | 201 the service; 400 bad input; 409 letter already used |
-| `PATCH /api/admin/services/:id` | any of `name`, `initialDurationSec`, `active` | 200 the service |
+| `POST /api/admin/services` | `{ "letter": "A", "name": "…", "initialDurationSec": 180, "appointmentMin": 15 }`; `appointmentMin` (D-031) is optional, 15 by default | 201 the service; 400 bad input, `appointmentMin` outside 15–30 included; 409 letter already used |
+| `PATCH /api/admin/services/:id` | any of `name`, `initialDurationSec`, `appointmentMin`, `active` | 200 the service |
 | `POST /api/admin/counters` | `{ "name": "Ghișeul 1" }` | 201 the counter; 409 name already used |
 | `PATCH /api/admin/counters/:id` | any of `name`, `active` | 200 the counter |
 | `PUT /api/admin/counters/:id/services` | `{ "serviceIds": ["uuid"] }` | 200; 400 an unknown service |
@@ -194,6 +212,8 @@ Every route: 401 without a session, 403 for any other role, 404 for an unknown i
 | `PUT /api/admin/settings/interleave` | `{ "normalPerPriority": 3 }` | 200; 400 under 1 |
 | `GET /api/admin/settings/appointment-tolerance` | | 200 `{ "minutes": 15 }` (D-026 default) |
 | `PUT /api/admin/settings/appointment-tolerance` | `{ "minutes": 10 }` | 200; 400 under 1 |
+| `GET /api/admin/settings/booking` | | 200 `{ "opensAt": "08:00", "closesAt": "20:00", "daysAhead": 30 }` (D-031 defaults) |
+| `PUT /api/admin/settings/booking` | the same shape | 200; 400 a bad hour, closing before opening, or daysAhead outside 1–365 |
 | `GET /api/admin/settings/notify-ahead` | | 200 `{ "count": 3 }` (D-027 default) |
 | `PUT /api/admin/settings/notify-ahead` | `{ "count": 2 }` | 200; 400 under 1 (`Anunțul vine când mai este cel puțin un bon înainte.`) |
 | `PUT /api/admin/settings/estimate` | the same shape | 200; 400 outside windowDays 1–90, minSamples 1–100, percentiles 0–100, initialSpreadPercent 0–99, or `Percentila de jos trebuie să fie mai mică decât cea de sus.` |

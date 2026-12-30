@@ -6,7 +6,7 @@ import { AppointmentRow, AppointmentsService } from './appointments.service';
 
 const ID_PIPE = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException('Id-ul nu este valid.') });
 
-/** D-028: any staff role books appointments; no counter is needed. */
+/** D-031: any staff role books appointments; no counter is needed. */
 @Controller('appointments')
 @UseGuards(SessionGuard)
 @Roles(Role.OPERATOR, Role.SUPERVISOR, Role.ADMIN)

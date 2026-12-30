@@ -128,23 +128,6 @@ body {
   border: var(--border-width) solid var(--color-border-strong);
 }
 
-/* DS-002: who is signed in. */
-.identity {
-  margin: 0 0 var(--space-4);
-}
-
-.identity dt {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-medium);
-}
-
-.identity dd {
-  margin: 0 0 var(--space-3);
-  font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
-}
-
 /* DS-003: the counter console. The counter name is the page title; the ticket code is the largest text. */
 .console h1 {
   margin-bottom: var(--space-1);
@@ -698,7 +681,7 @@ body {
   }
 }
 
-/* DS-011: the appointments of a day (D-028). */
+/* DS-011: the appointments of a day (D-031). */
 .appointment-fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -1133,7 +1116,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* D-028: the way in for a client with an appointment, and its code form. */
+/* D-031: the way in for a client with an appointment, and its code form. */
 .appointment-text {
   display: grid;
   gap: var(--space-1);
@@ -1222,7 +1205,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* D-028: why the late client waits in the normal line. */
+/* D-031: why the late client waits in the normal line. */
 .taken p.notice {
   margin-top: var(--space-3);
 }
@@ -1443,5 +1426,110 @@ a.service-button {
 
   .home-queue-count {
     grid-column: 2;
+  }
+}
+
+/* DS-001, DS-014: the way between login and sign-up. */
+.card-link {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.card-link a {
+  display: inline-block;
+  padding: var(--space-2) 0;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.card-link a:focus-visible {
+  border-radius: var(--radius);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.field-hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+/* DS-015: the free hours, one radio each. */
+.slots {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.slots legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--control-height) * 1.6), 1fr));
+  gap: var(--space-2);
+}
+
+.slot {
+  position: relative;
+}
+
+.slot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.slot span {
+  display: grid;
+  place-items: center;
+  min-height: var(--control-height);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius);
+}
+
+.slot input:checked + span {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.slot input:focus-visible + span {
+  box-shadow: var(--focus-ring);
+}
+
+.footer-actions a.button {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.appointment-meta a {
+  color: var(--color-primary);
+}
+
+@media (min-width: 48rem) {
+  .appointment-fields.booking {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  /* D-031: one more field, the length of an online appointment. */
+  .edit-fields.with-length {
+    grid-template-columns: 3fr 2fr 2fr;
+  }
+
+  .add-fields.with-length {
+    grid-template-columns: 1fr 2fr 2fr 2fr;
   }
 }

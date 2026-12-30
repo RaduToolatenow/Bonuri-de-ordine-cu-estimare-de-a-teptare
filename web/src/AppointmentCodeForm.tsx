@@ -10,7 +10,7 @@ interface AppointmentCodeFormProps {
   onBack: () => void;
 }
 
-/** DS-007 (D-028): a client with an appointment types its code and gets the ticket. */
+/** DS-007 (D-031): a client with an appointment types its code and gets the ticket. */
 export function AppointmentCodeForm({ resetAfterSec, onTaken, onBack }: AppointmentCodeFormProps) {
   const [code, setCode] = useState('');
   const [taking, setTaking] = useState(false);

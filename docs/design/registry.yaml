@@ -14,17 +14,17 @@ designs:
     screenshots: [screens/DS-001.light.png, screens/DS-001.dark.png, screens/DS-001.light.360.png, screens/DS-001.dark.360.png]
     mock_screenshots: [screens/DS-001-mock.light.png, screens/DS-001-mock.dark.png, screens/DS-001-mock.light.360.png, screens/DS-001-mock.dark.360.png]
     design_ref: mocks/DS-001-login.html
-    states: [empty, loading, invalid email (400), wrong credentials (401), too many attempts (429), long text]
-    status: implemented  # confirmed by the user and built, 2026-12-05
+    states: [empty, loading, invalid email (400), wrong credentials (401), too many attempts (429), long text, link to sign-up (D-032)]
+    status: implemented  # confirmed by the user and built, 2026-12-05; the Creează cont link (mock 7) confirmed by the user and built 2026-12-30
   - id: DS-002
     kind: screen
     name: Ești autentificat (signed-in card)
-    source: web/src/SignedInCard.tsx
+    source: web/src/SignedInCard.tsx  # removed 2026-12-30
     screenshots: [screens/DS-002.light.png, screens/DS-002.dark.png, screens/DS-002.light.360.png, screens/DS-002.dark.360.png]
     mock_screenshots: [screens/DS-002-mock.light.png, screens/DS-002-mock.dark.png, screens/DS-002-mock.light.360.png, screens/DS-002-mock.dark.360.png]
     design_ref: mocks/DS-002-signed-in.html
     states: [signed in, logging out, logout failed, long text and client role]
-    status: implemented  # confirmed by the user and built, 2026-12-05
+    status: deprecated  # built 2026-12-05; replaced by DS-015 on 2026-12-30, confirmed by the user
   - id: DS-003
     kind: screen
     name: Consola ghișeului (counter console)
@@ -42,7 +42,7 @@ designs:
     mock_screenshots: [screens/DS-004-mock.light.png, screens/DS-004-mock.dark.png, screens/DS-004-mock.light.360.png, screens/DS-004-mock.dark.360.png]
     design_ref: mocks/DS-004-admin.html
     states: [services, edit a service, counters, categories tab (DS-010), a counter's services, rename in progress, no service, no counter, loading, loading failed, refused by the server, long text, console as admin, a counter's breaks, delete a break, break refused by the server, no break, breaks failed to load]
-    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10; the Rapoarte button (D-029, mock 17) confirmed by the user and built 2026-12-25
+    status: implemented  # built 2026-12-08; breaks (D-020) confirmed by the user and built 2026-12-10; the Rapoarte button (D-029, mock 17) confirmed by the user and built 2026-12-25; the appointment length (D-031, mock 18) confirmed by the user and built 2026-12-30
   - id: DS-005
     kind: screen
     name: Pagina bonului (phone page, /bon/<token>)
@@ -124,4 +124,22 @@ designs:
     mock_screenshots: [screens/DS-013-mock.light.png, screens/DS-013-mock.dark.png, screens/DS-013-mock.light.360.png, screens/DS-013-mock.dark.360.png]
     design_ref: mocks/DS-013-home.html
     states: [live queue, reconnecting, long names and many people, loading, loading failed, no active service]
-    status: implemented  # confirmed by the user and built, 2026-12-30; Fă o programare waits for online booking (D-031)
+    status: implemented  # confirmed by the user and built, 2026-12-30; Fă o programare added with online booking (D-031), 2026-12-30
+  - id: DS-014
+    kind: screen
+    name: Creează cont (client sign-up, D-032)
+    source: web/src/RegisterPage.tsx
+    screenshots: [screens/DS-014.light.png, screens/DS-014.dark.png, screens/DS-014.light.360.png, screens/DS-014.dark.360.png]
+    mock_screenshots: [screens/DS-014-mock.light.png, screens/DS-014-mock.dark.png, screens/DS-014-mock.light.360.png, screens/DS-014-mock.dark.360.png]
+    design_ref: mocks/DS-014-register.html
+    states: [empty, creating, invalid email and short password, email already used (409), too many accounts (429), long text]
+    status: implemented  # confirmed by the user and built, 2026-12-30
+  - id: DS-015
+    kind: screen
+    name: Programările mele (a client's appointments and booking, D-031)
+    source: web/src/MyAppointmentsPage.tsx
+    screenshots: [screens/DS-015.light.png, screens/DS-015.dark.png, screens/DS-015.light.360.png, screens/DS-015.dark.360.png]
+    mock_screenshots: [screens/DS-015-mock.light.png, screens/DS-015-mock.dark.png, screens/DS-015-mock.light.360.png, screens/DS-015-mock.dark.360.png]
+    design_ref: mocks/DS-015-my-appointments.html
+    states: [first appointment, booked with its code, confirm cancel, ticket taken, 3 appointments, hour taken meanwhile (409), no free hour, day without booking, booking, loading, loading failed, long text]
+    status: implemented  # confirmed by the user and built, 2026-12-30; replaces DS-002 for clients
