@@ -19,7 +19,7 @@ export interface TakenTicket {
   publicToken: string;
 }
 
-/** D-028: the kiosk did not see which service was picked, so the answer names it. */
+/** D-031: the kiosk did not see which service was picked, so the answer names it. */
 export interface AppointmentTicket extends TakenTicket {
   serviceName: string;
   /** The client came after the tolerance, so the ticket is a normal one. */
@@ -35,7 +35,7 @@ export interface PublicTicket {
   counterName: string | null;
   /** D-021: only while WAITING; null when no open counter serves the service. */
   estimate: WaitEstimate | null;
-  /** D-028: only while WAITING, when a late appointment lost its priority. */
+  /** D-031: only while WAITING, when a late appointment lost its priority. */
   late: boolean;
 }
 
@@ -79,7 +79,7 @@ export class TicketsService {
     return { code: ticketCode(service.letter, ticket.number), publicToken: ticket.publicToken };
   }
 
-  /** D-028: one ticket for the appointment with this code, on its own day; D-026 decides whether it is late. */
+  /** D-031: one ticket for the appointment with this code, on its own day; D-026 decides whether it is late. */
   async takeForAppointment(code: string, ip: string): Promise<AppointmentTicket> {
     // Before the lookup, so wrong codes count too and cannot be tried without end.
     await this.limit.take(ip);

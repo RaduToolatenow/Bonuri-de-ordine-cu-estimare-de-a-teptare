@@ -1,9 +1,9 @@
-import { CallState, LANE_RANK, laneOf, serviceCallOrder } from './call-order';
-import { arrivedBefore, QueueTicket } from './position';
+import { aheadInLane, CallState, LANE_RANK, laneOf, serviceCallOrder } from './call-order';
+import { QueueTicket } from './position';
 
 /**
  * The ticket a counter calls next (D-026): the first of each service's call order, then the
- * most urgent lane among those, then the oldest.
+ * most urgent lane among those, then the one ahead in that lane.
  */
 export function nextTicket<T extends QueueTicket>(serviceIds: string[], queue: T[], state: CallState, now: Date): T | null {
   let next: T | null = null;
@@ -15,6 +15,7 @@ export function nextTicket<T extends QueueTicket>(serviceIds: string[], queue: T
 }
 
 function comesFirst(a: QueueTicket, b: QueueTicket, state: CallState, now: Date): boolean {
-  const rank = LANE_RANK[laneOf(a, state.rule, now)] - LANE_RANK[laneOf(b, state.rule, now)];
-  return rank < 0 || (rank === 0 && arrivedBefore(a, b));
+  const lane = laneOf(a, state.rule, now);
+  const rank = LANE_RANK[lane] - LANE_RANK[laneOf(b, state.rule, now)];
+  return rank < 0 || (rank === 0 && aheadInLane(a, b, lane));
 }

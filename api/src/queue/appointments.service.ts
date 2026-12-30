@@ -3,12 +3,16 @@ import { Prisma } from '../generated/prisma/client';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { serviceDay } from './domain/service-day';
+import { QueueEvents } from './queue-events';
 import { ticketCode } from './tickets.service';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const WITH_TICKET = { service: true, ticket: { include: { issuingService: true } } } as const;
+/** The random code was already taken: about one chance in 16 million per appointment. */
+export const CODE_TAKEN = 'Programarea nu s-a salvat. Încearcă din nou.';
 
-/** One appointment as staff see it; it never holds anything about the person (D-028). */
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const WITH_TICKET = { service: true, ticket: { include: { issuingService: true } } } as const;
+
+/** One appointment as staff see it; it never holds anything about the person (D-031). */
 export interface AppointmentRow {
   id: string;
   code: string;
@@ -19,7 +23,7 @@ export interface AppointmentRow {
   ticketCode: string | null;
 }
 
-function toRow(appointment: Prisma.AppointmentGetPayload<{ include: typeof WITH_TICKET }>): AppointmentRow {
+export function toRow(appointment: Prisma.AppointmentGetPayload<{ include: typeof WITH_TICKET }>): AppointmentRow {
   const { id, code, windowStart, windowEnd, service, ticket } = appointment;
   return {
     id,
@@ -31,10 +35,13 @@ function toRow(appointment: Prisma.AppointmentGetPayload<{ include: typeof WITH_
   };
 }
 
-/** D-028: staff book appointments; the client's side, the code, is in TicketsService. */
+/** D-031: staff book appointments; clients do it in BookingService, and use the code in TicketsService. */
 @Injectable()
 export class AppointmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: QueueEvents,
+  ) {}
 
   async ofDay(day: string): Promise<AppointmentRow[]> {
     // The Bucharest day starts and ends a few hours off the UTC one; serviceDay decides which rows are in it.
@@ -64,22 +71,34 @@ export class AppointmentsService {
     } catch (error) {
       // appointments_window_ends_after_start holds the rule; the answer only names it.
       if (isCheckViolation(error)) throw new BadRequestException('Programarea trebuie să se termine după ce începe.');
-      // The random code was already taken: about one chance in 16 million per appointment.
-      if (isUniqueViolation(error)) throw new ConflictException('Programarea nu s-a salvat. Încearcă din nou.');
+      if (isUniqueViolation(error)) throw new ConflictException(CODE_TAKEN);
       throw error;
     }
   }
 
-  async remove(id: string): Promise<void> {
+  /** Staff delete any unused appointment. */
+  remove(id: string): Promise<void> {
+    return this.deleteUnused({ id }, 'Clientul a luat deja bonul. Programarea nu mai poate fi ștearsă.');
+  }
+
+  /** D-031: a client cancels their own; someone else's looks like one that does not exist. */
+  async cancel(id: string, clientUserId: string): Promise<void> {
+    await this.deleteUnused({ id, clientUserId }, 'Ai luat deja bonul. Programarea nu mai poate fi anulată.');
+    // The hour is free again on the screens of other clients.
+    this.events.changed();
+  }
+
+  private async deleteUnused(where: { id: string; clientUserId?: string }, ticketTaken: string): Promise<void> {
+    const { id } = where;
     await this.prisma.$transaction(async (tx) => {
       // The same row lock as TicketsService.takeForAppointment: a client taking the ticket now goes first or gets 404.
       await tx.$queryRaw`SELECT id FROM appointments WHERE id = ${id}::uuid FOR UPDATE`;
-      const appointment = await tx.appointment.findUnique({ where: { id }, include: { ticket: true } });
+      const appointment = await tx.appointment.findUnique({ where, include: { ticket: true } });
       if (!appointment) {
         throw new NotFoundException('Programarea nu există.');
       }
       if (appointment.ticket) {
-        throw new ConflictException('Clientul a luat deja bonul. Programarea nu mai poate fi ștearsă.');
+        throw new ConflictException(ticketTaken);
       }
       await tx.appointment.delete({ where: { id } });
     });

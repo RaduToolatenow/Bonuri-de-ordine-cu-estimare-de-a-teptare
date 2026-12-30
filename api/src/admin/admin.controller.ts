@@ -20,6 +20,8 @@ import { Role } from '../generated/prisma/enums';
 import { isCheckViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { AbsentAfterCalls, AbsentSettingService } from '../queue/absent-setting';
+import { BookingSettingService } from '../queue/booking-setting';
+import { BookingRule } from '../queue/domain/booking-slots';
 import { EstimateRule, EstimateSettingService } from '../queue/estimate-setting';
 import { KioskReset, KioskSettingService } from '../queue/kiosk-setting';
 import { NotifyAhead, NotifySettingService } from '../queue/notify-setting';
@@ -29,6 +31,7 @@ import { TicketLimitService, TicketRateLimit } from '../queue/ticket-limit';
 import {
   AbsentAfterCallsDto,
   AppointmentToleranceDto,
+  BookingRuleDto,
   BreakDto,
   BreaksQueryDto,
   CounterDto,
@@ -63,6 +66,7 @@ export class AdminController {
     private readonly estimateSetting: EstimateSettingService,
     private readonly prioritySettings: PrioritySettingsService,
     private readonly notifySetting: NotifySettingService,
+    private readonly bookingSetting: BookingSettingService,
     private readonly events: QueueEvents,
   ) {}
 
@@ -247,6 +251,19 @@ export class AdminController {
   @Put('settings/notify-ahead')
   async setNotifyAhead(@Body() body: NotifyAheadDto): Promise<NotifyAhead> {
     return this.announce(await this.notifySetting.set(body));
+  }
+
+  @Get('settings/booking')
+  getBooking(): Promise<BookingRule> {
+    return this.bookingSetting.get();
+  }
+
+  @Put('settings/booking')
+  async setBooking(@Body() body: BookingRuleDto): Promise<BookingRule> {
+    if (body.opensAt >= body.closesAt) {
+      throw new BadRequestException('Ora de închidere trebuie să fie după cea de deschidere.');
+    }
+    return this.announce(await this.bookingSetting.set(body));
   }
 
   /** D-017: open screens reload after a change to services or counters. */
