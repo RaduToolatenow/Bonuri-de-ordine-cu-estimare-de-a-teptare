@@ -1530,6 +1530,6 @@ a.service-button {
   }
 
   .add-fields.with-length {
-    grid-template-columns: 1fr 3fr 2fr 2fr;
+    grid-template-columns: 1fr 2fr 2fr 2fr;
   }
 }
