@@ -125,3 +125,19 @@ designs:
     design_ref: mocks/DS-013-home.html
     states: [live queue, reconnecting, long names and many people, loading, loading failed, no active service]
     status: implemented  # confirmed by the user and built, 2026-12-30; Fă o programare waits for online booking (D-031)
+  - id: DS-014
+    kind: screen
+    name: Creează cont (client sign-up, D-032)
+    source: web/src/RegisterPage.tsx  # not built yet
+    mock_screenshots: [screens/DS-014-mock.light.png, screens/DS-014-mock.dark.png, screens/DS-014-mock.light.360.png, screens/DS-014-mock.dark.360.png]
+    design_ref: mocks/DS-014-register.html
+    states: [empty, creating, invalid email and short password, email already used (409), too many accounts (429), long text]
+    status: draft  # drawn 2026-12-30, with the link on DS-001 (mock 7), waiting for the user's confirmation
+  - id: DS-015
+    kind: screen
+    name: Programările mele (a client's appointments and booking, D-031)
+    source: web/src/MyAppointmentsPage.tsx  # not built yet
+    mock_screenshots: [screens/DS-015-mock.light.png, screens/DS-015-mock.dark.png, screens/DS-015-mock.light.360.png, screens/DS-015-mock.dark.360.png]
+    design_ref: mocks/DS-015-my-appointments.html
+    states: [first appointment, booked with its code, confirm cancel, ticket taken, 3 appointments, hour taken meanwhile (409), no free hour, day without booking, booking, loading, loading failed, long text]
+    status: draft  # drawn 2026-12-30, with the slot length on DS-004 (mock 18), waiting for the user's confirmation; replaces DS-002 for clients

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DS-014 · Creează cont · mock</title>
+    <!-- The real tokens, font and shared styles, so the mock and the app cannot drift (D-025, PATTERN-001). -->
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <link rel="stylesheet" href="../../../web/src/styles.css" />
+    <style>
+      /* Mock only. */
+      .mock-label { margin: 0 0 var(--space-2); color: var(--color-muted); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+      .mock-states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--content-width)), 1fr)); gap: var(--space-5); padding: var(--space-5) var(--space-3); }
+      .mock-states .card { margin: 0 auto; }
+      /* DS-001, DS-014: the way between the two forms. */
+      .card-link { margin: var(--space-4) 0 0; text-align: center; color: var(--color-muted); }
+      .card-link a { display: inline-block; padding: var(--space-2) 0; color: var(--color-primary); font-weight: var(--font-weight-medium); }
+      .card-link a:focus-visible { outline: none; border-radius: var(--radius); box-shadow: var(--focus-ring); }
+      .field-hint { margin: var(--space-1) 0 0; color: var(--color-muted); font-size: var(--font-size-small); }
+    </style>
+  </head>
+  <body>
+    <main class="mock-states">
+      <section>
+        <p class="mock-label">1 · Gol</p>
+        <form class="card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n1">Nume</label><input id="n1" type="text" autocomplete="name" value="" /></div>
+          <div class="field"><label for="m1">Email</label><input id="m1" type="email" autocomplete="email" value="" /></div>
+          <div class="field"><label for="p1">Parolă</label><input id="p1" type="password" autocomplete="new-password" value="" /><p class="field-hint">Cel puțin 10 caractere.</p></div>
+          
+          <button class="button" type="submit">Creează contul</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+      <section>
+        <p class="mock-label">2 · Se creează</p>
+        <form class="card" novalidate aria-busy="true">
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n2">Nume</label><input id="n2" type="text" autocomplete="name" value="Client Exemplu" /></div>
+          <div class="field"><label for="m2">Email</label><input id="m2" type="email" autocomplete="email" value="client@exemplu.ro" /></div>
+          <div class="field"><label for="p2">Parolă</label><input id="p2" type="password" autocomplete="new-password" value="o-parola-lunga" /><p class="field-hint">Cel puțin 10 caractere.</p></div>
+          
+          <button class="button" type="submit" disabled>Se creează contul…</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+      <section>
+        <p class="mock-label">3 · Email invalid și parolă prea scurtă</p>
+        <form class="card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n3">Nume</label><input id="n3" type="text" autocomplete="name" value="Client Exemplu" /></div>
+          <div class="field"><label for="m3">Email</label><input id="m3" type="email" autocomplete="email" value="client@" aria-invalid="true" aria-describedby="m3-e" /><p class="field-error" id="m3-e">Scrie o adresă de email validă.</p></div>
+          <div class="field"><label for="p3">Parolă</label><input id="p3" type="password" autocomplete="new-password" value="scurta" aria-invalid="true" aria-describedby="p3-e" /><p class="field-error" id="p3-e">Parola are cel puțin 10 caractere.</p></div>
+          
+          <button class="button" type="submit">Creează contul</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+      <section>
+        <p class="mock-label">4 · Email folosit deja (409)</p>
+        <form class="card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n4">Nume</label><input id="n4" type="text" autocomplete="name" value="Client Exemplu" /></div>
+          <div class="field"><label for="m4">Email</label><input id="m4" type="email" autocomplete="email" value="client@exemplu.ro" /></div>
+          <div class="field"><label for="p4">Parolă</label><input id="p4" type="password" autocomplete="new-password" value="o-parola-lunga" /><p class="field-hint">Cel puțin 10 caractere.</p></div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Există deja un cont cu acest email. Intră în cont.</p>
+          <button class="button" type="submit">Creează contul</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+      <section>
+        <p class="mock-label">5 · Prea multe conturi de aici (429)</p>
+        <form class="card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n5">Nume</label><input id="n5" type="text" autocomplete="name" value="Client Exemplu" /></div>
+          <div class="field"><label for="m5">Email</label><input id="m5" type="email" autocomplete="email" value="client@exemplu.ro" /></div>
+          <div class="field"><label for="p5">Parolă</label><input id="p5" type="password" autocomplete="new-password" value="o-parola-lunga" /><p class="field-hint">Cel puțin 10 caractere.</p></div>
+          <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> Prea multe conturi create de aici. Mai încearcă peste 42 min.</p>
+          <button class="button" type="submit">Creează contul</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+      <section>
+        <p class="mock-label">6 · Text lung</p>
+        <form class="card" novalidate>
+          <p class="brand">Bonuri de ordine</p>
+          <h1>Creează cont</h1>
+          <p class="subtitle">Ai nevoie de cont doar ca să faci o programare. Pentru un bon nu ai nevoie.</p>
+          <div class="field"><label for="n6">Nume</label><input id="n6" type="text" autocomplete="name" value="Un nume foarte lung de client, cu mai multe prenume și nume de familie" /></div>
+          <div class="field"><label for="m6">Email</label><input id="m6" type="email" autocomplete="email" value="un.email.foarte.lung.de.client@exemplu-de-domeniu-lung.ro" /></div>
+          <div class="field"><label for="p6">Parolă</label><input id="p6" type="password" autocomplete="new-password" value="o-parola-lunga" /><p class="field-hint">Cel puțin 10 caractere.</p></div>
+          
+          <button class="button" type="submit">Creează contul</button>
+          <p class="card-link">Ai deja cont? <a href="/cont">Intră în cont</a></p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
