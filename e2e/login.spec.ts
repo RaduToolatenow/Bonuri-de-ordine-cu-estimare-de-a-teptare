@@ -11,7 +11,7 @@ test.beforeAll(() => {
 });
 
 test('an operator logs in, lands on the counter console, and logs out', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/cont');
   await expect(page.getByRole('heading', { name: 'Autentificare' })).toBeVisible();
 
   // Keyboard order: email, password, then the button.
@@ -34,7 +34,7 @@ test('an operator logs in, lands on the counter console, and logs out', async ({
 });
 
 test('a wrong password shows the 401 message', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Parolă').fill('o-parola-gresita-dar-lunga');
   await page.getByRole('button', { name: 'Intră în cont' }).click();

@@ -45,7 +45,7 @@ test.afterAll(async () => {
 });
 
 test('an admin adds a counter with a service on the admin screen; the operator can pick it', async ({ page, browser }) => {
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(ADMIN.email);
   await page.getByLabel('Parolă').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();
@@ -63,7 +63,7 @@ test('an admin adds a counter with a service on the admin screen; the operator c
   await expect(row.getByText(new RegExp(`Servește: ${LETTER} · `))).toBeVisible();
 
   const operator = await browser.newPage();
-  await operator.goto('/');
+  await operator.goto('/cont');
   await operator.getByLabel('Email').fill(OPERATOR.email);
   await operator.getByLabel('Parolă').fill(OPERATOR.password);
   await operator.getByRole('button', { name: 'Intră în cont' }).click();
@@ -77,7 +77,7 @@ test('an admin adds a break to a counter in Bucharest time, sees it, and deletes
   // Tomorrow in Bucharest, as the date field writes it (YYYY-MM-DD).
   const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(Date.now() + 86_400_000));
 
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(ADMIN.email);
   await page.getByLabel('Parolă').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();

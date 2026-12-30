@@ -58,7 +58,7 @@ test('staff book an appointment, the client types its code at the kiosk, and is 
   await ok(await client.post('/api/tickets', { data: { serviceId } }));
   await client.dispose();
 
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(OPERATOR.email);
   await page.getByLabel('Parolă').fill(OPERATOR.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();

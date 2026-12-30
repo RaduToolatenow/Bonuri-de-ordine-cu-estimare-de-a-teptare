@@ -92,6 +92,23 @@ describe('GET /api/display: what the room display shows (R-03)', () => {
     expect(body.services[1]).toEqual({ letter: 'B', name: 'Serviciul B', next: ['A047', 'B001'] });
   });
 
+  it('counts everyone waiting today for each active service, past the 3 codes it lists (DS-013)', async () => {
+    const a = await service('A');
+    const b = await service('B');
+    await service('C');
+    const closed = await service('D', false);
+    for (let number = 1; number <= 5; number++) await ticket(a.id, number, 10 - number);
+    await ticket(a.id, 6, 1, { status: 'DONE' });
+    await ticket(b.id, 47, 6, { issuingServiceId: a.id });
+    await ticket(closed.id, 1, 2);
+    const old = await ticket(a.id, 7, 24 * 60);
+    await ctx.prisma.ticket.update({ where: { id: old.id }, data: { serviceDay: new Date(today().getTime() - 24 * 60 * 60_000) } });
+
+    const { body } = await request(http()).get('/api/display').expect(200);
+
+    expect(body.waiting).toEqual({ A: 5, B: 1, C: 0 });
+  });
+
   it('moves lastCallAt on a call and on a recall, not when the ticket is started or finished (D-030)', async () => {
     const a = await service('A');
     const one = await counter('Ghișeul 1');

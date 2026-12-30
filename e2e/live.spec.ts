@@ -84,7 +84,7 @@ test.afterAll(async () => {
 });
 
 test('the console counts a new ticket as soon as it is taken, without a reload', async ({ page, baseURL }) => {
-  await page.goto('/');
+  await page.goto('/cont');
   await page.getByLabel('Email').fill(OPERATOR.email);
   await page.getByLabel('Parolă').fill(OPERATOR.password);
   await page.getByRole('button', { name: 'Intră în cont' }).click();
@@ -112,6 +112,20 @@ test('the phone page shows the counter as soon as its ticket is called, without 
   await expect(page.getByText(`Ești la ${COUNTER_NAME}.`)).toBeVisible();
   await ok(await operator.post('/api/console/finish'));
   await operator.dispose();
+});
+
+test('the home page needs no login, counts a new ticket without a reload, and leads to taking one (DS-013)', async ({ page, baseURL }) => {
+  await takeTicket(baseURL);
+  await page.goto('/');
+  const row = page.getByRole('list', { name: 'Cine așteaptă acum' }).getByRole('listitem').filter({ hasText: 'Serviciu live E2E' });
+  await expect(row).toContainText(/așteaptă/);
+  const before = await row.textContent();
+
+  await takeTicket(baseURL);
+  await expect(row).not.toHaveText(before ?? '');
+
+  await page.getByRole('link', { name: /Ia un bon/ }).click();
+  await expect(page.getByRole('heading', { name: 'Alege serviciul' })).toBeVisible();
 });
 
 test('the display lists a new ticket under Urmează, then shows it at the counter when called, without a reload', async ({
