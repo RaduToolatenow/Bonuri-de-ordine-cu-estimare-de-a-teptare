@@ -12,7 +12,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 
 /** Every table, for TRUNCATE: the append-only trigger on ticket_events allows it (D-009). */
 export const ALL_TABLES =
-  'users, login_failures, session, services, counters, counter_services, counter_breaks, priority_categories, appointments, tickets, ticket_events, settings, ticket_requests, push_subscriptions';
+  'users, login_failures, session, services, counters, counter_services, counter_breaks, priority_categories, appointments, tickets, ticket_events, settings, ticket_requests, push_subscriptions, signup_attempts';
 
 export const TEST_PASSWORD = 'o-parola-de-test-lunga';
 

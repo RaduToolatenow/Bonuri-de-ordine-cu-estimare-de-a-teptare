@@ -157,6 +157,25 @@ describe('AdminPage (DS-004): services', () => {
     expect(bodyOf(fetchMock, 'PATCH /api/admin/services/s1')).toEqual({ name: 'Recoltare sânge', initialDurationSec: 360 });
   });
 
+  it('shows how long an online appointment lasts, and sends a new length (D-031)', async () => {
+    const fetchMock = fakeServer({
+      [SERVICES_GET]: [ok(ADMIN_SERVICES)],
+      'PATCH /api/admin/services/s1': [{ status: 400, body: { statusCode: 400, message: ['O programare durează între 15 și 30 de minute.'] } }],
+    });
+    const user = renderAdmin();
+    const row = await rowOf('A · Recoltare analize');
+    expect(within(row).getByText(/Programare 15 min/)).toBeInTheDocument();
+
+    await user.click(within(row).getByRole('button', { name: 'Editează' }));
+    const edit = screen.getByRole('form', { name: 'Serviciul A' });
+    await user.clear(within(edit).getByLabelText('Programare (minute)'));
+    await user.type(within(edit).getByLabelText('Programare (minute)'), '45');
+    await user.click(within(edit).getByRole('button', { name: 'Salvează' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O programare durează între 15 și 30 de minute.');
+    expect(bodyOf(fetchMock, 'PATCH /api/admin/services/s1')).toEqual({ name: 'Recoltare analize', initialDurationSec: 300, appointmentMin: 45 });
+  });
+
   it('deactivates and activates a service', async () => {
     const fetchMock = fakeServer({
       [SERVICES_GET]: [ok(ADMIN_SERVICES)],

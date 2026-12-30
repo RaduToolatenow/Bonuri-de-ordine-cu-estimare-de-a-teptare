@@ -22,6 +22,12 @@ describe('LoginPage (DS-001)', () => {
     expect(screen.getByLabelText('Parolă')).toHaveValue('');
   });
 
+  it('leads to sign-up (D-032)', () => {
+    render(<LoginPage onLoggedIn={vi.fn()} />);
+
+    expect(screen.getByRole('link', { name: 'Creează cont' })).toHaveAttribute('href', '/cont/nou');
+  });
+
   it('shows the invalid email message under the field and sends nothing', async () => {
     const fetchMock = fakeServer({});
     render(<LoginPage onLoggedIn={vi.fn()} />);

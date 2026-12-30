@@ -118,6 +118,12 @@ describe('callOrder (D-026, W-01, W-02)', () => {
     expect(ids(callOrder(queue, Number.POSITIVE_INFINITY, RULE, NOW))).toEqual(['a1', 'n1', 'n2', 'c1']);
   });
 
+  it('calls on-time appointments by their booked time, not by arrival; the same time goes by arrival', () => {
+    const queue = [appointment('10:20', 1, 20), appointment('10:10 second', 5, 10), appointment('10:10 first', 3, 10)];
+
+    expect(ids(callOrder(queue, 5, RULE, NOW))).toEqual(['10:10 first', '10:10 second', '10:20']);
+  });
+
   it('calls a late appointment as a normal ticket, by arrival', () => {
     const queue = [normal('n1', 0), appointment('late', 20, 0), normal('n2', 25)];
 

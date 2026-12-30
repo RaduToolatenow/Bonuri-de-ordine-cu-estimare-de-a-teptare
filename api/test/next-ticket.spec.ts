@@ -49,6 +49,12 @@ describe('nextTicket (D-026; arrival order without marks)', () => {
     expect(nextTicket(['A', 'B'], [...queue, { ...ticket('a2', 'A', 2, 9), urgent: true }], STATE, NOW)?.id).toBe('a2');
   });
 
+  it('picks the appointment booked earlier across services, whoever arrived first (D-026)', () => {
+    const queue = [{ ...ticket('a1', 'A', 1, 1), appointmentStart: at(50) }, { ...ticket('b1', 'B', 1, 9), appointmentStart: at(40) }];
+
+    expect(nextTicket(['A', 'B'], queue, STATE, NOW)?.id).toBe('b1');
+  });
+
   it('keeps the quota of each service apart (D-026)', () => {
     const queue = [ticket('a1', 'A', 1, 1), { ...ticket('a2', 'A', 2, 5), priorityCategoryId: 'senior' }];
     const justCalledPriorityInB: CallState = { ...STATE, normalCallsSincePriority: { B: 0 } };

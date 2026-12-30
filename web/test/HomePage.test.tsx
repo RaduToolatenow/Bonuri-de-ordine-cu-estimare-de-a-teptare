@@ -17,12 +17,12 @@ const answer = (waiting: Record<string, number>, services = SERVICES): FakeRespo
 const queue = async () => within(await screen.findByRole('list', { name: 'Cine așteaptă acum' }));
 
 describe('HomePage (DS-013): what anyone sees at /', () => {
-  it('leads to taking a ticket, and does not offer booking before it exists', async () => {
+  it('leads to taking a ticket, and to booking from the account (D-031)', async () => {
     fakeServer({ 'GET /api/display': [answer({ A: 0, B: 0, C: 0 })] });
     render(<HomePage />);
 
     expect(screen.getByRole('link', { name: /Ia un bon/ })).toHaveAttribute('href', '/bon');
-    expect(screen.queryByText(/programare/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Fă o programare/ })).toHaveAttribute('href', '/cont');
     await queue();
   });
 
