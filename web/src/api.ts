@@ -53,6 +53,8 @@ export function asApiError(error: unknown): ApiError {
 }
 
 export const login = (email: string, password: string) => request<User>('POST', '/api/auth/login', { email, password });
+export const register = (account: { fullName: string; email: string; password: string }) =>
+  request<User>('POST', '/api/auth/register', account);
 export const logout = () => request<void>('POST', '/api/auth/logout');
 export const me = () => request<User>('GET', '/api/auth/me');
 
@@ -68,7 +70,7 @@ export interface PublicTicket {
   counterName: string | null;
   /** D-021: while WAITING; null when no open counter serves the service. */
   estimate: { lowMin: number; highMin: number } | null;
-  /** D-028: while WAITING, when a late appointment lost its priority. */
+  /** D-031: while WAITING, when a late appointment lost its priority. */
   late: boolean;
 }
 
@@ -98,7 +100,7 @@ export interface TakenTicket {
 
 export const takeTicket = (serviceId: string) => request<TakenTicket>('POST', '/api/tickets', { serviceId });
 
-/** D-028: the ticket of an appointment, with the service the client did not pick on the screen. */
+/** D-031: the ticket of an appointment, with the service the client did not pick on the screen. */
 export interface AppointmentTicket extends TakenTicket {
   serviceName: string;
   /** The client came after the tolerance, so the ticket is a normal one. */
@@ -163,6 +165,8 @@ export const consoleAction = (action: ConsoleAction, serviceId?: string) =>
 
 export interface AdminService extends Service {
   initialDurationSec: number;
+  /** D-031: how long an online appointment lasts. */
+  appointmentMin: number;
   active: boolean;
 }
 
@@ -170,11 +174,12 @@ export interface NewService {
   letter: string;
   name: string;
   initialDurationSec: number;
+  appointmentMin?: number;
 }
 
 export const adminServices = () => request<AdminService[]>('GET', '/api/admin/services');
 export const createService = (service: NewService) => request<AdminService>('POST', '/api/admin/services', service);
-export const updateService = (id: string, change: Partial<Pick<AdminService, 'name' | 'initialDurationSec' | 'active'>>) =>
+export const updateService = (id: string, change: Partial<Pick<AdminService, 'name' | 'initialDurationSec' | 'appointmentMin' | 'active'>>) =>
   request<AdminService>('PATCH', `/api/admin/services/${id}`, change);
 export const createCounter = (name: string) => request<Counter>('POST', '/api/admin/counters', { name });
 export const updateCounter = (id: string, change: Partial<Pick<Counter, 'name' | 'active'>>) =>
@@ -220,7 +225,7 @@ export const createPriorityCategory = (name: string) => request<AdminPriorityCat
 export const updatePriorityCategory = (id: string, change: Partial<Pick<AdminPriorityCategory, 'name' | 'active'>>) =>
   request<AdminPriorityCategory>('PATCH', `/api/admin/priority-categories/${id}`, change);
 
-// Appointments (DS-011, D-028): staff only.
+// Appointments (DS-011, D-031): staff only.
 
 export interface Appointment {
   id: string;
@@ -236,6 +241,31 @@ export const appointments = (day: string) => request<Appointment[]>('GET', `/api
 export const addAppointment = (body: { serviceId: string; windowStart: string; windowEnd: string }) =>
   request<Appointment>('POST', '/api/appointments', body);
 export const removeAppointment = (id: string) => request<void>('DELETE', `/api/appointments/${id}`);
+
+// A client's own appointments (DS-015, D-031): clients only.
+
+export interface MyAppointment extends Appointment {
+  /** The link to the ticket page, once the ticket is taken. */
+  ticketToken: string | null;
+}
+
+export interface MyAppointments {
+  appointments: MyAppointment[];
+  maxUpcoming: number;
+  canBook: boolean;
+}
+
+export interface BookingSlots {
+  slots: { windowStart: string; windowEnd: string }[];
+  /** Why the day cannot be booked at all; null on a day that can, even when it is full. */
+  closed: string | null;
+}
+
+export const myAppointments = () => request<MyAppointments>('GET', '/api/my-appointments');
+export const bookingSlots = (serviceId: string, day: string) =>
+  request<BookingSlots>('GET', `/api/my-appointments/slots?serviceId=${encodeURIComponent(serviceId)}&day=${encodeURIComponent(day)}`);
+export const bookAppointment = (body: { serviceId: string; windowStart: string }) => request<MyAppointment>('POST', '/api/my-appointments', body);
+export const cancelAppointment = (id: string) => request<void>('DELETE', `/api/my-appointments/${id}`);
 
 // The reports (DS-012, D-029): supervisor and admin only.
 

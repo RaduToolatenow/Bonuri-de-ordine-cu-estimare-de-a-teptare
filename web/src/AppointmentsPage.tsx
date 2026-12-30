@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { addAppointment, Appointment, appointments, asApiError, removeAppointment, Service, services, User } from './api';
 import { Loaded, LoadStatus, serviceLabel, useSave } from './admin-shared';
 import { bucharestDay, bucharestToIso, formatDay, formatTimes } from './bucharest-time';
+import { spacedCode } from './ticket-text';
 import { ErrorMessage, Notice } from './Message';
 import { ROLE_LABELS } from './roles';
 import { useLiveRefresh } from './useLiveRefresh';
@@ -41,8 +42,6 @@ function useDay(day: string) {
   return { state, lost, load, retry: start };
 }
 
-/** The code in two groups, easier to read out: 3F7 A9C. */
-const spacedCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 const timesOf = (item: Appointment) => formatTimes(item.windowStart, item.windowEnd);
 
 interface AppointmentsPageProps {
@@ -51,7 +50,7 @@ interface AppointmentsPageProps {
   onConsole: () => void;
 }
 
-/** DS-011 (D-028): staff book appointments for a day, tell the client the code, and see who came. */
+/** DS-011 (D-031): staff book appointments for a day, tell the client the code, and see who came. */
 export function AppointmentsPage({ user, onLoggedOut, onConsole }: AppointmentsPageProps) {
   const [day, setDay] = useState(() => bucharestDay(new Date()));
   const [added, setAdded] = useState<Appointment | null>(null);

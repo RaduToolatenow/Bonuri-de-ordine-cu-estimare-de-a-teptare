@@ -6,8 +6,9 @@ import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
 import { HomePage } from './HomePage';
 import { LoginPage } from './LoginPage';
+import { MyAppointmentsPage } from './MyAppointmentsPage';
+import { RegisterPage } from './RegisterPage';
 import { ReportsPage } from './ReportsPage';
-import { SignedInCard } from './SignedInCard';
 import { TakeTicketPage } from './TakeTicketPage';
 import { ThemeSwitch } from './ThemeSwitch';
 import { TicketPage } from './TicketPage';
@@ -38,9 +39,9 @@ function Screen() {
 }
 
 /**
- * The session decides the screen: the login form (DS-001), the admin screen for an admin
- * (DS-004), the counter console for other staff (DS-003), or the signed-in card for a client
- * (DS-002). From the console, staff open the appointments (DS-011), and an admin the admin screen;
+ * The session decides the screen: the login form (DS-001) or sign-up at /cont/nou (DS-014), the admin screen for an admin
+ * (DS-004), the counter console for other staff (DS-003), or a client's appointments
+ * (DS-015). From the console, staff open the appointments (DS-011), and an admin the admin screen;
  * a supervisor opens the reports (DS-012) from the console, an admin from the admin screen.
  * The server checks every role again.
  */
@@ -59,9 +60,16 @@ function SessionApp() {
     setOpened(null);
   }
 
+  function registered(client: User) {
+    // So that a reload, or logging out, does not open sign-up again.
+    window.history.replaceState(null, '', '/cont');
+    setUser(client);
+  }
+
   if (user === undefined) return null;
+  if (user === null && window.location.pathname === '/cont/nou') return <RegisterPage onRegistered={registered} />;
   if (user === null) return <LoginPage onLoggedIn={setUser} />;
-  if (user.role === 'CLIENT') return <SignedInCard user={user} onLoggedOut={loggedOut} />;
+  if (user.role === 'CLIENT') return <MyAppointmentsPage user={user} onLoggedOut={loggedOut} />;
   if (opened === 'appointments') {
     return <AppointmentsPage user={user} onLoggedOut={loggedOut} onConsole={() => setOpened('console')} />;
   }

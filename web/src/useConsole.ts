@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asApiError, ConsoleAction, consoleAction, ConsoleOverview, consoleOverview, logout } from './api';
-import { LOGOUT_FAILED } from './SignedInCard';
+import { LOGOUT_FAILED } from './useLogout';
 import { useLiveRefresh } from './useLiveRefresh';
 
 export type ConsoleView =
