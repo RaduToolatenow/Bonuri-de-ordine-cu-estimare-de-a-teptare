@@ -89,3 +89,4 @@
 - **Rejected:** mandatory accounts for tickets (a kiosk ticket must take seconds); online booking without an account.
 - **Evidence:** api/prisma/schema.prisma (enum Role), api/src/users/seed-accounts.ts; test api/test/seed.spec.ts › creates one account per role, with argon2id hashes, and can run twice. Sign-up: api/src/auth/signup.service.ts:18, api/src/auth/auth.controller.ts:25, web/src/RegisterPage.tsx:11; tests signup-api.spec.ts › allows 10 sign-ups per IP per hour, also when they arrive at once; › never lets the body choose the role; RegisterPage.test.tsx. There is no email service, so an address is not verified and a password cannot be reset.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-30
