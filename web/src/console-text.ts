@@ -12,6 +12,13 @@ export function waitingText(waiting: number): string {
   return `${withDe(waiting)} bonuri în așteptare`;
 }
 
+/** The home page speaks to clients, so it counts people, not tickets (DS-013). */
+export function peopleWaitingText(waiting: number): string {
+  if (waiting === 0) return 'Nu așteaptă nimeni';
+  if (waiting === 1) return '1 persoană așteaptă';
+  return `${withDe(waiting)} persoane așteaptă`;
+}
+
 export function callCountText(callCount: number): string {
   return callCount === 1 ? 'chemat o dată' : `chemat de ${withDe(callCount)} ori`;
 }

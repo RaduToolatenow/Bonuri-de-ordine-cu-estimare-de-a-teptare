@@ -7,10 +7,12 @@ import { dayColumn, ticketCode } from './tickets.service';
 /** DS-006: how many codes the display lists under "Urmează" for each service; a layout size, not a queue rule. */
 const NEXT_ON_DISPLAY = 3;
 
-/** What the room display shows (R-03): codes only, nothing about the people behind them. */
+/** What the room display and the home page show (R-03, DS-013): codes only, nothing about the people behind them. */
 export interface DisplayState {
   counters: { name: string; ticket: { code: string; status: string; calledAt: Date | null } | null }[];
   services: { letter: string; name: string; next: string[] }[];
+  /** DS-013: how many tickets wait for each active service, by its letter. */
+  waiting: Record<string, number>;
   /** D-030: when today's newest call or recall was made; the display chimes when it moves on. */
   lastCallAt: Date | null;
 }
@@ -44,6 +46,8 @@ export class DisplayService {
       }),
     ]);
     const waiting = rows.map((row) => ({ ...toQueueTicket(row), code: ticketCode(row.issuingService.letter, row.number) }));
+    // D-026: in the order the counters will call them.
+    const queues = services.map((service) => ({ service, queue: serviceCallOrder(service.id, waiting, calls, now) }));
     return {
       counters: counters.map((counter) => {
         // tickets_one_active_per_counter: at most one CALLED or SERVING ticket per counter.
@@ -53,14 +57,12 @@ export class DisplayService {
           : null;
         return { name: counter.name, ticket };
       }),
-      services: services.map((service) => ({
+      services: queues.map(({ service, queue }) => ({
         letter: service.letter,
         name: service.name,
-        // D-026: in the order the counters will call them.
-        next: serviceCallOrder(service.id, waiting, calls, now)
-          .slice(0, NEXT_ON_DISPLAY)
-          .map((ticket) => ticket.code),
+        next: queue.slice(0, NEXT_ON_DISPLAY).map((ticket) => ticket.code),
       })),
+      waiting: Object.fromEntries(queues.map(({ service, queue }) => [service.letter, queue.length])),
       lastCallAt: lastCall?.at ?? null,
     };
   }

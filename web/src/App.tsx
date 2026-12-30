@@ -4,6 +4,7 @@ import { AppointmentsPage } from './AppointmentsPage';
 import { AdminPage } from './AdminPage';
 import { DisplayPage } from './DisplayPage';
 import { ConsolePage } from './ConsolePage';
+import { HomePage } from './HomePage';
 import { LoginPage } from './LoginPage';
 import { ReportsPage } from './ReportsPage';
 import { SignedInCard } from './SignedInCard';
@@ -25,8 +26,9 @@ export function App() {
   );
 }
 
-/** The public pages answer by address and need no session; every other address is the staff and client app. */
+/** The public pages answer by address and need no session; every other address, /cont first, is the staff and client app (D-033). */
 function Screen() {
+  if (window.location.pathname === '/') return <HomePage />;
   if (window.location.pathname === '/chiosc') return <TakeTicketPage mode="kiosk" />;
   if (window.location.pathname === '/bon') return <TakeTicketPage mode="phone" />;
   const ticketToken = /^\/bon\/([^/]+)$/.exec(window.location.pathname)?.[1];
